@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room4U | Chi tiết yêu cầu</title>
+  <link rel="stylesheet" href="../../css/admin-requests.css">
+  <link rel="stylesheet" href="../../css/admin-request-detail.css">
+</head>
+<body>
+<div class="admin-app">
+  <header class="admin-header">
+    <a class="admin-brand" href="request-management.html" aria-label="Room4U"><img src="../../assets/images/logo-room4u.png" alt="Room4U"></a>
+    <div class="admin-header-right">
+      <div class="admin-timezone"><img src="../../assets/images/timezone-icon.png" alt=""><span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span></div>
+      <button class="admin-profile" type="button" aria-label="Thông tin quản trị viên"><span class="admin-avatar">QT</span><span><strong>Quản trị viên</strong><small>Admin</small></span><img class="profile-chevron" src="../../assets/images/icons/chevron-down.png" alt=""></button>
+    </div>
+  </header>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <nav class="admin-nav" aria-label="Điều hướng quản trị">
+        <a class="admin-nav-link active" href="request-management.html"><img src="../../assets/images/icons/calendar.png" alt=""><span>Quản lý yêu cầu</span></a>
+        <a class="admin-nav-link" href="room-management.html"><img src="../../assets/images/icons/building.png" alt=""><span>Quản lý phòng</span></a>
+        <a class="admin-nav-link" href="availability-management.html"><img src="../../assets/images/icons/clock.png" alt=""><span>Khả dụng &amp; bảo trì</span></a>
+      </nav>
+      <button class="admin-logout" type="button" data-logout><img src="../../assets/images/icons/logout.png" alt=""><span>Đăng xuất</span></button>
+    </aside>
+    <main class="admin-main request-detail-main">
+      <div class="detail-breadcrumb"><a href="request-management.html"><span aria-hidden="true">‹</span> Quay lại danh sách yêu cầu (S05)</a></div>
+      <div class="detail-page-heading">
+        <div><h1>Chi tiết yêu cầu</h1><div class="detail-meta-line"><span>Mã yêu cầu: <strong id="requestCode">—</strong></span><i></i><span>Được gửi lúc: <strong id="submittedAt">—</strong></span></div></div>
+        <span class="detail-status pending" id="requestStatus"><img src="../../assets/images/icons/pending.png" alt=""> Chờ duyệt</span>
+      </div>
+      <div class="detail-page-grid">
+        <div class="detail-left-column">
+          <section class="detail-panel request-info-panel">
+            <h2><img src="../../assets/images/icons/calendar.png" alt="">Thông tin yêu cầu</h2>
+            <div class="info-list">
+              <div class="info-row"><img src="../../assets/images/icons/calendar.png" alt=""><strong>Thời gian sử dụng</strong><span id="usageTime">—</span></div>
+              <div class="info-row"><img src="../../assets/images/icons/users.png" alt=""><strong>Số người đặt</strong><span id="participants">—</span></div>
+              <div class="info-row"><img src="../../assets/images/icons/purpose.png" alt=""><strong>Mục đích sử dụng</strong><span id="purpose">—</span></div>
+              <div class="info-row"><img src="../../assets/images/icons/course.png" alt=""><strong>Ghi chú</strong><span id="requestNote">—</span></div>
+            </div>
+          </section>
+          <section class="detail-panel student-info-panel">
+            <h2><img src="../../assets/images/icons/sender.png" alt="">Thông tin người yêu cầu</h2>
+            <div class="info-list">
+              <div class="info-row"><img src="../../assets/images/icons/users.png" alt=""><strong>Họ và tên</strong><span id="studentName">—</span></div>
+              <div class="info-row"><img src="../../assets/images/icons/layers.png" alt=""><strong>Mã sinh viên</strong><span id="studentId">—</span></div>
+              <div class="info-row"><img src="../../assets/images/icons/sender.png" alt=""><strong>Email</strong><span id="studentEmail">—</span></div>
+              <div class="info-row"><img src="../../assets/images/icons/clock.png" alt=""><strong>Số điện thoại</strong><span id="studentPhone">—</span></div>
+            </div>
+          </section>
+          <section class="detail-panel history-panel">
+            <h2><img src="../../assets/images/icons/clock.png" alt="">Lịch sử xử lý</h2>
+            <ol class="request-timeline" id="requestTimeline"></ol>
+          </section>
+        </div>
+        <div class="detail-right-column">
+          <section class="detail-panel room-info-panel">
+            <h2><img src="../../assets/images/icons/building.png" alt="">Thông tin phòng</h2>
+            <div class="room-detail-content">
+              <img class="room-detail-photo" id="roomPhoto" src="../../assets/images/rooms/room-r02.jpg" alt="Ảnh phòng học nhóm">
+              <div class="room-detail-copy"><div class="room-title-line"><h3 id="roomName">—</h3><span class="room-active-badge">Hoạt động</span></div>
+                <ul class="room-detail-meta">
+                  <li><img src="../../assets/images/icons/stairs.png" alt=""><span id="roomFloor">Tầng 2</span></li>
+                  <li><img src="../../assets/images/icons/users.png" alt=""><span id="roomCapacity">Sức chứa: 6 người</span></li>
+                  <li><img src="../../assets/images/icons/whiteboard.png" alt=""><span id="roomAmenities">Trang bị: Bảng trắng, Màn hình</span></li>
+                  <li><img src="../../assets/images/icons/building.png" alt=""><span>Loại phòng: Phòng học nhóm</span></li>
+                </ul>
+              </div>
+            </div>
+          </section>
+          <section class="detail-panel daily-schedule-panel">
+            <div class="schedule-heading"><h2><img src="../../assets/images/icons/calendar.png" alt="">Lịch phòng trong ngày <span id="scheduleDate">—</span></h2><div class="schedule-legend"><span><i class="legend-booked"></i>Đã đặt</span><span><i class="legend-current"></i>Yêu cầu hiện tại</span><span><i class="legend-free"></i>Trống</span></div></div>
+            <div class="schedule-hours" id="scheduleHours"></div>
+            <div class="schedule-track" id="scheduleTrack"><div class="schedule-booking" id="currentBooking"></div></div>
+            <div class="schedule-booking-label" id="bookingLabel"></div>
+          </section>
+          <section class="detail-panel process-panel" id="processPanel">
+            <h2><img src="../../assets/images/icons/approved.png" alt="">Xử lý yêu cầu</h2>
+            <div class="process-actions"><button class="approve-action" id="approveRequest" type="button"><span>✓</span> Duyệt yêu cầu</button><button class="reject-action" id="toggleReject" type="button"><span>×</span> Từ chối</button></div>
+            <div class="review-guidance"><img src="../../assets/images/icon-info.png" alt=""><div><strong>Lưu ý kiểm tra trước khi duyệt</strong><p>Đảm bảo khung thời gian còn trống và không xung đột với booking đã duyệt. Sau khi duyệt, phòng sẽ được giữ chỗ cho yêu cầu này.</p></div></div>
+            <div class="process-feedback" id="processFeedback" role="status" hidden></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<dialog class="approval-dialog" id="approvalDialog" aria-labelledby="approvalDialogTitle">
+  <div class="approval-dialog-head">
+    <span class="approval-dialog-icon" aria-hidden="true">✓</span>
+    <h2 id="approvalDialogTitle">Xác nhận duyệt yêu cầu</h2>
+    <button class="approval-dialog-close" id="closeApprovalDialog" type="button" aria-label="Đóng">×</button>
+  </div>
+  <p class="approval-dialog-question">Bạn có chắc chắn muốn duyệt yêu cầu đặt phòng <strong id="approvalRequestCode">—</strong> với thông tin sau?</p>
+  <div class="approval-summary">
+    <div><img src="../../assets/images/icons/building.png" alt=""><strong>Phòng:</strong><span id="approvalRoom">—</span></div>
+    <div><img src="../../assets/images/icons/calendar.png" alt=""><strong>Thời gian:</strong><span id="approvalTime">—</span></div>
+    <div><img src="../../assets/images/icons/users.png" alt=""><strong>Số người:</strong><span id="approvalParticipants">—</span></div>
+    <div><img src="../../assets/images/icons/purpose.png" alt=""><strong>Mục đích:</strong><span id="approvalPurpose">—</span></div>
+  </div>
+  <div class="approval-dialog-actions">
+    <button class="btn-secondary" id="cancelApproval" type="button">Hủy</button>
+    <button class="btn-primary" id="confirmApproval" type="button"><span aria-hidden="true">✓</span> Xác nhận duyệt</button>
+  </div>
+</dialog>
+<dialog class="workflow-dialog reject-dialog" id="rejectDialog" aria-labelledby="rejectDialogTitle">
+  <div class="workflow-dialog-head reject-head">
+    <span class="workflow-dialog-icon" aria-hidden="true">×</span>
+    <h2 id="rejectDialogTitle">Từ chối yêu cầu</h2>
+    <button class="workflow-dialog-close" id="closeRejectDialog" type="button" aria-label="Đóng">×</button>
+  </div>
+  <p class="workflow-dialog-description">Bạn đang từ chối yêu cầu <strong id="rejectRequestCode">—</strong>.<br>Vui lòng nhập lý do từ chối.</p>
+  <div class="workflow-summary">
+    <div><img src="../../assets/images/icons/building.png" alt=""><strong>Phòng:</strong><span id="rejectRoom">—</span></div>
+    <div><img src="../../assets/images/icons/calendar.png" alt=""><strong>Thời gian:</strong><span id="rejectTime">—</span></div>
+    <div><img src="../../assets/images/icons/users.png" alt=""><strong>Số người:</strong><span id="rejectParticipants">—</span></div>
+  </div>
+  <label class="reject-modal-label" for="rejectReason">Lý do từ chối <em>*</em></label>
+  <textarea class="reject-modal-textarea" id="rejectReason" maxlength="250" placeholder="Nhập lý do từ chối yêu cầu..."></textarea>
+  <div class="reject-modal-footer"><span id="reasonError" role="alert"></span><span><b id="reasonCount">0</b>/250</span></div>
+  <div class="workflow-dialog-actions">
+    <button class="btn-secondary" id="cancelReject" type="button">Hủy</button>
+    <button class="btn-danger" id="confirmReject" type="button"><span aria-hidden="true">×</span> Xác nhận từ chối</button>
+  </div>
+</dialog>
+
+<dialog class="result-dialog success-dialog" id="approvalSuccessDialog" aria-labelledby="approvalSuccessTitle">
+  <button class="result-dialog-close" data-close-result="approvalSuccessDialog" type="button" aria-label="Đóng">×</button>
+  <div class="result-symbol success-symbol"><span>✓</span></div>
+  <h2 id="approvalSuccessTitle">Duyệt yêu cầu thành công</h2>
+  <p class="result-description">Yêu cầu <strong id="approvedRequestCode">—</strong> đã được duyệt.</p>
+  <div class="result-summary">
+    <div><span class="result-icon">▣</span><strong>Phòng:</strong><span id="successApprovalRoom">—</span></div>
+    <div><span class="result-icon">▦</span><strong>Thời gian:</strong><span id="successApprovalTime">—</span></div>
+    <div><span class="result-icon">♧</span><strong>Số người:</strong><span id="successApprovalParticipants">—</span></div>
+  </div>
+  <div class="result-notice success-notice">✓ &nbsp; Phòng đã được giữ chỗ cho khoảng thời gian trên.</div>
+  <button class="result-primary-button" data-return-list type="button">☷ &nbsp; Quay lại danh sách yêu cầu</button>
+</dialog>
+
+<dialog class="result-dialog reject-success-dialog" id="rejectionSuccessDialog" aria-labelledby="rejectionSuccessTitle">
+  <button class="result-dialog-close" data-close-result="rejectionSuccessDialog" type="button" aria-label="Đóng">×</button>
+  <div class="result-symbol reject-symbol"><span>✓</span></div>
+  <h2 id="rejectionSuccessTitle">Từ chối yêu cầu thành công</h2>
+  <p class="result-description">Yêu cầu <strong id="rejectedRequestCode">—</strong> đã được từ chối.</p>
+  <div class="result-summary rejection-summary">
+    <div><span class="result-icon">▣</span><strong>Phòng:</strong><span id="successRejectRoom">—</span></div>
+    <div><span class="result-icon">▦</span><strong>Thời gian:</strong><span id="successRejectTime">—</span></div>
+    <div><span class="result-icon">♧</span><strong>Số người:</strong><span id="successRejectParticipants">—</span></div>
+    <div class="reason-result-row"><span class="result-icon">▤</span><strong>Lý do từ chối:</strong><span id="successRejectReason">—</span></div>
+  </div>
+  <button class="result-primary-button" data-return-list type="button">☷ &nbsp; Quay lại danh sách yêu cầu</button>
+</dialog>
+
+<dialog class="result-dialog conflict-dialog" id="conflictDialog" aria-labelledby="conflictTitle">
+  <button class="result-dialog-close" data-close-result="conflictDialog" type="button" aria-label="Đóng">×</button>
+  <div class="result-symbol conflict-symbol"><span>!</span></div>
+  <h2 id="conflictTitle">Không thể duyệt yêu cầu</h2>
+  <p class="result-description">Khoảng thời gian <strong id="conflictRequestedTime">—</strong> đã có booking khác được duyệt cho phòng này.</p>
+  <div class="conflict-section-title">▣ &nbsp; Thông tin booking gây xung đột</div>
+  <div class="result-summary conflict-summary">
+    <div><span class="result-icon">♙</span><strong>Mã booking:</strong><span id="conflictBookingCode">—</span></div>
+    <div><span class="result-icon">♧</span><strong>Số người:</strong><span id="conflictParticipants">—</span></div>
+    <div><span class="result-icon">▦</span><strong>Thời gian:</strong><span id="conflictBookingTime">—</span></div>
+    <div><span class="result-icon">◎</span><strong>Mục đích:</strong><span id="conflictPurpose">—</span></div>
+  </div>
+  <div class="workflow-dialog-actions">
+    <button class="btn-secondary" id="closeConflict" type="button">Quay lại</button>
+    <button class="btn-primary" id="viewRoomSchedule" type="button">▦ &nbsp; Xem lịch phòng</button>
+  </div>
+</dialog>
+
+<dialog class="confirm-dialog" id="logoutDialog"><div class="confirm-icon"><img src="../../assets/images/icons/logout.png" alt=""></div><h2>Xác nhận đăng xuất</h2><p>Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p><div class="confirm-actions"><button type="button" class="btn-secondary" id="cancelLogout">Hủy</button><button type="button" class="btn-primary" id="confirmLogout">Đăng xuất</button></div></dialog>
+<script type="module" src="../../js/admin-request-detail.js"></script>
+</body>
+</html>
