@@ -1,0 +1,207 @@
+#!/usr/bin/env node
+// ROOM4U PA5 #69 - dựng, reset và seed DS-FUNC theo PA4 §3.5.
+// Chạy được trên Windows, macOS, Linux. Chỉ cần Node 22 (backend đã yêu cầu) và psql.
+// Không dùng gói npm nào.  Cách dùng: node tests/fixture/scripts/fixture.mjs help
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
+import { dirname, join, resolve, relative, isAbsolute } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// ---- cấu hình: biến môi trường, rồi fixture.env (không ghi đè biến đã có) ----
+const envFile = process.env.FIXTURE_ENV ?? join(ROOT, 'fixture.env');
+if (existsSync(envFile)) {
+  for (const line of readFileSync(envFile, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (!m || line.trim().startsWith('#')) continue;
+    const value = m[2].replace(/^(['"])(.*)\1$/, '$2');
+    if (process.env[m[1]] === undefined && value !== '') process.env[m[1]] = value;
+  }
+}
+const cfg = {
+  PGHOST: '127.0.0.1', PGPORT: '5432', PGUSER: 'room4u_migrator',
+  FUNC_DB: 'room4u_func', F0_TEMPLATE_DB: 'room4u_func_f0', APP_ROLE: 'room4u_app',
+  ACCOUNTS_CSV: join(ROOT, 'accounts.local.csv'), RESET_MODE: 'template',
+  RUNS_DIR: join(ROOT, 'runs'), BACKEND_DIR: '', PSQL: 'psql',
+};
+for (const k of Object.keys(cfg)) if (process.env[k]) cfg[k] = process.env[k];
+for (const k of ['ACCOUNTS_CSV', 'RUNS_DIR', 'BACKEND_DIR']) {
+  if (cfg[k] && !isAbsolute(cfg[k])) cfg[k] = resolve(ROOT, cfg[k]);
+}
+
+const die = (msg) => { console.error(`Lỗi: ${msg}`); process.exit(1); };
+const info = (msg) => console.error(`-> ${msg}`);
+for (const k of ['FUNC_DB', 'F0_TEMPLATE_DB', 'APP_ROLE']) {
+  if (!/^[a-z_][a-z0-9_]*$/.test(cfg[k])) die(`${k} không hợp lệ: ${cfg[k]}`);
+}
+if (!['template', 'inplace'].includes(cfg.RESET_MODE)) die('RESET_MODE phải là template hoặc inplace');
+
+const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
+const pgEnv = { ...process.env, PGHOST: cfg.PGHOST, PGPORT: cfg.PGPORT, PGUSER: cfg.PGUSER, PGCLIENTENCODING: 'UTF8' };
+
+// Chạy psql. Mật khẩu chỉ đi qua biến môi trường PGPASSWORD, không bao giờ in ra.
+function psql(db, args, { input, quiet = true, allowFail = false } = {}) {
+  const r = spawnSync(cfg.PSQL, ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', db, ...args],
+    { env: pgEnv, encoding: 'utf8', input, maxBuffer: 64 * 1024 * 1024 });
+  if (r.error) die(`Không chạy được psql (${r.error.code}). Cài PostgreSQL client hoặc đặt PSQL tới psql.exe`);
+  if (r.stderr && !quiet) process.stderr.write(r.stderr);
+  else if (r.stderr) process.stderr.write(r.stderr.split('\n').filter((l) => /WARNING|ERROR|FATAL|CONTEXT/.test(l)).map((l) => l + '\n').join(''));
+  if (r.status !== 0 && !allowFail) process.exit(r.status ?? 1);
+  return r.status === 0 ? r.stdout.replace(/\n$/, '') : null;
+}
+const sql = (db, statement, opts) => psql(db, ['-c', statement], opts);
+const file = (db, path, vars = []) => psql(db, [...vars.flatMap((v) => ['-v', v]), '-f', path]);
+
+function dbExists(name) {
+  return sql('postgres', `SELECT 1 FROM pg_database WHERE datname = ${lit(name)}`) === '1';
+}
+function dropDb(name) {
+  if (!dbExists(name)) return;
+  sql('postgres', `ALTER DATABASE ${name} IS_TEMPLATE false`);
+  sql('postgres', `ALTER DATABASE ${name} ALLOW_CONNECTIONS true`);
+  sql('postgres', `DROP DATABASE ${name} WITH (FORCE)`);
+}
+
+function applyAll(db, assumed) {
+  if (assumed) {
+    info('Áp schema giả định PA3 (chỉ để chạy thử, KHÔNG phải migration của nhóm)');
+    file(db, join(ROOT, 'sql', '00_pa3_assumed_schema.sql'));
+  } else {
+    if (!cfg.BACKEND_DIR) die('Đặt BACKEND_DIR trỏ tới src/backend, hoặc thêm --assumed-schema để chạy thử');
+    if (!process.env.PGPASSWORD) die('Cần PGPASSWORD của role migrator để chạy migration');
+    info(`Chạy migration của backend vào ${db}`);
+    const url = `postgresql://${encodeURIComponent(cfg.PGUSER)}:${encodeURIComponent(process.env.PGPASSWORD)}@${cfg.PGHOST}:${cfg.PGPORT}/${db}`;
+    const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    for (const script of ['build', 'migrate']) {
+      const r = spawnSync(npm, ['run', script, '--silent'], {
+        cwd: cfg.BACKEND_DIR, stdio: 'inherit', shell: process.platform === 'win32',
+        env: { ...process.env, MIGRATION_DATABASE_URL: url },
+      });
+      if (r.status !== 0) die(`npm run ${script} thất bại trong ${cfg.BACKEND_DIR}`);
+    }
+  }
+  file(db, join(ROOT, 'sql', '01_test_support.sql'), [`app_role=${cfg.APP_ROLE}`]);
+  file(db, join(ROOT, 'sql', '10_fixture_lib.sql'));
+  file(db, join(ROOT, 'sql', '20_cases.sql'));
+  if (existsSync(cfg.ACCOUNTS_CSV)) {
+    info(`Nạp Firebase UID từ ${relative(ROOT, cfg.ACCOUNTS_CSV)}`);
+    psql(db, ['-c', '\\copy fixture.account_uid_in (alias, firebase_uid) FROM pstdin WITH (FORMAT csv, HEADER true)'],
+      { input: readFileSync(cfg.ACCOUNTS_CSV, 'utf8') });
+  } else {
+    info('Chưa có accounts.local.csv: dùng UID giữ chỗ, đăng nhập thật sẽ bị 401');
+  }
+  console.log(`F0 hash ${sql(db, 'SELECT fixture.build_f0()')}`);
+}
+
+function reset() {
+  if (cfg.RESET_MODE === 'template') {
+    dropDb(cfg.FUNC_DB);
+    sql('postgres', `CREATE DATABASE ${cfg.FUNC_DB} TEMPLATE ${cfg.F0_TEMPLATE_DB}`);
+    if (sql('postgres', `SELECT 1 FROM pg_roles WHERE rolname = ${lit(cfg.APP_ROLE)}`) === '1') {
+      sql('postgres', `GRANT CONNECT ON DATABASE ${cfg.FUNC_DB} TO ${cfg.APP_ROLE}`);
+    }
+    return sql(cfg.FUNC_DB, 'SELECT fixture.check_f0()');
+  }
+  return sql(cfg.FUNC_DB, 'SELECT fixture.reset_in_place()');
+}
+
+function latestRun() {
+  if (!existsSync(cfg.RUNS_DIR)) return null;
+  const dirs = readdirSync(cfg.RUNS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  return dirs.length ? join(cfg.RUNS_DIR, dirs.at(-1)) : null;
+}
+
+const commands = {
+  build(args) {
+    if (cfg.RESET_MODE === 'inplace') die('build tạo database mới; ở RESET_MODE=inplace hãy dùng build-inplace');
+    info(`Tạo database mẫu F0: ${cfg.F0_TEMPLATE_DB}`);
+    dropDb(cfg.FUNC_DB); dropDb(cfg.F0_TEMPLATE_DB);
+    sql('postgres', `CREATE DATABASE ${cfg.F0_TEMPLATE_DB}`);
+    applyAll(cfg.F0_TEMPLATE_DB, args.includes('--assumed-schema'));
+    sql('postgres', `ALTER DATABASE ${cfg.F0_TEMPLATE_DB} IS_TEMPLATE true`);
+    sql('postgres', `ALTER DATABASE ${cfg.F0_TEMPLATE_DB} ALLOW_CONNECTIONS false`);
+    console.log(reset());
+  },
+  'build-inplace'(args) {
+    info(`Dựng F0 ngay trong ${cfg.FUNC_DB} (database phải chưa có phòng hay yêu cầu nào)`);
+    applyAll(cfg.FUNC_DB, args.includes('--assumed-schema'));
+  },
+  reset() { console.log(reset()); },
+  check() { console.log(sql(cfg.FUNC_DB, 'SELECT fixture.check_f0()')); },
+  seed(args) {
+    const rest = [...args];
+    let clock = null;
+    const ci = rest.indexOf('--clock');
+    if (ci >= 0) { clock = rest[ci + 1]; rest.splice(ci, 2); if (!clock) die('Thiếu giá trị sau --clock'); }
+    const [caseId, variant = 'base'] = rest;
+    if (!caseId) die('Thiếu mã ca. Ví dụ: seed TC-15 A4b');
+    if (!/^[A-Za-z0-9-]+$/.test(caseId) || !/^[A-Za-z0-9-]+$/.test(variant)) die('Mã ca/biến thể chỉ gồm chữ, số và dấu -');
+    reset();
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+    let dir = join(cfg.RUNS_DIR, `${stamp}_${caseId}_${variant}`);
+    for (let n = 2; existsSync(dir); n++) dir = join(cfg.RUNS_DIR, `${stamp}-${n}_${caseId}_${variant}`);
+    const manifest = sql(cfg.FUNC_DB,
+      `SELECT jsonb_pretty(fixture.seed(${lit(caseId)}, ${lit(variant)}, ${clock ? lit(clock) : 'NULL'}))`, { allowFail: true });
+    if (manifest === null) die(`Seed ${caseId}/${variant} thất bại (xem lỗi ở trên)`);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'manifest.json'), manifest + '\n');
+    writeFileSync(join(dir, 'snapshot-PRE.json'), sql(cfg.FUNC_DB, "SELECT jsonb_pretty(data) FROM fixture.snapshots WHERE name = 'PRE'") + '\n');
+    info(`Đã seed ${caseId}/${variant}. Manifest: ${relative(process.cwd(), join(dir, 'manifest.json'))}`);
+    console.log(sql(cfg.FUNC_DB, `SELECT format('Đồng hồ: %s. Alias: %s', fixture.clock_now(),
+      coalesce((SELECT string_agg(alias, ', ' ORDER BY alias) FROM fixture.alias_map), 'không có'))`));
+  },
+  clock([spec]) {
+    if (!spec) return console.log(sql(cfg.FUNC_DB, 'SELECT fixture.clock_now()'));
+    const fn = /^[+-]/.test(spec) ? 'step_clock' : 'set_clock';
+    console.log(sql(cfg.FUNC_DB, `SELECT fixture.${fn}(${lit(spec)})`));
+  },
+  snap([name = 'POST']) {
+    if (!/^[A-Za-z0-9_-]+$/.test(name)) die('Tên snapshot chỉ gồm chữ, số, - và _');
+    console.log(sql(cfg.FUNC_DB, `SELECT fixture.take_snapshot(${lit(name)})`));
+    const dir = latestRun();
+    if (dir) writeFileSync(join(dir, `snapshot-${name}.json`),
+      sql(cfg.FUNC_DB, `SELECT jsonb_pretty(data) FROM fixture.snapshots WHERE name = ${lit(name)}`) + '\n');
+  },
+  compare([a = 'PRE', b = 'POST']) {
+    const out = psql(cfg.FUNC_DB, ['-F', '\t', '-c',
+      `SELECT table_name, change, row_data FROM fixture.compare(${lit(a)}, ${lit(b)})`]);
+    if (!out) return console.log(`${a} = ${b} (không có dòng nào thay đổi)`);
+    console.log(`${a} khác ${b}:\n${out}`);
+    const dir = latestRun();
+    if (dir) writeFileSync(join(dir, `diff-${a}-${b}.tsv`), out + '\n');
+    process.exitCode = 1;
+  },
+  fault([op]) {
+    if (!op) die('Ví dụ: fault approve | fault off');
+    if (op === 'off') sql(cfg.FUNC_DB, 'DELETE FROM test_support.fault_hook');
+    else sql(cfg.FUNC_DB, `INSERT INTO test_support.fault_hook (operation) VALUES (${lit(op)}) ON CONFLICT DO NOTHING`);
+    console.log(op === 'off' ? 'Đã tắt lỗi giả' : `Đã bật lỗi giả cho ${op}`);
+  },
+  list() {
+    const r = spawnSync(cfg.PSQL, ['-X', '-q', '-d', cfg.FUNC_DB, '-c',
+      `SELECT case_id AS ca, variant AS bien_the, default_clock AS dong_ho,
+              CASE WHEN db_seed THEN '' ELSE 'không dùng DS-FUNC' END AS ghi_chu, seed_summary AS seed
+       FROM fixture.catalog ORDER BY case_id, variant`], { env: pgEnv, stdio: 'inherit' });
+    process.exitCode = r.status ?? 1;
+  },
+  help() {
+    console.log(`Cách dùng: node scripts/fixture.mjs <lệnh> [tham số]
+
+  build [--assumed-schema]   Tạo database mẫu F0, rồi tạo database test từ mẫu đó
+  build-inplace [--assumed-schema]
+                             Dựng F0 ngay trong FUNC_DB (khi không được tạo database, ví dụ staging)
+  reset                      Đưa FUNC_DB về đúng F0 (kiểm hash), đồng hồ về T0
+  seed <CA> [BIẾN-THỂ] [--clock SPEC]
+                             Reset rồi seed cho ca, ghi manifest vào runs/
+  clock [SPEC|real|+1m|-1s]  Xem hoặc đặt đồng hồ test. SPEC: T0, T0-1s, "D 13:59:59", "D+1 10:00"
+  snap [TÊN]                 Chụp snapshot 7 bảng (mặc định POST)
+  compare [A] [B]            So hai snapshot (mặc định PRE và POST); khác nhau thì exit 1
+  fault <thao-tác>|off       Bật/tắt lỗi giả trước COMMIT (TC-30, cần backend hỗ trợ)
+  check                      Kiểm database đang đúng F0
+  list                       Liệt kê ca và biến thể`);
+  },
+};
+
+const [cmd = 'help', ...args] = process.argv.slice(2);
+(commands[cmd] ?? (() => { commands.help(); process.exitCode = 2; }))(args);

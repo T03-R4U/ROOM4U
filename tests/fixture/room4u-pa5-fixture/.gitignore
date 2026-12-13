@@ -1,0 +1,5 @@
+# Không commit: cấu hình máy, UID thật, token, kết quả chạy
+fixture.env
+accounts.local.csv
+.tokens/
+runs/
