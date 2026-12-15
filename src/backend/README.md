@@ -1,10 +1,10 @@
-# Room4U backend — issue #66
+# Room4U backend
 
-This slice implements the Express API, PostgreSQL account storage, and Firebase ID token authentication for `GET /api/v1/me`. The API uses the role stored in PostgreSQL. The first migration creates the PA3 §6 `users` table and the runner records applied files in `schema_migrations`. Booking and approval belong to #70. The remaining APIs belong to #72.
+The backend covers Firebase sign-in integration (#66), room search/schedule, booking submission and approval (#70), and the remaining PA5 Student/Admin operations (#72). See the [API and integration handoff](docs/api-handoff.md) for all routes, payloads and PA4 fixture commands.
 
 ## Run locally
 
-Requirements: Node.js 22 or newer, npm, a dedicated PostgreSQL database, and the Firebase test project ID. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. Run from the repository root:
+Requirements: Node.js 22.12+ (or a newer major), npm, a dedicated PostgreSQL database, and the Firebase test project ID. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. Run from the repository root:
 
 ```powershell
 Set-Location src/backend
@@ -13,18 +13,17 @@ Copy-Item .env.example .env
 npm ci
 npm run build
 npm run migrate
+# Apply the runtime grants below before starting.
 npm start
 ```
 
-Create an empty database (for example, `room4u_dev`) owned by a migration login. Create a separate runtime login. Set `MIGRATION_DATABASE_URL` and `DATABASE_URL` accordingly. After migration, run these grants as the owner on that database (replace the role name if needed):
+Create an empty database (for example, `room4u_dev`) owned by a migration login. Create a separate runtime login. Set `MIGRATION_DATABASE_URL` and `DATABASE_URL` accordingly. PostgreSQL must make `btree_gist` available to the migration owner. Run the first three npm commands, then apply grants as the database owner before `npm start`. Use your own connection settings for `psql`:
 
-```sql
-GRANT CONNECT ON DATABASE room4u_dev TO room4u_app;
-GRANT USAGE ON SCHEMA public TO room4u_app;
-GRANT SELECT ON TABLE public.users TO room4u_app;
+```sh
+psql -h 127.0.0.1 -U room4u_migrator -d room4u_dev -v runtime_role=room4u_app -f scripts/grant-runtime.sql
 ```
 
-The runtime login needs only read access to `users` for #66. Provision accounts separately using a setup login with write access. Rerunning the migration is safe. Keep existing numbered migration files unchanged once applied. PostgreSQL must be reachable and the runtime login must be able to read `public.users` before the server starts.
+The runtime login can read `users`, append booking events and perform the permitted room, booking and maintenance writes. Provision accounts separately using a setup login. Rerunning the migration is safe. Keep existing numbered migration files unchanged once applied.
 
 Ask the Firebase test project owner to enable Email/Password, provision or authorize creation of the test identities, and provide their UIDs and matching project ID. Ngân needs the Firebase **web app config** for the same project. The server uses Firebase Admin to verify the signature, expiry and project of browser ID tokens; verification is initialized with `FIREBASE_PROJECT_ID` and uses Google's public signing keys. If the environment requires an approved Application Default Credentials setup, ask the owner to arrange it (for a credential file, set `GOOGLE_APPLICATION_CREDENTIALS` to its path outside the repo). Keep any credential files, actual passwords, tokens and `.env` out of Git. The server expects the real Firebase test project and rejects emulator configuration.
 
@@ -74,7 +73,7 @@ Both roles can call `/me`. Sign-out is handled by the Firebase browser SDK and t
 ## Long — CI and runtime handoff
 
 - Run from `src/backend`: `npm ci` and `npm run build` require no application secrets.
-- For a migration check, point `MIGRATION_DATABASE_URL` at a disposable PostgreSQL database and run `npm run migrate` twice. The second run should report no pending migrations.
+- Run `npm test` and `npm run coverage` for the business rules. For integration, migrate a disposable PostgreSQL database and run `npm run test:integration` with the URLs documented in the handoff.
 - Run `npm start` with `DATABASE_URL` (runtime login), `FIREBASE_PROJECT_ID`, and optionally `HOST`, `PORT`, `WEB_ORIGIN` and the approved ADC configuration above. Default listen address is `127.0.0.1:3000`.
 - A build artifact must include `dist/`, `migrations/`, `package.json` and `package-lock.json` if migrations run from that artifact. Install runtime dependencies with `npm ci --omit=dev` after building.
 
@@ -99,4 +98,4 @@ VALUES (gen_random_uuid(), '<actual-S-A-firebase-uid>', 'student-a@example.test'
 
 Use separate browser contexts or API sessions for each actor. For auth smoke checks, sign in as a Student and an Administrator and compare each returned profile with its own DB row. Check missing/invalid/expired tokens and a valid test UID without a DB row separately. Never capture real tokens in run evidence.
 
-For the full F0 seed/reset, add R02, R03 and R04 when their schema lands. F0 has no bookings, booking events, occupancy or maintenance. Restore the dedicated functional database to F0 before each case/variant, add the case seed, and record actual IDs in the run manifest. Keep DS-PERF and DS-REST separate from DS-FUNC and demo data. The #66 migration supports the account portion of F0; room fixtures, fixed clock, persistence-failure hook, and baseline reset automation are follow-up work.
+Use Thông's [fixture #69](https://github.com/T03-R4U/ROOM4U/tree/test/69-pa4-fixture/tests/fixture) with the real backend migrations. The test profile reads its decision clock and failure hooks. Follow the [integration handoff](docs/api-handoff.md#thông--fixture-69) for setup and the one historical transition to correct in the fixture.
