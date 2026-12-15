@@ -1,0 +1,224 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { test } from 'node:test';
+import { createApp } from '../dist/app.js';
+import { createFindProfile } from '../dist/auth/users.js';
+import { createPool } from '../dist/db/pool.js';
+import { Decision } from '../dist/db/decision.js';
+
+test('PA5 booking and room API against disposable PostgreSQL', async t => {
+  const url = new URL(process.env.TEST_DATABASE_URL ?? 'http://missing');
+  assert.match(url.pathname, /^\/room4u_test(?:_[a-z0-9]+)*$/, 'Use a fresh room4u_test database');
+  const owner = createPool(url.toString());
+  t.after(() => owner.end());
+  const pool = createPool(process.env.TEST_RUNTIME_DATABASE_URL ?? url.toString());
+  t.after(() => pool.end());
+  assert.equal((await owner.query('SELECT count(*)::int n FROM public.rooms')).rows[0].n, 0);
+
+  const actors = {};
+  for (const [name, role] of [['sa', 'Student'], ['sb', 'Student'], ['aa', 'Administrator'], ['ab', 'Administrator']]) {
+    actors[name] = randomUUID();
+    await owner.query(`INSERT INTO public.users (id,firebase_uid,email,full_name,role,created_at)
+      VALUES ($1,$2,$3,$4,$5,now())`, [actors[name], name, name + '@example.test', name, role]);
+  }
+  await owner.query(`
+    CREATE SCHEMA test_support;
+    CREATE TABLE test_support.clock (singleton boolean PRIMARY KEY CHECK (singleton), fixed_at timestamptz);
+    CREATE TABLE test_support.fault_hook (operation text PRIMARY KEY);
+    INSERT INTO test_support.clock VALUES (true,NULL)`);
+  const { rows: [{ username }] } = await pool.query('SELECT current_user AS username');
+  const { rows: [{ identifier }] } = await owner.query('SELECT quote_ident($1) AS identifier', [username]);
+  await owner.query(`GRANT USAGE ON SCHEMA test_support TO ${identifier};
+    GRANT SELECT ON ALL TABLES IN SCHEMA test_support TO ${identifier}`);
+  const baseline = new Date('2030-07-01T08:00:00+07:00');
+  const setClock = instant => owner.query('UPDATE test_support.clock SET fixed_at=$1', [instant]);
+  await setClock(baseline);
+  const server = createApp({ verifyUid: async token => token, findProfile: createFindProfile(pool) }, pool, {
+    decision: new Decision(true), webOrigin: 'http://localhost:5173', photoRefs: new Set(['fixture-r02.jpg']),
+  }).listen(0, '127.0.0.1');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  await once(server, 'listening');
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/v1';
+  async function request(actor, route, method = 'GET', body) {
+    const headers = actor ? { Authorization: 'Bearer ' + actor } : {};
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const response = await fetch(base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: response.status, data: await response.json() };
+  }
+  async function expect(status, ...args) {
+    const result = await request(...args);
+    assert.equal(result.status, status, JSON.stringify(result.data));
+    return result.data;
+  }
+  const at = hour => '2030-07-02T' + hour + ':00+07:00';
+  const booking = (roomId, startAt = at('14:00')) =>
+    ({ roomId, startAt, durationMinutes: 60, groupSize: 4, purpose: 'GROUP_STUDY', note: 'Ghi chú', submissionKey: randomUUID() });
+  const approve = (id, actor = 'aa') => request(actor, '/admin/requests/' + id + '/approve', 'POST');
+  const submit = (input, actor = 'sa') => expect(201, actor, '/requests', 'POST', input);
+  const room = async (code, extras = {}) => expect(201, 'aa', '/admin/rooms', 'POST', {
+    code, name: 'Room ' + code, capacity: 6, floor: '2', equipmentCodes: ['WHITEBOARD'], ...extras,
+  });
+  const schedule = id => expect(200, 'sa', '/rooms/' + id + '/schedule?date=2030-07-02');
+  const block = (id, start, end) => request('aa', '/admin/rooms/' + id + '/maintenance', 'POST',
+    { startAt: at(start), endAt: at(end), reason: 'AC maintenance' });
+
+  await t.test('search, ownership, queue, idempotent submission, shared schedule and cancellation', async () => {
+    const r = await room('R02', { equipmentCodes: ['WIFI', 'WHITEBOARD'], photoRef: 'fixture-r02.jpg' });
+    await expect(409, 'aa', '/admin/rooms', 'POST', { code: ' r02 ', name: 'Duplicate', capacity: 6 });
+    await expect(422, 'aa', '/admin/rooms', 'POST', { code: 'BAD', name: 'Bad', capacity: 6, photoRef: 'unknown.jpg' });
+    await expect(401, null, '/rooms');
+    await expect(403, 'sa', '/admin/rooms');
+    await expect(403, 'aa', '/requests/mine');
+    const listing = await expect(200, 'sa', '/rooms?date=2030-07-02&groupSize=6&equipmentCodes=WIFI&equipmentCodes=WHITEBOARD&pageSize=1');
+    assert.equal(listing.total, 1);
+    assert.equal(listing.items[0].hasAvailability, true);
+    assert.equal((await expect(200, 'sa', '/rooms?equipmentCodes=WIFI&page=5')).total, 1);
+    const input = booking(r.id);
+    const p = await submit(input);
+    assert.equal(p.status, 'Pending');
+    assert.equal(p.requiresApproval, true);
+    assert.equal((await expect(200, 'sa', '/requests', 'POST', input)).id, p.id);
+    await expect(409, 'sa', '/requests', 'POST', { ...input, note: 'Changed' });
+    assert.deepEqual((await schedule(r.id)).intervals, []);
+    assert.equal((await expect(200, 'sa', '/requests/mine')).total, 1);
+    assert.equal((await expect(200, 'sb', '/requests/mine')).total, 0);
+    assert.equal((await expect(403, 'sb', '/requests/' + p.id)).error.code, 'NOT_OWNER');
+    await expect(403, 'sb', '/requests/' + p.id + '/cancel', 'POST');
+    const detail = await expect(200, 'aa', '/requests/' + p.id);
+    assert.equal(detail.requester.id, actors.sa);
+    assert.equal(detail.note, input.note);
+    assert.equal(detail.history.length, 1);
+    assert.equal((await expect(200, 'aa', '/admin/requests')).items[0].id, p.id);
+    assert.equal((await approve(p.id)).status, 200);
+    await expect(409, 'aa', '/admin/rooms/' + r.id, 'PATCH', { capacity: 3 });
+    assert.deepEqual(Object.keys((await schedule(r.id)).intervals[0]).sort(), ['endAt', 'roomId', 'startAt', 'type']);
+    await expect(409, 'sb', '/requests', 'POST', booking(r.id, at('14:30')));
+    const touches = await submit(booking(r.id, at('15:00')), 'sb');
+    assert.equal((await approve(touches.id)).status, 200);
+    await expect(422, 'aa', '/requests/' + touches.id + '/cancel', 'POST', { reason: ' ' });
+    assert.equal((await expect(200, 'aa', '/requests/' + touches.id + '/cancel', 'POST', { reason: '  Cancel meeting  ' })).status, 'Cancelled');
+    assert.equal((await expect(200, 'sb', '/requests/' + touches.id)).history.at(-1).reason, 'Cancel meeting');
+    await expect(200, 'sa', '/requests/' + p.id + '/cancel', 'POST');
+    assert.deepEqual((await schedule(r.id)).intervals, []);
+    const updated = await expect(200, 'aa', '/admin/rooms/' + r.id, 'PATCH', { equipmentCodes: [], capacity: 3 });
+    assert.equal(updated.photoRef, 'fixture-r02.jpg');
+    assert.deepEqual(updated.equipmentCodes, []);
+    assert.equal((await expect(200, 'aa', '/admin/rooms/' + r.id, 'PATCH', { photoRef: null })).photoRef, null);
+  });
+
+  await t.test('approval boundary TC-15 A4b, suspension, stale state and late rejection', async () => {
+    const r = await room('BOUND');
+    const p = await submit(booking(r.id, '2030-07-08T08:00:00+07:00'));
+    await setClock(new Date(+baseline - 1000));
+    assert.equal((await approve(p.id)).data.error.code, 'BOOKING_INELIGIBLE');
+    assert.equal((await expect(200, 'aa', '/requests/' + p.id)).history.length, 1);
+    await setClock(baseline);
+    await expect(200, 'aa', '/admin/rooms/' + r.id + '/suspend', 'POST');
+    await expect(409, 'aa', '/admin/rooms/' + r.id + '/suspend', 'POST');
+    assert.equal((await approve(p.id)).data.error.code, 'ROOM_SUSPENDED');
+    await expect(409, 'sa', '/requests', 'POST', booking(r.id));
+    await expect(200, 'aa', '/admin/rooms/' + r.id + '/resume', 'POST');
+    await setClock(new Date('2030-07-08T08:00:00+07:00'));
+    await expect(409, 'sa', '/requests/' + p.id + '/cancel', 'POST');
+    await expect(422, 'aa', '/admin/requests/' + p.id + '/reject', 'POST', { reason: 'x'.repeat(251) });
+    await expect(200, 'aa', '/admin/requests/' + p.id + '/reject', 'POST', { reason: 'Late' });
+    assert.equal((await approve(p.id)).data.error.code, 'STALE_STATE');
+    await setClock(baseline);
+  });
+
+  await t.test('maintenance conflict priority, admin status summary and retained removal', async () => {
+    const r = await room('MAINT');
+    const p = await submit(booking(r.id));
+    assert.equal((await approve(p.id)).status, 200);
+    const m = await block(r.id, '13:00', '14:00');
+    assert.equal(m.status, 201, JSON.stringify(m.data));
+    const overlap = await block(r.id, '13:30', '14:30');
+    assert.equal(overlap.status, 409);
+    assert.deepEqual(overlap.data.error.conflicts.map(item => [item.kind, item.bookingRequestId]), [['approved_booking', p.id]]);
+    assert.equal((await block(r.id, '13:00', '13:30')).data.error.conflicts[0].kind, 'maintenance_block');
+    await setClock(new Date(at('13:15')));
+    const list = await expect(200, 'aa', '/admin/rooms?status=under_maintenance&q=aint&floor=2');
+    assert.equal(list.items[0].id, r.id);
+    assert.equal(list.summary.underMaintenance, 1);
+    await expect(409, 'aa', '/admin/maintenance/' + m.data.id + '/remove', 'POST');
+    await setClock(baseline);
+    await expect(200, 'aa', '/admin/maintenance/' + m.data.id + '/remove', 'POST');
+    await expect(409, 'aa', '/admin/maintenance/' + m.data.id + '/remove', 'POST');
+    assert.equal((await expect(200, 'aa', '/admin/rooms/' + r.id + '/maintenance')).items[0].state, 'removed');
+    assert.equal((await schedule(r.id)).intervals.length, 1);
+  });
+
+  await t.test('competing approvals, maintenance, suspension, cancellation and capacity updates', async () => {
+    const r = await room('RACE');
+    for (let i = 0; i < 100; i++) {
+      const localDate = new Date(+baseline + (i + 1) * 86_400_000);
+      await setClock(new Date(+localDate - 86_400_000));
+      const start = new Date(+localDate + 6 * 3_600_000).toISOString();
+      const a = await submit(booking(r.id, start));
+      const b = await submit(booking(r.id, start), 'sb');
+      const results = await Promise.all([approve(a.id), approve(b.id, 'ab')]);
+      assert.deepEqual(results.map(result => result.status).sort(), [200, 409]);
+      const loser = results[0].status === 409 ? a : b;
+      const detail = await expect(200, 'aa', '/requests/' + loser.id);
+      assert.equal(detail.status, 'Pending');
+      assert.equal(detail.history.length, 1);
+    }
+    await setClock(baseline);
+    const m = await room('RACEM');
+    const pending = await submit(booking(m.id));
+    const first = await Promise.all([approve(pending.id), block(m.id, '14:00', '15:00')]);
+    assert.equal(first.filter(result => result.status === 409).length, 1);
+    assert.equal((await schedule(m.id)).intervals.length, 1);
+
+    const s = await room('RACES');
+    const st = await submit(booking(s.id));
+    const [a, suspended] = await Promise.all([approve(st.id), request('ab', '/admin/rooms/' + s.id + '/suspend', 'POST')]);
+    assert.equal(suspended.status, 200);
+    assert.ok([200, 409].includes(a.status));
+    assert.equal((await schedule(s.id)).intervals.length, a.status === 200 ? 1 : 0);
+
+    const c = await room('RACEC');
+    const ct = await submit(booking(c.id));
+    const [approval, cancellation] = await Promise.all([approve(ct.id), request('sa', '/requests/' + ct.id + '/cancel', 'POST')]);
+    assert.ok([200, 409].includes(approval.status));
+    assert.equal(cancellation.status, 200);
+    assert.equal((await schedule(c.id)).intervals.length, 0);
+
+    const cap = await room('RACECAP');
+    const potential = await submit(booking(cap.id));
+    const results = await Promise.all([approve(potential.id), request('ab', '/admin/rooms/' + cap.id, 'PATCH', { capacity: 3 })]);
+    assert.deepEqual(results.map(result => result.status).sort(), [200, 409]);
+  });
+
+  await t.test('same submission key across rooms commits one request and can be replayed after start', async () => {
+    const a = await room('KEYA');
+    const b = await room('KEYB');
+    const payload = booking(a.id);
+    const inputs = [payload, { ...payload, roomId: b.id }];
+    const results = await Promise.all(inputs.map(input => request('sa', '/requests', 'POST', input)));
+    assert.deepEqual(results.map(result => result.status).sort(), [201, 409]);
+    const winner = results.findIndex(result => result.status === 201);
+    await setClock(new Date(at('14:01')));
+    const replay = await expect(200, 'sa', '/requests', 'POST', inputs[winner]);
+    assert.equal(replay.id, results[winner].data.id);
+    assert.equal((await expect(200, 'sa', '/requests/' + replay.id)).history.length, 1);
+    await setClock(baseline);
+  });
+
+  await t.test('rollback after writes but before commit preserves status, history and occupancy', async () => {
+    const r = await room('ROLL');
+    const p = await submit(booking(r.id));
+    await owner.query("INSERT INTO test_support.fault_hook VALUES ('approve')");
+    try {
+      assert.equal((await approve(p.id)).status, 500);
+      const state = await expect(200, 'aa', '/requests/' + p.id);
+      assert.equal(state.status, 'Pending');
+      assert.equal(state.history.length, 1);
+      assert.deepEqual((await schedule(r.id)).intervals, []);
+    } finally {
+      await owner.query('DELETE FROM test_support.fault_hook');
+    }
+    assert.equal((await approve(p.id)).status, 200);
+  });
+});
