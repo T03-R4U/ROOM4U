@@ -1,0 +1,1065 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy: #10213e;
+  --blue: #0870d8;
+  --blue-dark: #075fc4;
+  --muted: #718197;
+  --line: #dce5ee;
+  --white: #ffffff;
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  color: var(--navy);
+  background: #edf6ff;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.login-page {
+  width: 100%;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 54.6% 45.4%;
+  overflow: hidden;
+}
+
+/* ================================
+   LEFT PANEL – LIBRARY HERO
+================================ */
+.intro-panel {
+  min-width: 0;
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(38px, 5.5vh, 64px) clamp(42px, 5.1vw, 92px) 42px;
+  background-color: #eaf5ff;
+  background-image: url("../assets/images/hero-library.png");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.brand-logo {
+  display: block;
+  width: clamp(145px, 10.2vw, 190px);
+  height: auto;
+  object-fit: contain;
+}
+
+.intro-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 790px;
+  margin-top: clamp(48px, 8.5vh, 94px);
+}
+
+.intro-content h1 {
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(38px, 3.15vw, 58px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -1.7px;
+}
+
+.intro-content h1 span {
+  color: var(--blue);
+}
+
+.intro-description {
+  max-width: 690px;
+  margin: 18px 0 27px;
+  color: #657991;
+  font-size: clamp(14px, 1.05vw, 18px);
+  line-height: 1.62;
+  font-weight: 400;
+}
+
+.feature-list {
+  width: 100%;
+  max-width: 750px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 25px);
+}
+
+.feature {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 0.8vw, 15px);
+}
+
+.feature-icon-wrap {
+  flex: 0 0 clamp(46px, 4vw, 62px);
+  width: clamp(46px, 4vw, 62px);
+  height: clamp(46px, 4vw, 62px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(211, 235, 255, 0.9);
+}
+
+.feature-icon {
+  display: block;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+
+.feature-copy {
+  min-width: 0;
+}
+
+.feature-copy h2 {
+  margin: 0 0 5px;
+  color: var(--navy);
+  font-size: clamp(11px, 0.85vw, 14px);
+  line-height: 1.35;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.feature-copy p {
+  margin: 0;
+  color: #718197;
+  font-size: clamp(10px, 0.72vw, 12px);
+  line-height: 1.5;
+}
+
+.intro-footer {
+  position: absolute;
+  left: clamp(42px, 5.1vw, 92px);
+  bottom: 25px;
+  margin: 0;
+  color: rgba(76, 99, 124, 0.78);
+  font-size: 10px;
+}
+
+/* ================================
+   RIGHT PANEL – LOGIN FORM
+================================ */
+.form-panel {
+  min-width: 0;
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 42px clamp(24px, 3.5vw, 64px) 55px;
+  background-color: #edf6ff;
+  background-image: url("../assets/images/login-background.png");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+}
+
+.login-card {
+  width: min(100%, 474px);
+  padding: 30px clamp(28px, 3vw, 46px) 27px;
+  border: 1px solid rgba(218, 229, 240, 0.9);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 14px 38px rgba(48, 91, 137, 0.10);
+}
+
+.login-card-header {
+  margin-bottom: 27px;
+  text-align: center;
+}
+
+.login-logo {
+  display: block;
+  width: 76px;
+  height: 54px;
+  margin: 0 auto 3px;
+  object-fit: contain;
+}
+
+.login-brand-name {
+  margin-bottom: 16px;
+  color: #101d35;
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.login-brand-name span {
+  color: var(--blue);
+}
+
+.login-card-header h2 {
+  margin: 0 0 7px;
+  color: var(--navy);
+  font-size: 19px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.login-card-header p {
+  margin: 0;
+  color: #8290a1;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #172943;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.input-wrap {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 13px;
+  border: 1px solid #dce4ec;
+  border-radius: 10px;
+  background: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.input-wrap:focus-within {
+  border-color: #7eb8ee;
+  box-shadow: 0 0 0 3px rgba(8, 112, 216, 0.09);
+}
+
+.input-icon {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
+.input-wrap input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #24364d;
+  background: transparent;
+  font-size: 12px;
+}
+
+.input-wrap input::placeholder {
+  color: #9aa6b5;
+}
+
+.password-toggle {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: #f0f6fd;
+}
+
+.password-toggle img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.field-error {
+  display: block;
+  min-height: 0;
+  margin-top: 4px;
+  color: #d33b45;
+  font-size: 10px;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.form-message {
+  display: none;
+  margin: 2px 0 10px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.form-message.is-visible {
+  display: block;
+}
+
+.form-message.is-error {
+  color: #a72b36;
+  background: #fff0f1;
+}
+
+.form-message.is-info {
+  color: #315c86;
+  background: #eef6ff;
+}
+
+.login-button {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 1px;
+  border: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  background: linear-gradient(100deg, #0873df, #075fc9);
+  box-shadow: 0 4px 10px rgba(8, 105, 207, 0.16);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.login-button:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 6px 14px rgba(8, 105, 207, 0.22);
+}
+
+.login-button:active {
+  transform: translateY(1px);
+}
+
+.login-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.button-arrow {
+  font-size: 21px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.account-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 17px;
+}
+
+.account-divider span {
+  flex: 1;
+  height: 1px;
+  background: #e3eaf1;
+}
+
+.account-divider p {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #8995a4;
+  font-size: 10px;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: #edf5ff;
+}
+
+.notice-symbol {
+  flex: 0 0 auto;
+  color: #52718f;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.notice p {
+  margin: 0;
+  color: #687d94;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.notice strong {
+  color: #435a73;
+}
+
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 25px;
+  color: #8798aa;
+  font-size: 10px;
+}
+
+.timezone-icon {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.notice-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* ================================
+   SMALL DESKTOP / TABLET
+================================ */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .login-page {
+    grid-template-columns: 52% 48%;
+  }
+
+  .intro-panel {
+    padding-left: 34px;
+    padding-right: 25px;
+  }
+
+  .intro-content {
+    margin-top: 48px;
+  }
+
+  .intro-content h1 {
+    font-size: clamp(30px, 3.4vw, 42px);
+  }
+
+  .intro-description {
+    font-size: 13px;
+  }
+
+  .feature-list {
+    gap: 8px;
+  }
+
+  .feature {
+    gap: 6px;
+  }
+
+  .feature-icon-wrap {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .feature-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .feature-copy h2 {
+    font-size: 10px;
+    white-space: normal;
+  }
+
+  .feature-copy p {
+    font-size: 9px;
+  }
+
+  .form-panel {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .login-card {
+    padding: 26px 25px 23px;
+  }
+}
+
+/* ================================
+   MOBILE
+================================ */
+@media (max-width: 760px) {
+  .login-page {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .intro-panel {
+    min-height: 570px;
+    padding: 25px 24px 175px;
+    background-size: cover;
+    background-position: center bottom;
+  }
+
+  .brand-logo {
+    width: 138px;
+  }
+
+  .intro-content {
+    margin-top: 30px;
+  }
+
+  .intro-content h1 {
+    font-size: clamp(28px, 7vw, 38px);
+    letter-spacing: -0.8px;
+  }
+
+  .intro-description {
+    max-width: 520px;
+    margin: 12px 0 18px;
+    font-size: 12px;
+  }
+
+  .feature-list {
+    max-width: 520px;
+    gap: 9px;
+  }
+
+  .feature {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+  }
+
+  .feature-icon-wrap {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .feature-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .feature-copy h2 {
+    font-size: 10px;
+    white-space: normal;
+  }
+
+  .feature-copy p {
+    font-size: 9px;
+  }
+
+  .intro-footer {
+    left: 24px;
+    bottom: 15px;
+  }
+
+  .form-panel {
+    min-height: auto;
+    padding: 30px 18px 32px;
+  }
+
+  .login-card {
+    width: min(100%, 460px);
+    padding: 25px 23px 21px;
+  }
+
+  .form-footer {
+    margin-top: 17px;
+  }
+}
+
+@media (max-width: 390px) {
+  .intro-panel {
+    min-height: 550px;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .feature-list {
+    gap: 6px;
+  }
+
+  .feature-copy h2 {
+    font-size: 9px;
+  }
+
+  .feature-copy p {
+    font-size: 8px;
+  }
+
+  .login-card {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .desktop-break {
+    display: none;
+  }
+}
+
+/* =========================================
+   ROOM4U S01 – FINAL VISUAL REFINEMENT
+   Màu chữ, bóng khung đăng nhập và múi giờ
+========================================= */
+
+:root {
+  --navy: #10213e;
+  --blue: #0870d8;
+  --muted: #718197;
+}
+
+/* Màu chữ bên trái */
+.intro-content h1,
+.feature-copy h2 {
+  color: #10213e;
+}
+
+.intro-content h1 span {
+  color: #0870d8;
+}
+
+.intro-description,
+.feature-copy p {
+  color: #687b91;
+}
+
+/* Màu chữ trong khung đăng nhập */
+.login-brand-name,
+.login-card-header h2 {
+  color: #10213e;
+}
+
+.login-brand-name span {
+  color: #0870d8;
+}
+
+.login-card-header p {
+  color: #7b899a;
+}
+
+.form-group label {
+  color: #172943;
+}
+
+.input-wrap input {
+  color: #24364d;
+}
+
+.input-wrap input::placeholder {
+  color: #96a3b2;
+}
+
+/* Khung đăng nhập: bóng vừa phải, mềm và tự nhiên */
+.login-card {
+  border: 1px solid rgba(220, 232, 244, 0.92);
+  box-shadow:
+    0 13px 34px rgba(40, 83, 132, 0.12),
+    0 3px 9px rgba(40, 83, 132, 0.045);
+}
+
+/* Nút đăng nhập */
+.login-button {
+  box-shadow: 0 4px 10px rgba(8, 105, 207, 0.14);
+}
+
+/* Múi giờ: đặt ở góc dưới bên phải của panel bên phải */
+@media (min-width: 761px) {
+  .form-panel {
+    position: relative;
+  }
+
+  .form-footer {
+    position: absolute;
+    right: clamp(28px, 4.2vw, 68px);
+    bottom: clamp(30px, 7.5vh, 68px);
+    left: auto;
+    width: max-content;
+    max-width: calc(100% - 48px);
+    margin: 0;
+    justify-content: flex-end;
+    text-align: right;
+    white-space: nowrap;
+    color: #8796a7;
+    font-size: 10px;
+  }
+}
+
+/* Tablet: giữ múi giờ bên phải, tránh sát mép */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .form-footer {
+    right: 24px;
+    bottom: 24px;
+  }
+
+  .login-card {
+    box-shadow:
+      0 15px 32px rgba(40, 83, 132, 0.14),
+      0 4px 12px rgba(40, 83, 132, 0.07);
+  }
+}
+
+/* Mobile: múi giờ trở lại luồng nội dung bình thường */
+@media (max-width: 760px) {
+  .form-footer {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    margin-top: 17px;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .login-card {
+    box-shadow:
+      0 12px 28px rgba(40, 83, 132, 0.12),
+      0 3px 8px rgba(40, 83, 132, 0.045);
+  }
+}
+
+
+/* =========================================
+   ROOM4U S01 – ALIGN WITH THE ORIGINAL MOCKUP
+   Refinement for desktop proportions and spacing
+========================================= */
+
+/* Keep the hero content closer to the brand, as in the reference. */
+@media (min-width: 761px) {
+  .intro-content {
+    margin-top: clamp(24px, 4.2vh, 48px);
+    max-width: 790px;
+  }
+
+  .intro-content h1 {
+    font-size: clamp(34px, 3.05vw, 54px);
+    line-height: 1.1;
+    letter-spacing: -1.25px;
+  }
+
+  .intro-description {
+    max-width: 680px;
+    margin: 12px 0 20px;
+    font-size: clamp(13px, 0.98vw, 17px);
+    line-height: 1.5;
+  }
+
+  .feature-list {
+    max-width: 735px;
+    gap: clamp(10px, 1.25vw, 20px);
+  }
+
+  .feature {
+    gap: clamp(8px, 0.75vw, 13px);
+  }
+
+  .feature-icon-wrap {
+    flex-basis: clamp(44px, 3.7vw, 58px);
+    width: clamp(44px, 3.7vw, 58px);
+    height: clamp(44px, 3.7vw, 58px);
+  }
+
+  .feature-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .feature-copy h2 {
+    font-size: clamp(11px, 0.82vw, 14px);
+  }
+
+  .feature-copy p {
+    font-size: clamp(10px, 0.7vw, 12px);
+  }
+
+  /* The reference card is compact, with a restrained shadow. */
+  .form-panel {
+    padding: 28px clamp(22px, 3.1vw, 48px) 48px;
+  }
+
+  .login-card {
+    width: min(100%, 430px);
+    padding: 24px clamp(24px, 2.6vw, 38px) 22px;
+    border-radius: 18px;
+    box-shadow:
+      0 16px 36px rgba(40, 83, 132, 0.15),
+      0 5px 14px rgba(40, 83, 132, 0.08);
+  }
+
+  .login-card-header {
+    margin-bottom: 20px;
+  }
+
+  .login-logo {
+    width: 75px;
+    height: 53px;
+    margin-bottom: 2px;
+  }
+
+  .login-brand-name {
+    margin-bottom: 13px;
+    font-size: 28px;
+  }
+
+  .login-card-header h2 {
+    margin-bottom: 6px;
+    font-size: 18px;
+  }
+
+  .login-card-header p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+
+  .input-wrap {
+    min-height: 46px;
+    gap: 10px;
+    padding: 0 13px;
+    border: 1px solid #d5e0eb;
+    border-radius: 9px;
+  }
+
+  .input-wrap input {
+    height: 44px;
+    font-size: 11px;
+  }
+
+  .input-icon {
+    width: 17px;
+    height: 17px;
+    flex-basis: 17px;
+  }
+
+  .password-toggle {
+    flex-basis: 25px;
+    width: 25px;
+    height: 29px;
+  }
+
+  .password-toggle img {
+    width: 16px;
+    height: 16px;
+  }
+
+  .login-button {
+    min-height: 44px;
+    border-radius: 9px;
+    font-size: 13px;
+    box-shadow: 0 3px 8px rgba(8, 105, 207, 0.12);
+  }
+
+  .account-divider {
+    gap: 9px;
+    margin: 16px 0 14px;
+  }
+
+  .account-divider p {
+    font-size: 9px;
+  }
+
+  .notice {
+    gap: 9px;
+    padding: 10px 12px;
+    border-radius: 9px;
+  }
+
+  .notice-symbol {
+    font-size: 16px;
+  }
+
+  .notice p {
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  /* Anchor the timezone close to the lower-right edge of the panel. */
+  .form-footer {
+    right: clamp(24px, 3.6vw, 58px);
+    bottom: 24px;
+    font-size: 9px;
+  }
+}
+
+/* On medium screens, retain the compact composition without squeezing text. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .intro-content {
+    margin-top: 28px;
+  }
+
+  .intro-content h1 {
+    font-size: clamp(30px, 3.7vw, 39px);
+  }
+
+  .intro-description {
+    margin: 10px 0 17px;
+    font-size: 12px;
+  }
+
+  .feature-list {
+    gap: 7px;
+  }
+
+  .feature {
+    gap: 6px;
+  }
+
+  .feature-icon-wrap {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .feature-icon {
+    width: 21px;
+    height: 21px;
+  }
+
+  .feature-copy h2 {
+    font-size: 10px;
+  }
+
+  .feature-copy p {
+    font-size: 9px;
+  }
+
+  .login-card {
+    width: min(100%, 390px);
+    padding: 22px 24px 20px;
+  }
+
+  .form-footer {
+    right: 22px;
+    bottom: 20px;
+    font-size: 8px;
+  }
+}
+
+/* Mobile layout remains stacked and keeps the timezone in normal flow. */
+@media (max-width: 760px) {
+  .intro-content {
+    margin-top: 30px;
+  }
+
+  .login-card {
+    width: min(100%, 460px);
+    padding: 25px 23px 21px;
+    box-shadow:
+      0 14px 30px rgba(40, 83, 132, 0.14),
+      0 4px 11px rgba(40, 83, 132, 0.07);
+  }
+}
+
+/* =========================================
+   ROOM4U S01 – ICON SIZE REFINEMENT
+   Increase icon visibility while preserving layout
+========================================= */
+
+/* Three feature icons on the left panel */
+.feature-icon-wrap {
+  flex-basis: 58px;
+  width: 58px;
+  height: 58px;
+}
+
+.feature-icon {
+  width: 29px;
+  height: 29px;
+  object-fit: contain;
+}
+
+/* Email and password field icons */
+.input-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+/* Password visibility icon */
+.password-toggle img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
+/* Information icon in the note box */
+.notice-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  object-fit: contain;
+}
+
+/* Timezone globe icon */
+.timezone-icon {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  object-fit: contain;
+}
+
+/* Keep the feature circles balanced on smaller screens */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .feature-icon-wrap {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .feature-icon {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+@media (max-width: 760px) {
+  .feature-icon-wrap {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .feature-icon {
+    width: 24px;
+    height: 24px;
+  }
+}

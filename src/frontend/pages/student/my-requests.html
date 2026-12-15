@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#edf6ff">
+  <meta name="description" content="Room4U - Theo dõi yêu cầu đặt phòng của bạn.">
+  <title>Room4U | Yêu cầu của tôi</title>
+  <link rel="stylesheet" href="../../css/student.css">
+  <link rel="stylesheet" href="../../css/my-requests.css">
+  <link rel="stylesheet" href="../../css/logout.css">
+</head>
+<body data-page="list">
+  <div class="student-app">
+    <header class="student-header">
+      <a class="student-brand" href="../../index.html" aria-label="Room4U">
+        <img src="../../assets/images/logo-room4u.png" alt="Room4U" class="student-brand-logo">
+      </a>
+      <div class="header-right">
+        <div class="header-timezone"><img src="../../assets/images/timezone-icon.png" alt="" class="s04-icon s04-timezone-icon"><span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span></div>
+        <button class="profile-button" type="button">
+          <span class="profile-avatar">NA</span>
+          <span class="profile-copy"><strong>Nguyễn Văn A</strong><small>Sinh viên</small></span>
+          <span class="chevron">⌄</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="student-layout">
+      <aside class="student-sidebar" aria-label="Điều hướng sinh viên">
+        <nav class="sidebar-nav">
+          <a class="sidebar-link" href="room-search.html"><img src="../../assets/images/icons/home.png" alt="" class="sidebar-icon-img"><span>Tìm phòng</span></a>
+          <a class="sidebar-link is-active" href="my-requests.html" aria-current="page"><img src="../../assets/images/icons/calendar.png" alt="" class="sidebar-icon-img"><span>Yêu cầu của tôi</span></a>
+          <a class="sidebar-link" href="history.html"><img src="../../assets/images/icons/clock.png" alt="" class="sidebar-icon-img"><span>Lịch sử</span></a>
+        </nav>
+        <button class="sidebar-logout" type="button" data-action="logout"><img src="../../assets/images/icons/logout.png" alt="" class="sidebar-icon-img"><span>Đăng xuất</span></button>
+      </aside>
+
+      <main class="student-main requests-main">
+        <section class="requests-banner room-page-banner" aria-labelledby="page-title">
+          <div class="banner-copy">
+            <h1 id="page-title">Yêu cầu của tôi</h1>
+            <p>Xem và theo dõi các yêu cầu đặt phòng của bạn.</p>
+          </div>
+        </section>
+
+        <section class="request-tabs" aria-label="Lọc trạng thái yêu cầu">
+          <button class="request-tab is-active" type="button" data-status="all">Tất cả <span id="count-all">4</span></button>
+          <button class="request-tab" type="button" data-status="pending">Đang chờ duyệt <span id="count-pending">1</span></button>
+          <button class="request-tab" type="button" data-status="approved">Đã duyệt / Sắp diễn ra <span id="count-approved">3</span></button>
+        </section>
+
+        <section class="request-toolbar" aria-label="Tìm kiếm yêu cầu">
+          <label class="request-search">
+            <img src="../../assets/images/icons/search.png" alt="" class="s04-icon s04-search-icon">
+            <input id="requestSearch" type="search" placeholder="Tìm theo mã yêu cầu, tên phòng, mục đích..." autocomplete="off">
+            <button id="clearSearch" type="button" aria-label="Xóa nội dung tìm kiếm" hidden>×</button>
+          </label>
+          <button class="request-search-button" id="searchButton" type="button"><img src="../../assets/images/icons/search.png" alt="" class="s04-icon s04-search-button-icon"> Tìm kiếm</button>
+        </section>
+
+        <section class="request-table-card" aria-label="Danh sách yêu cầu đặt phòng">
+          <div class="request-table-scroll">
+            <table class="request-table">
+              <thead>
+                <tr>
+                  <th>Mã yêu cầu</th>
+                  <th>Phòng</th>
+                  <th>Ngày sử dụng</th>
+                  <th>Mục đích</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="requestTableBody"></tbody>
+            </table>
+          </div>
+          <div class="request-empty" id="requestEmpty" hidden>
+            <img class="request-empty-icon" src="../../assets/images/icons/search.png" alt="">
+            <strong>Không tìm thấy yêu cầu phù hợp</strong>
+            <p>Thử thay đổi từ khóa hoặc trạng thái lọc.</p>
+            <button type="button" id="resetRequestFilters">Xóa bộ lọc</button>
+          </div>
+          <footer class="request-table-footer">
+            <span id="requestResultCount">Hiển thị 1–4 trong 4 kết quả</span>
+            <nav class="request-pagination" aria-label="Phân trang">
+              <button type="button" id="pagePrev" aria-label="Trang trước" disabled><img src="../../assets/images/icons/chevron-left.png" alt=""></button>
+              <span id="pageNumber" aria-current="page">1</span>
+              <button type="button" id="pageNext" aria-label="Trang sau" disabled><img src="../../assets/images/icons/chevron-right.png" alt=""></button>
+            </nav>
+          </footer>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../../js/my-requests.js"></script>
+  <script src="../../js/logout.js" defer></script>
+</body>
+</html>

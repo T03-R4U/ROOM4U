@@ -1,0 +1,49 @@
+/* S05 - History page */
+.history-main { max-width: 1700px; padding-top: 18px; }
+.history-banner {
+  min-height: 170px;
+  padding: 20px 25px;
+  background-image:
+    linear-gradient(100deg, rgba(232,243,255,.94) 0%, rgba(232,243,255,.82) 38%, rgba(232,243,255,.12) 76%),
+    url("../assets/images/hero-library.png");
+  background-position: center, right 48%;
+  background-size: cover;
+  border-radius: 12px;
+}
+.history-banner .banner-copy h1 { font-size: clamp(22px, 2vw, 28px); }
+.history-banner .banner-copy p { font-size: 12px; }
+.history-toolbar { display:flex; gap:9px; margin:12px 0 10px; }
+.history-search {
+  display:flex; align-items:center; gap:9px; flex:1; min-width:0; height:40px;
+  padding:0 12px; border:1px solid #dce6f1; border-radius:8px; background:#fff;
+}
+.history-search > img { width:17px; height:17px; object-fit:contain; }
+.history-search input { width:100%; min-width:0; border:0; outline:0; color:#293d58; background:transparent; font-size:12px; }
+.history-search button { border:0; background:transparent; color:#8292a6; font-size:19px; }
+.history-search-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:112px;
+  padding:0 15px; border:1px solid #0868d7; border-radius:8px; color:#fff;
+  background:#0868d7; font-size:12px; font-weight:700;
+}
+.s04-timezone-icon { width: 26px; height: 26px; opacity: .78; }
+.history-search-button:hover { background:#0757bd; }
+.history-search-button img { width:16px; height:16px; object-fit:contain; filter:brightness(0) invert(1); }
+.history-table .request-status { flex-wrap:wrap; }
+.history-table .request-status small { flex-basis:100%; padding-left:18px; color:inherit; opacity:.78; font-size:9px; font-weight:500; }
+.history-table .request-status.rejected { color:#c34750; background:#fdebed; }
+.history-table .request-status.cancelled { color:#6f7e91; background:#edf1f5; }
+.history-table .request-status.approved { color:#187d6d; background:#e2f5ef; }
+.history-table-card .request-table td { padding-top:11px; padding-bottom:11px; }
+.profile-chevron { width:13px; height:13px; object-fit:contain; opacity:.75; }
+@media (max-width:650px) {
+  .history-banner { min-height:112px; padding:18px; }
+  .history-toolbar { flex-direction:column; }
+  .history-search-button { min-height:38px; }
+  .history-table { min-width:680px; }
+}
+
+
+.history-banner {
+    background: url("../assets/images/history-banner-bg.png")
+                center / cover no-repeat;
+}

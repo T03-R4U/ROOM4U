@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#edf6ff">
+  <meta name="description" content="Room4U - Xem lịch sử dụng phòng học nhóm.">
+  <title>Room4U | Lịch trống phòng</title>
+  <style>
+    .s03-dialog{width:min(980px,calc(100% - 32px));max-width:980px;max-height:calc(100vh - 32px);padding:0;border:0;border-radius:18px;color:#18324f;box-shadow:0 24px 70px rgba(20,48,80,.28);overflow:auto}
+    .s03-dialog::backdrop{background:rgba(16,35,58,.48);backdrop-filter:blur(3px)}
+    .s03-modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #e7eef6}
+    .s03-modal-head h2{margin:0;font-size:21px;color:#173b62}
+    .s03-icon-button{width:36px;height:36px;border:0;border-radius:10px;background:#f1f6fb;color:#36516d;font-size:24px;cursor:pointer}
+    .s03-modal-body{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.4fr);gap:24px;padding:24px}
+    .s03-room-summary{border:1px solid #e4edf6;border-radius:14px;overflow:hidden;background:#f8fbff;align-self:start}
+    .s03-room-summary img{display:block;width:100%;height:185px;object-fit:cover}
+    .s03-room-summary-content{padding:16px}
+    .s03-room-summary h3{margin:0 0 12px;font-size:18px}
+    .s03-room-summary p{margin:7px 0;color:#61758b;font-size:13px;line-height:1.5}
+    .s03-room-summary strong{color:#294968}
+    .s03-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .s03-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+    .s03-field.full{grid-column:1/-1}
+    .s03-field label{font-size:13px;font-weight:650;color:#36516d}
+    .s03-field input,.s03-field select,.s03-field textarea{width:100%;box-sizing:border-box;border:1px solid #d8e3ef;border-radius:9px;padding:10px 11px;background:#fff;color:#233d58;font:inherit;min-height:42px}
+    .s03-field textarea{min-height:82px;resize:vertical}
+    .s03-field input:focus,.s03-field select:focus,.s03-field textarea:focus{outline:3px solid rgba(44,133,211,.14);border-color:#559bd5}
+    .s03-hint{font-size:12px;color:#7b8da1}
+    .s03-error{font-size:12px;color:#c43d48;min-height:14px}
+    .s03-end-time{font-weight:700;color:#1d6eb0;padding:11px 0}
+    .s03-modal-actions{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 22px;border-top:1px solid #e7eef6}
+    .s03-action{border:1px solid #d5e1ed;border-radius:9px;padding:10px 16px;background:#fff;color:#36516d;font-weight:650;cursor:pointer}
+    .s03-action.primary{background:#1478c9;border-color:#1478c9;color:#fff}
+    .s03-confirm-dialog{width:min(480px,calc(100% - 32px));border:0;border-radius:16px;padding:24px;color:#213c58;box-shadow:0 20px 60px rgba(20,48,80,.28)}
+    .s03-confirm-dialog::backdrop{background:rgba(16,35,58,.48)}
+    .s03-confirm-dialog h3{margin:0 0 10px;color:#173b62}
+    .s03-confirm-dialog p{line-height:1.6;color:#60758b}
+    .s03-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+    .s03-api-notice{margin:12px 24px 20px;padding:12px 14px;border-radius:9px;background:#fff7e6;color:#805b16;font-size:13px;line-height:1.5}
+    @media(max-width:700px){.s03-modal-body{grid-template-columns:1fr;padding:16px}.s03-room-summary{display:grid;grid-template-columns:120px 1fr}.s03-room-summary img{height:100%;min-height:130px}.s03-modal-head{padding:16px}.s03-modal-actions{padding:14px 16px 18px}.s03-form-grid{grid-template-columns:1fr}.s03-field.full{grid-column:auto}}
+  </style>
+
+  <link rel="stylesheet" href="../../css/student.css">
+  <link rel="stylesheet" href="../../css/logout.css">
+</head>
+<body class="availability-page">
+  <div class="student-app">
+    <header class="student-header">
+      <a class="student-brand" href="./room-search.html" aria-label="Room4U - Tìm phòng">
+        <img src="../../assets/images/logo-room4u.png" alt="Room4U" class="student-brand-logo">
+      </a>
+      <div class="header-right">
+        <div class="header-timezone" aria-label="Múi giờ hiện tại">
+          <img src="../../assets/images/timezone-icon.png" alt="" class="timezone-icon" width="20" height="20">
+          <span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span>
+        </div>
+        <button class="profile-button" type="button" aria-label="Thông tin tài khoản" data-action="profile-menu">
+          <span class="profile-avatar" aria-hidden="true">NA</span>
+          <span class="profile-copy"><strong data-user-name>Nguyễn Văn A</strong><small data-user-role>Sinh viên</small></span>
+          <img src="../../assets/images/icons/chevron-down.png" class="header-chevron-icon" alt="" width="16" height="16">
+        </button>
+      </div>
+    </header>
+
+    <div class="student-layout">
+      <aside class="student-sidebar" aria-label="Điều hướng sinh viên">
+        <nav class="sidebar-nav">
+          <a class="sidebar-link is-active" href="./room-search.html" aria-current="page">
+            <img src="../../assets/images/icons/home.png" class="sidebar-icon-image" alt="" width="26" height="26">
+            <span>Tìm phòng</span>
+          </a>
+          <a class="sidebar-link" href="my-requests.html">
+            <img src="../../assets/images/icons/calendar.png" class="sidebar-icon-image" alt="" width="26" height="26">
+            <span>Yêu cầu của tôi</span>
+          </a>
+          <a class="sidebar-link" href="history.html">
+            <img src="../../assets/images/icons/clock.png" class="sidebar-icon-image" alt="" width="26" height="26">
+            <span>Lịch sử</span>
+          </a>
+        </nav>
+        <button class="sidebar-logout" type="button" data-action="logout">
+          <img src="../../assets/images/icons/logout.png" class="sidebar-icon-image" alt="" width="26" height="26">
+          <span>Đăng xuất</span>
+        </button>
+      </aside>
+
+      <main class="student-main availability-main">
+        <div class="availability-breadcrumb">
+          <a href="./room-search.html"><span aria-hidden="true">
+            <a class="request-back-link" href="room-search.html"><img src="../../assets/images/icons/chevron-left.png" alt="" class="s02-2-icon">
+          </span> Quay lại danh sách phòng</a>
+        </div>
+        <section class="availability-page-heading">
+          <div>
+            <h1>Lịch trống phòng <span id="availabilityRoomHeading">R01</span></h1>
+            <p>Xem lịch trống của phòng và chọn khung giờ phù hợp để gửi yêu cầu đặt phòng.</p>
+          </div>
+        </section>
+
+        <div class="availability-layout">
+          <section class="availability-room-card" aria-labelledby="availabilityRoomName">
+            <div class="availability-room-photo">
+              <img id="availabilityRoomImage" src="../../assets/images/rooms/room-r01.jpg" alt="Không gian phòng học nhóm">
+              <span class="room-status status-active" id="availabilityRoomStatus">Hoạt động</span>
+            </div>
+            <div class="availability-room-details">
+              <h2 id="availabilityRoomName">Phòng R01</h2>
+              <ul class="availability-room-meta">
+                <li><img src="../../assets/images/icons/users.png" alt=""><span><small>Sức chứa tối đa</small><strong id="availabilityCapacity">6 người</strong></span></li>
+                <li><img src="../../assets/images/icons/monitor.png" alt=""><span><small>Tiện ích</small><strong id="availabilityAmenities">Bảng trắng, Màn hình</strong></span></li>
+                <li><img src="../../assets/images/icons/location.png" alt=""><span><small>Tầng</small><strong id="availabilityFloor">Tầng 2</strong></span></li>
+              </ul>
+              <div class="availability-room-description">
+                <h3>Mô tả</h3>
+                <p id="availabilityDescription">Phòng phù hợp cho các nhóm học tập nhỏ, có đầy đủ bảng trắng và màn hình trình chiếu.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="availability-schedule-card" aria-labelledby="scheduleTitle">
+            <div class="schedule-toolbar">
+              <div class="schedule-date-field">
+                <label for="availabilityDate">Ngày sử dụng</label>
+                <div class="schedule-date-input-wrap">
+                  <img src="../../assets/images/icons/calendar.png" alt="">
+                  <input type="date" id="availabilityDate" name="availabilityDate">
+                </div>
+              </div>
+              <div class="schedule-day-navigation">
+                <button type="button" id="previousDay" class="schedule-nav-button" aria-label="Ngày trước">
+                  <img src="../../assets/images/icons/chevron-left.png" alt="">
+                </button>
+                <div class="schedule-current-date" id="scheduleDateLabel" aria-live="polite">Thứ Hai, 28/10/2026</div>
+                <button type="button" id="nextDay" class="schedule-nav-button" aria-label="Ngày sau">
+                  <img src="../../assets/images/icons/chevron-right.png" alt="">
+                </button>
+              </div>
+            </div>
+
+            <div class="schedule-title-row">
+              <h2 id="scheduleTitle">Lịch sử dụng trong ngày</h2>
+              <span class="schedule-demo-label">Dữ liệu minh họa</span>
+            </div>
+            <p class="schedule-instruction">Chọn một khung giờ màu xanh để tiếp tục gửi yêu cầu đặt phòng.</p>
+
+            <div class="schedule-timeline" id="scheduleTimeline" aria-live="polite">
+              <div class="schedule-loading">Đang tải lịch phòng...</div>
+            </div>
+
+            <div class="schedule-legend" aria-label="Chú thích trạng thái">
+              <span><i class="legend-dot is-free"></i> Trống</span>
+              <span><i class="legend-dot is-booked"></i> Đã có lịch</span>
+              <span><i class="legend-dot is-maintenance"></i> Tạm ngưng</span>
+            </div>
+
+            <div class="schedule-selection" id="scheduleSelection" hidden>
+              <div>
+                <small>Khung giờ đã chọn</small>
+                <strong id="selectedTimeLabel">08:00 – 09:00</strong>
+              </div>
+              <button type="button" id="sendBookingRequest" class="schedule-booking-button">
+                Gửi yêu cầu đặt phòng <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <p class="schedule-feedback" id="scheduleFeedback" role="status" hidden></p>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="s03-dialog" id="s03BookingDialog" aria-labelledby="s03Title">
+    <div class="s03-modal-head">
+      <h2 id="s03Title">Gửi yêu cầu đặt phòng</h2>
+      <button type="button" class="s03-icon-button" id="s03Close" aria-label="Đóng">×</button>
+    </div>
+    <div class="s03-modal-body">
+      <aside class="s03-room-summary">
+        <img id="s03RoomImage" src="../../assets/images/rooms/room-r01.jpg" alt="Không gian phòng học nhóm R01">
+        <div class="s03-room-summary-content">
+          <h3 id="s03RoomName">Phòng R01</h3>
+          <p>Sức chứa: <strong id="s03RoomCapacity">6 người</strong></p>
+          <p>Tiện ích: <strong id="s03RoomAmenities">Bảng trắng, Màn hình</strong></p>
+          <p>Vị trí: <strong id="s03RoomFloor">Tầng 2</strong></p>
+          <p id="s03RoomStatus">Hoạt động</p>
+          <button type="button" class="s03-action" id="s03ChangeRoom">Chọn phòng khác</button>
+        </div>
+      </aside>
+      <form id="s03Form" novalidate>
+        <div class="s03-form-grid">
+          <div class="s03-field"><label for="s03Date">Ngày sử dụng</label><input type="date" id="s03Date" required><small class="s03-error" data-error="date"></small></div>
+          <div class="s03-field"><label for="s03Participants">Số người tham gia</label><input type="number" id="s03Participants" min="1" value="2" required><small class="s03-error" data-error="participants"></small></div>
+          <div class="s03-field"><label for="s03Start">Giờ bắt đầu</label><select id="s03Start" required></select><small class="s03-error" data-error="start"></small></div>
+          <div class="s03-field"><label for="s03Duration">Thời lượng</label><select id="s03Duration" required><option value="30">30 phút</option><option value="60" selected>60 phút</option><option value="90">90 phút</option><option value="120">120 phút</option></select><small class="s03-error" data-error="duration"></small></div>
+          <div class="s03-field"><label>Giờ kết thúc</label><div class="s03-end-time" id="s03EndTime">09:00</div><small class="s03-error" data-error="end"></small></div>
+          <div class="s03-field"><label for="s03Purpose">Mục đích sử dụng</label><select id="s03Purpose" required><option value="">Chọn mục đích</option><option value="GROUP_STUDY">Học nhóm</option><option value="PROJECT_DISCUSSION">Thảo luận đồ án</option><option value="ASSIGNMENT_WORK">Làm bài tập</option><option value="ACADEMIC_RESEARCH">Nghiên cứu học tập</option><option value="OTHER">Hoạt động học tập khác</option></select><small class="s03-error" data-error="purpose"></small></div>
+          <div class="s03-field full"><label for="s03Note">Ghi chú (không bắt buộc)</label><textarea id="s03Note" maxlength="250" placeholder="Nhập ghi chú nếu có..."></textarea><small class="s03-hint" id="s03NoteCount">0/250</small></div>
+        </div>
+        <div class="s03-modal-actions"><button type="button" class="s03-action" id="s03Cancel">Hủy</button><button type="submit" class="s03-action primary">Tiếp tục</button></div>
+      </form>
+    </div>
+  </dialog>
+  <dialog class="s03-confirm-dialog" id="s03ConfirmDialog" aria-labelledby="s03ConfirmTitle">
+    <h3 id="s03ConfirmTitle">Xác nhận thông tin</h3>
+    <p id="s03ConfirmText"></p>
+    <div class="s03-confirm-actions"><button type="button" class="s03-action" id="s03ReviewAgain">Kiểm tra lại</button><button type="button" class="s03-action primary" id="s03ConfirmSubmit">Xác nhận</button></div>
+  </dialog>
+  <dialog class="s03-success-dialog" id="s03SuccessDialog" aria-labelledby="s03SuccessTitle">
+    <div class="s03-success-content">
+        <div class="s03-success-icon">
+            <img
+                src="../../assets/images/success-check-icon.png"
+                alt="Gửi yêu cầu thành công"
+            >
+        </div>  
+       
+      <h2 id="s03SuccessTitle">Đã gửi yêu cầu đặt phòng!</h2>
+      <p class="s03-success-description">
+        Đây là màn hình minh họa sau khi xác nhận biểu mẫu. Yêu cầu chưa được lưu lên hệ thống vì frontend chưa kết nối Booking API.
+      </p>
+
+      <div class="s03-success-details">
+        <div><span>Mã yêu cầu</span><strong id="s03SuccessRequestId">REQ-DEMO-0001</strong></div>
+        <div><span>Phòng</span><strong id="s03SuccessRoom">Phòng R01</strong></div>
+        <div><span>Ngày sử dụng</span><strong id="s03SuccessDate">--/--/----</strong></div>
+        <div><span>Thời gian</span><strong id="s03SuccessTime">13:00 – 14:00</strong></div>
+        <div><span>Số người</span><strong id="s03SuccessParticipants">2 người</strong></div>
+        <div><span>Mục đích</span><strong id="s03SuccessPurpose">Học nhóm</strong></div>
+        <div class="s03-success-status-row"><span>Trạng thái minh họa</span><strong class="s03-success-status">Đang chờ duyệt</strong></div>
+      </div>
+
+      <button type="button" class="s03-success-primary" id="s03GoToRequests">
+        <span aria-hidden="true">▤</span> Đi đến Yêu cầu của tôi
+      </button>
+      <button type="button" class="s03-success-secondary" id="s03SuccessClose">Quay lại lịch phòng</button>
+    </div>
+  </dialog>
+  <script type="module" src="../../js/availability.js"></script>
+  <script src="../../js/logout.js" defer></script>
+</body>
+</html>
