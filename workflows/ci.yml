@@ -11,25 +11,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
-    name: Build & Unit Test
+  backend-ci:
+    name: Backend Build & Unit Test
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
+          cache-dependency-path: src/backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run build
-        run: npm run build --if-present
+      - name: Build TypeScript
+        run: npm run build
 
-      - name: Run unit tests (Vitest)
-        run: npm test --if-present -- --run
+      - name: Run unit tests & coverage
+        run: |
+          npm test
+          npm run coverage
