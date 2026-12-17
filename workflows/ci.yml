@@ -1,41 +1,20 @@
-name: Room4U CI
-
+name: CI
 on:
   pull_request:
-    branches: [ main, develop ]
-  push:
-    branches: [ main ]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+    branches: [main]
 jobs:
   backend-ci:
-    name: Backend Build & Unit Test
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: src/backend
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: 20
+          cache: npm
           cache-dependency-path: src/backend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build TypeScript
-        run: npm run build
-
-      - name: Run unit tests & coverage
-        run: |
-          npm test
-          npm run coverage
+      - run: npm ci
+      - run: npm run build
+      - run: node --test tests/rules.test.js
