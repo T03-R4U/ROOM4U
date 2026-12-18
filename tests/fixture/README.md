@@ -56,6 +56,13 @@ node scripts/fixture.mjs build --assumed-schema
 
 `build` tạo database mẫu `room4u_func_f0` (F0) và database chạy test `room4u_func`.
 Đặt `DATABASE_URL` của backend trỏ vào `room4u_func`.
+Sau migration, `build` và `build-inplace` chạy `scripts/grant-runtime.sql` của backend để `room4u_app` có đủ quyền;
+`reset` giữ nguyên các quyền này.
+
+**Chặn xóa nhầm:** công cụ ghi dấu `room4u-fixture:<tên DB>` vào comment của database do nó dựng.
+`build`, `reset` và `seed` dừng lại nếu database đang có không mang dấu này. `build-inplace` chỉ nhận
+database chưa có phòng, yêu cầu, bảo trì hay người dùng ngoài `@example.test`, và role chạy lệnh phải là chủ database.
+Database dựng bằng bản công cụ cũ chưa có dấu: làm theo hướng dẫn trong thông báo lỗi để đánh dấu một lần.
 
 ## Dùng hằng ngày
 

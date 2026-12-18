@@ -172,9 +172,11 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Dữ liệu seed (luôn qua lớp setup, không qua API đang được test)
 -- Quy tắc PA4 §3.5.3: Pending = 1 event tạo (actor là chủ). Approved = tạo + duyệt
--- + 1 dòng occupancy. Rejected/Cancelled = tạo + event đóng có lý do, không occupancy.
--- Event tạo đóng dấu T0 - 2h, quyết định T0 - 1h. p_seq cộng thêm p_seq phút để
--- nhiều yêu cầu trong một ca có thời điểm khác nhau (TC-11 yêu cầu thứ tự rõ ràng).
+-- + 1 dòng occupancy. Rejected = tạo + từ chối có lý do, không occupancy.
+-- Cancelled do Admin hủy = tạo + duyệt + hủy có lý do (Admin chỉ hủy được booking Approved);
+-- chủ tự hủy = tạo + hủy thẳng từ Pending. Cả hai không còn occupancy.
+-- Event tạo đóng dấu T0 - 2h, duyệt trước khi Admin hủy T0 - 90m, quyết định cuối T0 - 1h.
+-- p_seq cộng thêm p_seq phút để nhiều yêu cầu trong một ca có thời điểm khác nhau (TC-11 yêu cầu thứ tự rõ ràng).
 CREATE FUNCTION fixture.add_request(
     p_alias text, p_owner text, p_room text, p_start text, p_minutes int, p_status text,
     p_group int DEFAULT 4, p_purpose text DEFAULT 'GROUP_STUDY', p_note text DEFAULT NULL,
@@ -188,6 +190,7 @@ DECLARE
   v_end timestamptz := fixture.ts(p_start) + make_interval(mins => p_minutes);
   v_created timestamptz := fixture.t0() - interval '2 hours' + make_interval(mins => p_seq);
   v_decided timestamptz := fixture.t0() - interval '1 hour' + make_interval(mins => p_seq);
+  v_approved timestamptz := fixture.t0() - interval '90 minutes' + make_interval(mins => p_seq);
   v_actor uuid := fixture.user_id(p_actor);
   v_reason text;
 BEGIN
@@ -215,8 +218,13 @@ BEGIN
   ELSIF p_status = 'Cancelled' THEN
     -- Admin hủy: lý do "Room unavailable". Chủ tự hủy (p_actor = chủ): không bắt buộc lý do.
     v_reason := CASE WHEN p_actor = p_owner THEN p_reason ELSE coalesce(p_reason, 'Room unavailable') END;
+    IF p_actor <> p_owner THEN
+      INSERT INTO public.booking_events (request_id, actor_id, occurred_at, previous_status, new_status, reason)
+      VALUES (v_id, v_actor, v_approved, 'Pending', 'Approved', NULL);
+    END IF;
     INSERT INTO public.booking_events (request_id, actor_id, occurred_at, previous_status, new_status, reason)
-    VALUES (v_id, v_actor, v_decided, 'Pending', 'Cancelled', v_reason);
+    VALUES (v_id, v_actor, v_decided, CASE WHEN p_actor = p_owner THEN 'Pending' ELSE 'Approved' END,
+            'Cancelled', v_reason);
   END IF;
 
   PERFORM fixture.register(p_alias, 'booking_request', v_id::text, jsonb_build_object(
