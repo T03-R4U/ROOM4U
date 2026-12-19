@@ -8,7 +8,7 @@ export const mockRooms = [
     name: "Phòng R01",
     capacity: 6,
     floor: 2,
-    amenities: ["whiteboard", "screen"],
+    amenities: ["whiteboard", "screen", "wifi"],
     status: "active",
     image: "../../assets/images/rooms/room-r01.jpg",
     imageAlt: "Không gian phòng học nhóm R01"
@@ -28,7 +28,7 @@ export const mockRooms = [
     name: "Phòng R03",
     capacity: 4,
     floor: 1,
-    amenities: ["screen", "power"],
+    amenities: ["screen", "power", "wifi"],
     status: "active",
     image: "../../assets/images/rooms/room-r03.jpg",
     imageAlt: "Không gian phòng học nhóm R03"
@@ -89,7 +89,8 @@ export const amenityLabels = {
   whiteboard: "Bảng trắng",
   screen: "Màn hình",
   power: "Ổ cắm điện",
-  "air-conditioning": "Điều hòa"
+  "air-conditioning": "Điều hòa",
+  wifi: "Wi-Fi"
 };
 
 export function getRoomById(roomId) {
@@ -239,7 +240,26 @@ export const mockRequests = [
     note: "Mang theo laptop cá nhân.",
     course: "Cơ sở dữ liệu",
     description: "Đọc tài liệu, tổng hợp kết quả nghiên cứu và chuẩn bị nội dung báo cáo."
-  }
+  },
+
+  {
+    id: "REQ-TEST-APPROVED-001",
+    roomId: "R02",
+    roomName: "Phòng R02",
+    date: "2026-12-21",
+    dateLabel: "21/12/2026",
+    start: "10:00",
+    end: "12:00",
+    purpose: "Học nhóm",
+    purposeDetail: "Kiểm tra lịch đặt đã duyệt",
+    status: "approved",
+    participants: 5,
+    submitted: "19/12/2026 09:00",
+    floor: "Tầng 2",
+    capacity: 8,
+    amenities: "Bảng trắng, Màn hình",
+    note: ""
+},
 ];
 
 
@@ -439,3 +459,4 @@ export const mockRoomSchedules = mockRequests.filter(request => request.status =
   startTime: request.start, endTime: request.end, status: "APPROVED",
   label: request.purpose || "Đã duyệt"
 }));
+

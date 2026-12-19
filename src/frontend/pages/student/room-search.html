@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../css/student.css">
   <link rel="stylesheet" href="../../css/logout.css">
 </head>
-<body>
+<body data-page="room-search">
   <div class="student-app">
     <!-- HEADER -->
     <header class="student-header">
@@ -196,158 +196,7 @@
             </div>
 
             <div class="room-grid" id="roomGrid">
-              <!-- Room R01 -->
-              <article class="room-card" data-room-id="R01"
-                       data-capacity="6" data-amenities="whiteboard,screen" data-status="active">
-                <div class="room-image-wrap">
-                  <img src="../../assets/images/rooms/room-r01.jpg"
-                       alt="Không gian phòng học nhóm R01" class="room-image" loading="lazy">
-                  <span class="room-status status-active">Hoạt động</span>
-                </div>
-                <div class="room-card-body">
-                  <h3>Phòng R01</h3>
-                  <ul class="room-meta">
-                    <li><img src="../../assets/images/icons/users.png" alt="" width="18" height="18"><span>6 người</span></li>
-                    <li><img src="../../assets/images/icons/monitor.png" alt="" width="18" height="18"><span>Bảng trắng, Màn hình</span></li>
-                    <li><img src="../../assets/images/icons/location.png" alt="" width="18" height="18"><span>Tầng 2</span></li>
-                  </ul>
-                  <button type="button" class="room-calendar-button" data-room-id="R01">Xem lịch trống</button>
-                </div>
-              </article>
-
-              <!-- Room R02 -->
-              <article class="room-card" data-room-id="R02"
-                       data-capacity="8" data-amenities="whiteboard,screen" data-status="active">
-                <div class="room-image-wrap">
-                  <img src="../../assets/images/rooms/room-r02.jpg"
-                       alt="Không gian phòng học nhóm R02" class="room-image" loading="lazy">
-                  <span class="room-status status-active">Hoạt động</span>
-                </div>
-                <div class="room-card-body">
-                  <h3>Phòng R02</h3>
-                  <ul class="room-meta">
-                    <li><img src="../../assets/images/icons/users.png" alt="" width="18" height="18"><span>8 người</span></li>
-                    <li><img src="../../assets/images/icons/monitor.png" alt="" width="18" height="18"><span>Bảng trắng, Màn hình</span></li>
-                    <li><img src="../../assets/images/icons/location.png" alt="" width="18" height="18"><span>Tầng 2</span></li>
-                  </ul>
-                  <button type="button" class="room-calendar-button" data-room-id="R02">Xem lịch trống</button>
-                </div>
-              </article>
-
-              <!-- Room R03 -->
-              <article class="room-card" data-room-id="R03"
-                       data-capacity="4" data-amenities="screen,power" data-status="active">
-                <div class="room-image-wrap">
-                  <img src="../../assets/images/rooms/room-r03.jpg"
-                       alt="Không gian phòng học nhóm R03" class="room-image" loading="lazy">
-                  <span class="room-status status-active">Hoạt động</span>
-                </div>
-                <div class="room-card-body">
-                  <h3>Phòng R03</h3>
-                  <ul class="room-meta">
-                    <li><img src="../../assets/images/icons/users.png" alt="" width="18" height="18"><span>4 người</span></li>
-                    <li><img src="../../assets/images/icons/monitor.png" alt="" width="18" height="18"><span>Màn hình, Ổ cắm điện</span></li>
-                    <li><img src="../../assets/images/icons/location.png" alt="" width="18" height="18"><span>Tầng 1</span></li>
-                  </ul>
-                  <button type="button" class="room-calendar-button" data-room-id="R03">Xem lịch trống</button>
-                </div>
-              </article>
-
-              <!-- Room R04 -->
-              <article class="room-card" data-room-id="R04"
-                       data-capacity="4" data-amenities="whiteboard,air-conditioning" data-status="active">
-                <div class="room-image-wrap">
-                  <img src="../../assets/images/rooms/room-r04.jpg"
-                       alt="Không gian phòng học nhóm R04" class="room-image" loading="lazy">
-                  <span class="room-status status-active">Hoạt động</span>
-                </div>
-                <div class="room-card-body">
-                  <h3>Phòng R04</h3>
-                  <ul class="room-meta">
-                    <li><img src="../../assets/images/icons/users.png" alt="" width="18" height="18"><span>4 người</span></li>
-                    <li><img src="../../assets/images/icons/monitor.png" alt="" width="18" height="18"><span>Bảng trắng, Điều hòa</span></li>
-                    <li><img src="../../assets/images/icons/location.png" alt="" width="18" height="18"><span>Tầng 3</span></li>
-                  </ul>
-                  <button type="button" class="room-calendar-button" data-room-id="R04">Xem lịch trống</button>
-                </div>
-              </article>
-
-              <!-- Room R05 -->
-              <article class="room-card" data-room-id="R05"
-                       data-capacity="12" data-amenities="whiteboard,screen,air-conditioning" data-status="active">
-                <div class="room-image-wrap">
-                  <img src="../../assets/images/rooms/room-r05.jpg"
-                       alt="Không gian phòng học nhóm R05" class="room-image" loading="lazy">
-                  <span class="room-status status-active">Hoạt động</span>
-                </div>
-                <div class="room-card-body">
-                  <h3>Phòng R05</h3>
-                  <ul class="room-meta">
-                    <li><img src="../../assets/images/icons/users.png" alt="" width="18" height="18"><span>12 người</span></li>
-                    <li><img src="../../assets/images/icons/monitor.png" alt="" width="18" height="18"><span>Bảng trắng, Màn hình, Điều hòa</span></li>
-                    <li><img src="../../assets/images/icons/location.png" alt="" width="18" height="18"><span>Tầng 3</span></li>
-                  </ul>
-                  <button type="button" class="room-calendar-button" data-room-id="R05">Xem lịch trống</button>
-                </div>
-              </article>
-
-              <!-- Room R06 -->
-              <article class="room-card" data-room-id="R06"
-                       data-capacity="6" data-amenities="screen,power" data-status="active">
-                <div class="room-image-wrap">
-                  <img src="../../assets/images/rooms/room-r06.jpg"
-                       alt="Không gian phòng học nhóm R06" class="room-image" loading="lazy">
-                  <span class="room-status status-active">Hoạt động</span>
-                </div>
-                <div class="room-card-body">
-                  <h3>Phòng R06</h3>
-                  <ul class="room-meta">
-                    <li><img src="../../assets/images/icons/users.png" alt="" width="18" height="18"><span>6 người</span></li>
-                    <li><img src="../../assets/images/icons/monitor.png" alt="" width="18" height="18"><span>Màn hình, Ổ cắm điện</span></li>
-                    <li><img src="../../assets/images/icons/location.png" alt="" width="18" height="18"><span>Tầng 2</span></li>
-                  </ul>
-                  <button type="button" class="room-calendar-button" data-room-id="R06">Xem lịch trống</button>
-                </div>
-              </article>
-
-              <!-- Room R07 -->
-              <article class="room-card" data-room-id="R07"
-                       data-capacity="8" data-amenities="whiteboard,screen,power" data-status="active">
-                <div class="room-image-wrap">
-                  <img src="../../assets/images/rooms/room-r07.jpg"
-                       alt="Không gian phòng học nhóm R07" class="room-image" loading="lazy">
-                  <span class="room-status status-active">Hoạt động</span>
-                </div>
-                <div class="room-card-body">
-                  <h3>Phòng R07</h3>
-                  <ul class="room-meta">
-                    <li><img src="../../assets/images/icons/users.png" alt="" width="18" height="18"><span>8 người</span></li>
-                    <li><img src="../../assets/images/icons/monitor.png" alt="" width="18" height="18"><span>Bảng trắng, Màn hình, Ổ cắm điện</span></li>
-                    <li><img src="../../assets/images/icons/location.png" alt="" width="18" height="18"><span>Tầng 1</span></li>
-                  </ul>
-                  <button type="button" class="room-calendar-button" data-room-id="R07">Xem lịch trống</button>
-                </div>
-              </article>
-
-              <!-- Room R08 -->
-              <article class="room-card" data-room-id="R08"
-                       data-capacity="6" data-amenities="screen,air-conditioning" data-status="suspended">
-                <div class="room-image-wrap">
-                  <img src="../../assets/images/rooms/room-r08.jpg"
-                       alt="Không gian phòng học nhóm R08" class="room-image" loading="lazy">
-                  <span class="room-status status-suspended">Tạm ngưng</span>
-                </div>
-                <div class="room-card-body">
-                  <h3>Phòng R08</h3>
-                  <ul class="room-meta">
-                    <li><img src="../../assets/images/icons/users.png" alt="" width="18" height="18"><span>6 người</span></li>
-                    <li><img src="../../assets/images/icons/monitor.png" alt="" width="18" height="18"><span>Màn hình, Điều hòa</span></li>
-                    <li><img src="../../assets/images/icons/location.png" alt="" width="18" height="18"><span>Tầng 3</span></li>
-                  </ul>
-                  <button type="button" class="room-calendar-button"
-                          data-room-id="R08" disabled>Không khả dụng</button>
-                </div>
-              </article>
+              <!-- Các thẻ phòng sẽ được tạo động từ room data -->
             </div>
 
             <p class="empty-room-message" id="emptyRoomMessage" hidden>
@@ -381,7 +230,50 @@
   </dialog>
 
   <!-- Keep the existing non-module scripts compatible with student.js -->
-  <script type="module" src="../../js/student.js"></script>
-  <script src="../../js/logout.js" defer></script>
+  <script type="module" src="../../js/student-guard.js"></script>
+
+
+
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/logout.js"></script>
+
 </body>
 </html>

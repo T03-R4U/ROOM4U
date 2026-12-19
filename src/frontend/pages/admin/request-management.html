@@ -6,7 +6,7 @@
   <title>Room4U | Quản lý yêu cầu đặt phòng</title>
   <link rel="stylesheet" href="../../css/admin-requests.css">
 </head>
-<body>
+<body data-page="request-management">
   <div class="admin-app">
     <header class="admin-header">
       <a class="admin-brand" href="../../index.html" aria-label="Room4U">
@@ -130,16 +130,81 @@
     <div class="dialog-actions" id="detailActions"></div>
   </dialog>
 
-  <dialog class="confirm-dialog" id="logoutDialog">
-    <div class="confirm-icon"><img src="../../assets/images/icons/logout.png" alt=""></div>
+  <dialog
+  class="confirm-dialog"
+  id="logoutDialog"
+  data-logout-dialog
+  >
+    <div class="confirm-icon">
+      <img src="../../assets/images/icons/logout.png" alt="">
+    </div>
     <h2>Xác nhận đăng xuất</h2>
     <p>Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
     <div class="confirm-actions">
-      <button type="button" class="btn-secondary" id="cancelLogout">Hủy</button>
-      <button type="button" class="btn-primary" id="confirmLogout">Đăng xuất</button>
+      <button
+        type="button"
+        class="btn-secondary"
+        id="cancelLogout"
+        data-logout-cancel
+      >
+        Hủy
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        id="confirmLogout"
+        data-logout-confirm
+      >
+        Đăng xuất
+      </button>
+
     </div>
   </dialog>
 
-  <script type="module" src="../../js/admin-requests.js"></script>
+  <script type="module" src="../../js/admin-guard.js"></script>
+
+
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/logout.js"></script>
+  
 </body>
 </html>

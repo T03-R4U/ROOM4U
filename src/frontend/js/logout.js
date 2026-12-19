@@ -1,41 +1,100 @@
+
+import { signOutCurrentUser } from "./auth.js";
+
 (() => {
   "use strict";
-  const init = () => {
-    if (document.getElementById("studentLogoutDialog")) return;
-    const dialog = document.createElement("dialog");
-    dialog.id = "studentLogoutDialog";
-    dialog.className = "student-logout-dialog";
-    dialog.innerHTML = `
-      <form method="dialog" class="student-logout-card">
-        <img src="../../assets/images/icons/logout.png" alt="" class="student-logout-icon">
-        <h2>Xác nhận đăng xuất</h2>
-        <p>Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
-        <div class="student-logout-actions">
-          <button type="button" class="student-logout-cancel" data-logout-cancel>Hủy</button>
-          <button type="button" class="student-logout-confirm" data-logout-confirm>Đăng xuất</button>
-        </div>
-      </form>`;
-    document.body.append(dialog);
 
-    document.addEventListener("click", event => {
-      const trigger = event.target.closest("[data-action='logout']");
+  let isLoggingOut = false;
+
+  function initLogout() {
+    const dialog =
+      document.querySelector("[data-logout-dialog]") ||
+      document.getElementById("studentLogoutDialog") ||
+      document.getElementById("logoutDialog");
+
+    if (!dialog) {
+      console.warn("Không tìm thấy Logout dialog.");
+      return;
+    }
+
+    const confirmButton =
+      dialog.querySelector("[data-logout-confirm]") ||
+      document.getElementById("confirmLogout");
+
+    if (!confirmButton) {
+      console.warn("Không tìm thấy nút xác nhận Logout.");
+      return;
+    }
+
+    // Mở dialog Logout
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest(
+        "[data-action='logout'], [data-logout]"
+      );
+
       if (trigger) {
         event.preventDefault();
-        if (!dialog.open) dialog.showModal();
+
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+
+        return;
       }
-      if (event.target.closest("[data-logout-cancel]")) dialog.close();
-      if (event.target.closest("[data-logout-confirm]")) {
+
+      // Đóng dialog khi nhấn Hủy
+      const cancelButton = event.target.closest(
+        "[data-logout-cancel], #cancelLogout"
+      );
+
+      if (cancelButton) {
         dialog.close();
-        window.location.href = "../../index.html";
       }
     });
-    dialog.addEventListener("click", event => {
-      if (event.target === dialog) dialog.close();
+
+    // Xác nhận Logout
+    confirmButton.addEventListener("click", async (event) => {
+      event.preventDefault();
+
+      if (isLoggingOut) return;
+
+      isLoggingOut = true;
+      confirmButton.disabled = true;
+      confirmButton.textContent = "Đang đăng xuất...";
+
+      try {
+        // 1. Chờ Firebase đăng xuất hoàn tất
+        await signOutCurrentUser();
+
+        // 2. Xóa dữ liệu phiên riêng tư của ứng dụng
+        sessionStorage.removeItem("room4u_profile");
+        sessionStorage.removeItem("room4u_role");
+
+        // 3. Chuyển về trang Login sau khi hoàn tất
+        window.location.replace("/index.html");
+
+      } catch (error) {
+        console.error("Logout failed:", error);
+
+        alert("Đăng xuất thất bại. Vui lòng thử lại.");
+
+        isLoggingOut = false;
+        confirmButton.disabled = false;
+        confirmButton.textContent = "Đăng xuất";
+      }
     });
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && dialog.open) dialog.close();
+
+    // Đóng dialog khi click bên ngoài
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
     });
-  };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLogout);
+  } else {
+    initLogout();
+  }
 })();

@@ -1412,3 +1412,1079 @@ body.s08-body {
   .maintenance-table th,
   .maintenance-table td { font-size: 10px !important; }
 }
+
+
+
+/* =========================================================
+   S08 — Detail and success dialogs (reference mockup styling)
+   ========================================================= */
+.s08-custom-dialog {
+  position: fixed;
+  width: min(880px, calc(100vw - 32px));
+  max-width: 880px;
+  max-height: min(92vh, 680px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgba(214, 227, 247, .95);
+  border-radius: 20px;
+  background: #fff;
+  color: #102b72;
+  box-shadow: 0 24px 80px rgba(14, 39, 91, .28);
+}
+.s08-custom-dialog::backdrop {
+  background: rgba(13, 32, 73, .42);
+  backdrop-filter: blur(3px);
+}
+.s08-dialog-heading {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 24px;
+  border-bottom: 1px solid #e3ebf8;
+}
+.s08-dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.s08-dialog-title-icon {
+  color: #073fd5;
+  font-size: 34px;
+  line-height: 1;
+}
+.s08-dialog-title h2 {
+  margin: 0;
+  color: #102b72;
+  font-size: clamp(21px, 3vw, 30px);
+  font-weight: 850;
+  letter-spacing: -.6px;
+}
+.s08-dialog-close,
+.s08-success-top-close {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #0b3fd1;
+  font-size: 34px;
+  line-height: 1;
+}
+.s08-dialog-close:hover,
+.s08-success-top-close:hover { background: #eff5ff; }
+
+.s08-detail-content {
+  display: grid;
+  grid-template-columns: minmax(190px, 225px) minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px;
+}
+.s08-detail-room-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #eaf2ff;
+}
+.s08-detail-room-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.s08-detail-image-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #1a66ce;
+  font-size: 22px;
+  font-weight: 800;
+}
+.s08-detail-information { min-width: 0; display: grid; align-content: start; gap: 17px; }
+.s08-detail-room-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 3px;
+}
+.s08-detail-room-heading h3 {
+  margin: 0;
+  color: #102b72;
+  font-size: clamp(18px, 2.4vw, 25px);
+  font-weight: 850;
+}
+.s08-detail-status {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-radius: 30px;
+  background: #fff0d9;
+  color: #d47717;
+  font-size: 13px;
+  font-weight: 800;
+}
+.s08-detail-status.active { background: #ffeadb; color: #d46e20; }
+.s08-detail-status.completed,
+.s08-detail-status.removed { background: #edf0f5; color: #778197; }
+.s08-detail-row {
+  display: grid;
+  grid-template-columns: 28px minmax(132px, auto) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  color: #1b3475;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.s08-detail-icon {
+  color: #073fd5;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+.s08-detail-row strong { font-weight: 800; }
+.s08-detail-row > span:last-child { color: #253b70; overflow-wrap: anywhere; }
+.s08-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px 24px 22px;
+  margin: 0 24px;
+  border-top: 1px solid #e3ebf8;
+}
+.s08-detail-close-button {
+  min-width: 176px;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 2px solid #1450df;
+  border-radius: 13px;
+  background: #fff;
+  color: #073fd5;
+  font-size: 19px;
+  font-weight: 850;
+}
+.s08-detail-close-button:hover { background: #f0f5ff; }
+
+/* Success dialog */
+.s08-success-dialog {
+  width: min(700px, calc(100vw - 32px));
+  max-width: 700px;
+  padding: 30px 34px 28px;
+  overflow: visible;
+  text-align: center;
+}
+.s08-success-top-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 1;
+}
+.s08-success-icon-wrap {
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #e4f8e7;
+}
+.s08-success-icon {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #19b923;
+  color: #fff;
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: 0 8px 18px rgba(25, 185, 35, .18);
+}
+.s08-success-title {
+  margin: 0 30px 8px;
+  color: #102b72;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 850;
+  letter-spacing: -.5px;
+}
+.s08-success-description {
+  margin: 0 0 24px;
+  color: #263e79;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.s08-success-summary {
+  display: grid;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 15px;
+  background: #eaf2ff;
+  text-align: left;
+}
+.s08-success-row {
+  display: grid;
+  grid-template-columns: 28px 145px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  color: #1b3475;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.s08-success-row strong { font-weight: 850; }
+.s08-success-row > span:last-child { overflow-wrap: anywhere; }
+.s08-success-close-button {
+  min-width: 290px;
+  min-height: 58px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 13px;
+  background: #0755ed;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 7px 16px rgba(7, 85, 237, .18);
+}
+.s08-success-close-button:hover { background: #0648ce; }
+
+@media (max-width: 640px) {
+  .s08-custom-dialog { width: calc(100vw - 20px); border-radius: 15px; }
+  .s08-dialog-heading { min-height: 62px; padding: 12px 15px; }
+  .s08-dialog-title { gap: 9px; }
+  .s08-dialog-title-icon { font-size: 26px; }
+  .s08-dialog-title h2 { font-size: 19px; }
+  .s08-detail-content { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+  .s08-detail-room-image { max-width: 220px; aspect-ratio: 16 / 10; }
+  .s08-detail-information { gap: 13px; }
+  .s08-detail-room-heading { align-items: flex-start; flex-direction: column; }
+  .s08-detail-row { grid-template-columns: 24px minmax(0, 1fr); gap: 5px 8px; font-size: 13px; }
+  .s08-detail-row > span:last-child { grid-column: 2; }
+  .s08-dialog-footer { margin: 0 16px; padding: 14px 0 17px; }
+  .s08-detail-close-button { width: 100%; }
+  .s08-success-dialog { padding: 26px 17px 20px; }
+  .s08-success-icon-wrap { width: 90px; height: 90px; }
+  .s08-success-icon { width: 62px; height: 62px; font-size: 42px; }
+  .s08-success-description { font-size: 14px; }
+  .s08-success-summary { padding: 16px 13px; gap: 13px; }
+  .s08-success-row { grid-template-columns: 24px minmax(0, 1fr); gap: 5px 8px; font-size: 13px; }
+  .s08-success-row > span:last-child { grid-column: 2; }
+  .s08-success-close-button { width: 100%; min-width: 0; min-height: 50px; font-size: 17px; }
+}
+
+/* =========================================================
+   S08 SUCCESS MODAL — alignment refinement
+   Overrides are intentionally scoped to the success dialog.
+   ========================================================= */
+#maintenanceSuccessDialog.s08-custom-dialog.s08-success-dialog {
+  width: min(720px, calc(100vw - 32px)) !important;
+  max-width: 720px !important;
+  max-height: min(90vh, 760px) !important;
+  box-sizing: border-box !important;
+  margin: auto !important;
+  padding: 30px 34px 28px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  text-align: center !important;
+}
+
+#maintenanceSuccessDialog .s08-success-top-close {
+  position: absolute !important;
+  top: 16px !important;
+  right: 18px !important;
+}
+
+#maintenanceSuccessDialog .s08-success-icon-wrap {
+  margin: 0 auto 24px !important;
+}
+
+#maintenanceSuccessDialog .s08-success-title {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 auto 12px !important;
+  text-align: center !important;
+  line-height: 1.3 !important;
+}
+
+#maintenanceSuccessDialog .s08-success-description {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 auto 26px !important;
+  text-align: center !important;
+  line-height: 1.5 !important;
+}
+
+#maintenanceSuccessDialog .s08-success-summary {
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 22px 26px !important;
+  box-sizing: border-box !important;
+  gap: 16px !important;
+  border-radius: 16px !important;
+  text-align: left !important;
+}
+
+#maintenanceSuccessDialog .s08-success-row {
+  display: grid !important;
+  grid-template-columns: 28px 112px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  text-align: left !important;
+  line-height: 1.5 !important;
+}
+
+#maintenanceSuccessDialog .s08-success-row .s08-detail-icon {
+  width: 28px !important;
+  text-align: center !important;
+}
+
+#maintenanceSuccessDialog .s08-success-row strong {
+  white-space: nowrap !important;
+}
+
+#maintenanceSuccessDialog .s08-success-row > span:last-child {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+#maintenanceSuccessDialog .s08-success-close-button {
+  display: flex !important;
+  width: 230px !important;
+  min-width: 0 !important;
+  min-height: 54px !important;
+  margin: 28px auto 0 !important;
+  padding: 12px 24px !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+@media (max-width: 600px) {
+  #maintenanceSuccessDialog.s08-custom-dialog.s08-success-dialog {
+    width: calc(100vw - 20px) !important;
+    padding: 26px 16px 20px !important;
+  }
+
+  #maintenanceSuccessDialog .s08-success-summary {
+    padding: 16px 14px !important;
+    gap: 13px !important;
+  }
+
+  #maintenanceSuccessDialog .s08-success-row {
+    grid-template-columns: 24px minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 5px 9px !important;
+    font-size: 13px !important;
+  }
+
+  #maintenanceSuccessDialog .s08-success-row strong {
+    white-space: normal !important;
+  }
+
+  #maintenanceSuccessDialog .s08-success-row > span:last-child {
+    grid-column: 2 !important;
+  }
+
+  #maintenanceSuccessDialog .s08-success-close-button {
+    width: 100% !important;
+    margin-top: 22px !important;
+  }
+}
+
+
+/* =========================================================
+   S08 SUCCESS MODAL — use existing project image assets
+   ========================================================= */
+#maintenanceSuccessDialog.s08-custom-dialog.s08-success-dialog {
+  width: min(760px, calc(100vw - 32px)) !important;
+  max-width: 760px !important;
+  padding: 28px 30px 26px !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  text-align: center !important;
+}
+
+#maintenanceSuccessDialog .s08-success-icon-wrap {
+  width: 112px !important;
+  height: 112px !important;
+  margin: 0 auto 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#maintenanceSuccessDialog .s08-success-icon-image {
+  display: block !important;
+  width: 96px !important;
+  height: 96px !important;
+  object-fit: contain !important;
+}
+
+#maintenanceSuccessDialog .s08-success-title {
+  margin: 0 auto 10px !important;
+  text-align: center !important;
+}
+
+#maintenanceSuccessDialog .s08-success-description {
+  margin: 0 auto 24px !important;
+  text-align: center !important;
+}
+
+#maintenanceSuccessDialog .s08-success-summary {
+  width: calc(100% - 28px) !important;
+  max-width: 650px !important;
+  margin: 0 auto !important;
+  padding: 22px 28px !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  gap: 16px !important;
+  border-radius: 16px !important;
+  text-align: left !important;
+}
+
+#maintenanceSuccessDialog .s08-success-row {
+  display: grid !important;
+  grid-template-columns: 26px 112px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  text-align: left !important;
+}
+
+#maintenanceSuccessDialog .s08-success-row-image {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  object-fit: contain !important;
+}
+
+#maintenanceSuccessDialog .s08-success-row strong {
+  white-space: nowrap !important;
+}
+
+#maintenanceSuccessDialog .s08-success-row > span:last-child {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+#maintenanceSuccessDialog .s08-success-close-button {
+  display: flex !important;
+  width: 220px !important;
+  min-width: 0 !important;
+  min-height: 54px !important;
+  margin: 24px auto 0 !important;
+  padding: 12px 24px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+
+#maintenanceSuccessDialog .s08-success-button-image {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  object-fit: contain !important;
+  filter: brightness(0) invert(1) !important;
+}
+
+@media (max-width: 600px) {
+  #maintenanceSuccessDialog.s08-custom-dialog.s08-success-dialog {
+    width: calc(100vw - 20px) !important;
+    padding: 24px 12px 20px !important;
+  }
+  #maintenanceSuccessDialog .s08-success-summary {
+    width: calc(100% - 8px) !important;
+    padding: 16px 12px !important;
+    gap: 13px !important;
+  }
+  #maintenanceSuccessDialog .s08-success-row {
+    grid-template-columns: 24px minmax(0, 1fr) !important;
+    gap: 5px 9px !important;
+    align-items: start !important;
+    font-size: 13px !important;
+  }
+  #maintenanceSuccessDialog .s08-success-row strong {
+    white-space: normal !important;
+  }
+  #maintenanceSuccessDialog .s08-success-row > span:last-child {
+    grid-column: 2 !important;
+  }
+  #maintenanceSuccessDialog .s08-success-close-button {
+    width: min(220px, 90%) !important;
+  }
+}
+
+
+/* =========================================================
+   S08 - Custom confirmation popup for removing maintenance
+   ========================================================= */
+#maintenanceRemoveConfirmDialog.s08-custom-dialog.maintenance-remove-confirm-dialog {
+  position: fixed;
+  width: min(540px, calc(100vw - 32px));
+  max-width: 540px;
+  max-height: min(90vh, 760px);
+  margin: auto;
+  padding: 30px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 1px solid #e0eaf6;
+  border-radius: 20px;
+  background: #fff;
+  color: #243b5a;
+  box-shadow: 0 24px 80px rgba(14, 39, 91, .28);
+  text-align: center;
+}
+
+#maintenanceRemoveConfirmDialog::backdrop {
+  background: rgba(13, 32, 73, .48);
+  backdrop-filter: blur(4px);
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-top-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  color: #7890aa;
+  background: transparent;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-top-close:hover {
+  color: #294b72;
+  background: #f0f5fb;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-icon-wrap {
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  border: 1px solid #f5dfbd;
+  border-radius: 18px;
+  background: #fff8ed;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-icon-wrap img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #d28a2e;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.1px;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-heading h2 {
+  margin: 0 0 8px;
+  color: #193b67;
+  font-size: 23px;
+  font-weight: 850;
+  line-height: 1.3;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-heading p {
+  margin: 0;
+  color: #77879b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-summary {
+  display: grid;
+  gap: 0;
+  margin-top: 21px;
+  padding: 8px 16px;
+  border: 1px solid #e4edf7;
+  border-radius: 12px;
+  background: #f7faff;
+  text-align: left;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-row {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e8eff7;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-row:last-child {
+  border-bottom: 0;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-row span {
+  color: #8292a6;
+  font-weight: 600;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-row strong {
+  min-width: 0;
+  color: #2b4666;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-notice {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid #f3e2c7;
+  border-radius: 10px;
+  color: #8b6737;
+  background: #fffaf2;
+  font-size: 11px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-actions button {
+  min-height: 44px;
+  padding: 0 17px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-cancel {
+  border: 1px solid #d8e3ef;
+  color: #526b86;
+  background: #fff;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-cancel:hover {
+  background: #f5f8fc;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-confirm {
+  border: 1px solid #d65a5a;
+  color: #fff;
+  background: #d65a5a;
+  box-shadow: 0 4px 10px rgba(214, 90, 90, .16);
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-confirm:hover {
+  background: #c64b4b;
+}
+
+@media (max-width: 520px) {
+  #maintenanceRemoveConfirmDialog.s08-custom-dialog.maintenance-remove-confirm-dialog {
+    width: calc(100vw - 20px);
+    padding: 25px 17px 18px;
+  }
+
+  #maintenanceRemoveConfirmDialog .s08-remove-row {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  #maintenanceRemoveConfirmDialog .s08-remove-actions {
+    flex-direction: column-reverse;
+  }
+
+  #maintenanceRemoveConfirmDialog .s08-remove-actions button {
+    width: 100%;
+  }
+}
+
+
+/* =========================================================
+   ADMIN SHARED SHELL – match S05, S07 and S08
+   Same topbar, sidebar width and navigation item proportions.
+   ========================================================= */
+.s08-app-shell {
+  display: block;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f4f9ff 0%, #eaf4ff 100%);
+}
+
+.s08-topbar {
+  width: 100%;
+  height: 68px;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 26px 0 20px;
+  border-bottom: 1px solid #e1eaf3;
+  background: rgba(255, 255, 255, .97);
+  position: relative;
+  z-index: 5;
+}
+
+.s08-brand {
+  display: inline-flex;
+  align-items: center;
+  width: 122px;
+  height: 42px;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 122px;
+}
+
+.s08-brand img {
+  display: block;
+  width: 100%;
+  max-height: 38px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.s08-topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  min-width: 0;
+}
+
+.s08-timezone {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #718197;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.s08-timezone img {
+  display: block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.s08-timezone span {
+  color: #718197;
+  font-size: 10px;
+}
+
+.s08-admin-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  font-size: 12px;
+}
+
+.s08-admin-profile strong { font-size: 11px; }
+.s08-admin-profile small { font-size: 10px; }
+
+.s08-profile-chevron {
+  display: block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  margin-left: 4px;
+}
+
+.s08-workspace {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  grid-template-rows: minmax(calc(100vh - 68px), auto);
+  align-items: stretch;
+  min-height: calc(100vh - 68px);
+  width: 100%;
+}
+
+.s08-sidebar {
+  grid-column: 1;
+  grid-row: 1;
+  width: 224px;
+  min-width: 224px;
+  min-height: calc(100vh - 68px);
+  padding: 25px 13px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: rgba(255, 255, 255, .92);
+  background-image: url("../assets/images/student-sidebar-bg.png");
+  background-size: cover;
+  background-position: center;
+  border-right: 1px solid #dfeaf4;
+  border-bottom: 0;
+}
+
+.s08-navigation {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.s08-nav-link {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #314c6a;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.s08-nav-link img {
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  object-fit: contain;
+}
+
+.s08-nav-link.active {
+  color: #0870d8;
+  background: #e8f3ff;
+  box-shadow: none;
+  position: relative;
+}
+
+.s08-nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #0870d8;
+}
+
+.s08-nav-link:hover { background: #eff6fd; }
+.s08-nav-link.active:hover { background: #e8f3ff; }
+
+.s08-sidebar__bottom { margin-top: auto; }
+
+.s08-sidebar__illustration {
+  height: 95px;
+  margin: 0 0 12px;
+  display: block;
+  overflow: hidden;
+}
+
+.s08-sidebar__illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.s08-logout {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  color: #304d6d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.s08-logout img {
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  object-fit: contain;
+}
+
+.s08-main.availability-page {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100vh - 68px);
+  padding: 0 14px 20px;
+}
+
+/* The remove-maintenance popup uses the existing room photograph, not an icon. */
+#maintenanceRemoveConfirmDialog .s08-remove-image {
+  width: 100%;
+  height: 126px;
+  margin: -30px -30px 22px;
+  overflow: hidden;
+  border-radius: 19px 19px 0 0;
+  background: #eaf3ff;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-heading {
+  text-align: left;
+}
+
+#maintenanceRemoveConfirmDialog .s08-remove-summary,
+#maintenanceRemoveConfirmDialog .s08-remove-notice {
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .s08-workspace {
+    grid-template-columns: 224px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .s08-topbar {
+    height: 60px;
+    min-height: 60px;
+    padding: 0 14px;
+  }
+
+  .s08-topbar-right { gap: 10px; }
+  .s08-timezone span { display: none; }
+
+  .s08-workspace {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .s08-sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid #dfeaf4;
+  }
+
+  .s08-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .s08-nav-link {
+    justify-content: center;
+    gap: 7px;
+    padding: 0 7px;
+    min-height: 42px;
+    height: 42px;
+    font-size: 10px;
+  }
+
+  .s08-sidebar__bottom { display: none; }
+
+  .s08-main.availability-page {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 10px 12px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .s08-navigation { grid-template-columns: 1fr; }
+  .s08-nav-link { justify-content: flex-start; }
+  #maintenanceRemoveConfirmDialog .s08-remove-image {
+    height: 100px;
+    margin: -25px -17px 18px;
+  }
+}
+
+
+
+/* S08 - Banner Khả dụng & Bảo trì */
+.availability-banner {
+    position: relative;
+    width: 100%;
+    height: 215px;
+    margin-bottom: 24px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    background-image:
+        url("../../assets/images/availability-maintenance-banner.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Nội dung chữ nằm bên trái banner */
+.availability-banner__content {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 26px;
+    transform: translateY(-50%);
+    width: 43%;
+}
+
+.availability-banner__content h1 {
+    margin: 0 0 8px;
+    color: #17365f;
+    font-size: 30px;
+    font-weight: 750;
+}
+
+.availability-banner__content p {
+    margin: 0;
+    color: #526985;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Ẩn phần ảnh cũ vì ảnh đã được dùng làm background */
+.availability-banner__photo {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .availability-banner {
+        height: 170px;
+    }
+
+    .availability-banner__content {
+        left: 18px;
+        width: 48%;
+    }
+
+    .availability-banner__content h1 {
+        font-size: 21px;
+    }
+
+    .availability-banner__content p {
+        font-size: 11px;
+    }
+}

@@ -1,4 +1,4 @@
-// Room4U - Firebase Authentication service
+// Room4U - Firebase Authentication service 
 
 import {
   signInWithEmailAndPassword,

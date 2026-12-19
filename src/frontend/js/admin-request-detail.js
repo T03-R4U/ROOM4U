@@ -1,11 +1,25 @@
-import { mockAdminRequests, mockRooms } from "./mock-data.js";
+import { mockRooms } from "./mock-data.js";
+
+import {
+  getMockRequests,
+  getMockRequestById,
+  updateMockRequest
+} from "./mock-store.js";
 
 (() => {
   "use strict";
   const $ = selector => document.querySelector(selector);
   const params = new URLSearchParams(window.location.search);
-  const requestId = params.get("id") || mockAdminRequests[0]?.id;
-  const request = mockAdminRequests.find(item => item.id === requestId) || mockAdminRequests[0];
+  const requestId = params.get("id");
+
+  const request = getMockRequestById(requestId);
+
+  if (!request) {
+    alert("Không tìm thấy yêu cầu.");
+    window.location.href = "request-management.html";
+    return;
+  }
+
   if (!request) return;
 
   const safe = value => String(value ?? "—").replace(/[&<>"']/g, ch => ({
@@ -29,8 +43,9 @@ import { mockAdminRequests, mockRooms } from "./mock-data.js";
   function sameRoom(a, b) {
     return String(a.roomId) === String(b.roomId);
   }
+
   function findConflict() {
-    return mockAdminRequests.find(item =>
+    return getMockRequests().find(item =>
       item.id !== request.id &&
       item.status === "approved" &&
       item.date === request.date &&
@@ -95,19 +110,89 @@ import { mockAdminRequests, mockRooms } from "./mock-data.js";
   renderStatus();
   renderTimeline();
 
-  const startHour = toMinutes(request.start) / 60;
-  const endHour = toMinutes(request.end) / 60;
-  const startPercent = Math.max(0, Math.min(100, (startHour - 7) / 11 * 100));
-  const widthPercent = Math.max(1, Math.min(100 - startPercent, (endHour - startHour) / 11 * 100));
-  if ($("#currentBooking")) {
-    $("#currentBooking").style.left = `${startPercent}%`;
-    $("#currentBooking").style.width = `${widthPercent}%`;
+  function renderRoomSchedule() {
+    const track = $("#scheduleTrack");
+    const labels = $("#bookingLabel");
+
+    if (!track || !labels) return;
+
+    const DAY_START = 7 * 60;
+    const DAY_END = 18 * 60;
+    const TOTAL_MINUTES = DAY_END - DAY_START;
+
+    // Lấy các lịch đã duyệt của cùng phòng, cùng ngày.
+    const events = getMockRequests()
+      .filter(item =>
+        String(item.roomId) === String(request.roomId) &&
+        item.date === request.date &&
+        (
+          item.status === "approved" ||
+          (item.id === request.id && item.status === "pending")
+        )
+      )
+      .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+
+    track.replaceChildren();
+    labels.replaceChildren();
+
+    events.forEach(item => {
+      const start = toMinutes(item.start);
+      const end = toMinutes(item.end);
+
+      const left = Math.max(
+        0,
+        Math.min(100, ((start - DAY_START) / TOTAL_MINUTES) * 100)
+      );
+
+      const width = Math.max(
+        0,
+        Math.min(100 - left, ((end - start) / TOTAL_MINUTES) * 100)
+      );
+
+      if (width <= 0) return;
+
+      const isApproved = item.status === "approved";
+
+      // Thanh lịch trên timeline.
+      const bar = document.createElement("div");
+      bar.className = `schedule-booking ${
+        isApproved ? "is-approved" : "is-current"
+      }`;
+
+      bar.style.left = `${left}%`;
+      bar.style.width = `${width}%`;
+
+      track.appendChild(bar);
+
+      // Nhãn phía dưới timeline.
+      const label = document.createElement("div");
+      label.className = `schedule-booking-label ${
+        isApproved ? "is-approved" : "is-current"
+      }`;
+
+      label.style.marginLeft = `${left}%`;
+
+      const strong = document.createElement("strong");
+      strong.textContent = `${item.start} – ${item.end}`;
+
+      const small = document.createElement("span");
+      small.textContent = isApproved
+        ? `Đã đặt (${item.id})`
+        : `Yêu cầu hiện tại (${item.id})`;
+
+      label.append(strong, small);
+      labels.appendChild(label);
+    });
+
+    if ($("#scheduleHours")) {
+      $("#scheduleHours").innerHTML = Array.from(
+        { length: 12 },
+        (_, i) => `<span>${String(i + 7).padStart(2, "0")}:00</span>`
+      ).join("");
+    }
   }
-  if ($("#bookingLabel")) {
-    $("#bookingLabel").style.marginLeft = `${Math.min(startPercent, 80)}%`;
-    $("#bookingLabel").innerHTML = `<strong>${safe(request.start)} – ${safe(request.end)}</strong>Yêu cầu hiện tại (${safe(request.id)})`;
-  }
-  if ($("#scheduleHours")) $("#scheduleHours").innerHTML = Array.from({ length: 12 }, (_, i) => `<span>${String(i + 7).padStart(2, "0")}:00</span>`).join("");
+
+  renderRoomSchedule();
   renderProcessPanel();
 
   // Approval confirmation and result flow.
@@ -145,10 +230,23 @@ import { mockAdminRequests, mockRooms } from "./mock-data.js";
       conflictDialog?.showModal();
       return;
     }
-    request.status = "approved";
+    const updated = updateMockRequest(request.id, {
+      status: "approved",
+      approvedAt: new Date().toISOString()
+    });
+
+    if (!updated) {
+      alert("Không thể cập nhật yêu cầu.");
+      return;
+    }
+
+    Object.assign(request, updated);
+
     renderStatus();
     renderTimeline();
     renderProcessPanel();
+    renderRoomSchedule();
+
     set("approvedRequestCode", request.id);
     fillCommonSummary("successApproval");
     $("#approvalSuccessDialog")?.showModal();
@@ -187,8 +285,18 @@ import { mockAdminRequests, mockRooms } from "./mock-data.js";
       return;
     }
     if (request.status !== "pending") return;
-    request.status = "rejected";
-    request.rejectionReason = rejectionReason;
+    const updated = updateMockRequest(request.id, {
+      status: "rejected",
+      rejectionReason,
+      rejectedAt: new Date().toISOString()
+    });
+
+    if (!updated) {
+      alert("Không thể cập nhật yêu cầu.");
+      return;
+    }
+
+    Object.assign(request, updated);
     closeRejectDialog();
     renderStatus();
     renderTimeline();

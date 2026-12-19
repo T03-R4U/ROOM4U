@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="../../css/student.css">
   <link rel="stylesheet" href="../../css/logout.css">
 </head>
-<body class="availability-page">
+<body data-page="room-availability" class="availability-page">
   <div class="student-app">
     <header class="student-header">
       <a class="student-brand" href="./room-search.html" aria-label="Room4U - Tìm phòng">
@@ -202,9 +202,45 @@
     </div>
   </dialog>
   <dialog class="s03-confirm-dialog" id="s03ConfirmDialog" aria-labelledby="s03ConfirmTitle">
-    <h3 id="s03ConfirmTitle">Xác nhận thông tin</h3>
-    <p id="s03ConfirmText"></p>
-    <div class="s03-confirm-actions"><button type="button" class="s03-action" id="s03ReviewAgain">Kiểm tra lại</button><button type="button" class="s03-action primary" id="s03ConfirmSubmit">Xác nhận</button></div>
+    <div class="s03-confirm-card">
+      <div class="s03-confirm-heading">
+        <span class="s03-confirm-kicker">ROOM4U · BOOKING</span>
+        <h3 id="s03ConfirmTitle">Xác nhận yêu cầu đặt phòng</h3>
+        <p>Vui lòng kiểm tra lại thông tin trước khi gửi yêu cầu.</p>
+      </div>
+
+      <div class="s03-confirm-details" aria-label="Thông tin đặt phòng">
+        <div class="s03-confirm-detail">
+          <span>Phòng</span>
+          <strong id="s03ConfirmRoom">--</strong>
+        </div>
+        <div class="s03-confirm-detail">
+          <span>Ngày sử dụng</span>
+          <strong id="s03ConfirmDate">--</strong>
+        </div>
+        <div class="s03-confirm-detail">
+          <span>Thời gian</span>
+          <strong id="s03ConfirmTime">--</strong>
+        </div>
+        <div class="s03-confirm-detail">
+          <span>Số người</span>
+          <strong id="s03ConfirmParticipants">--</strong>
+        </div>
+        <div class="s03-confirm-detail s03-confirm-detail-purpose">
+          <span>Mục đích sử dụng</span>
+          <strong id="s03ConfirmPurpose">--</strong>
+        </div>
+      </div>
+
+      <p class="s03-confirm-notice">
+        Yêu cầu sẽ được gửi đến quản trị viên để xét duyệt. Bạn có thể theo dõi trạng thái trong mục “Yêu cầu của tôi”.
+      </p>
+
+      <div class="s03-confirm-actions">
+        <button type="button" class="s03-action" id="s03ReviewAgain">Quay lại</button>
+        <button type="button" class="s03-action primary" id="s03ConfirmSubmit">Gửi yêu cầu</button>
+      </div>
+    </div>
   </dialog>
   <dialog class="s03-success-dialog" id="s03SuccessDialog" aria-labelledby="s03SuccessTitle">
     <div class="s03-success-content">
@@ -236,7 +272,51 @@
       <button type="button" class="s03-success-secondary" id="s03SuccessClose">Quay lại lịch phòng</button>
     </div>
   </dialog>
+  
+  <script type="module" src="../../js/student-guard.js"></script>
+
+
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/logout.js"></script>
   <script type="module" src="../../js/availability.js"></script>
-  <script src="../../js/logout.js" defer></script>
+
 </body>
 </html>

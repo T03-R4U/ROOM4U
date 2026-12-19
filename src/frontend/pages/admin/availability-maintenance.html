@@ -6,7 +6,7 @@
   <title>Room4U | Khả dụng &amp; bảo trì</title>
   <link rel="stylesheet" href="../../css/admin-availability-maintenance.css">
 </head>
-<body class="s08-body">
+<body data-page="availability-maintenance" class="s08-body">
   <div class="s08-app-shell">
     <!-- Header dùng cùng cấu trúc với các màn hình quản trị S05–S07 -->
     <header class="s08-topbar">
@@ -31,19 +31,34 @@
           <a class="s08-nav-link active" href="availability-maintenance.html" aria-current="page"><img src="../../assets/images/icons/maintenance.png" alt=""><span>Khả dụng & bảo trì</span></a>
         </nav>
         <div class="s08-sidebar__bottom">
-          <div class="s08-sidebar__illustration" aria-hidden="true"><img src="../../assets/images/student-sidebar-bg.png" alt=""></div>
-          <a class="s08-logout" href="../../index.html"><img src="../../assets/images/icons/logout.png" alt=""><span>Đăng xuất</span></a>
+          <div class="s08-sidebar__illustration" aria-hidden="true">
+            <img src="../../assets/images/student-sidebar-bg.png" alt=""></div>
+          <a class="s08-logout" href="../../index.html">
+            <img src="../../assets/images/icons/logout.png" alt="">
+            <span>Đăng xuất</span>
+          </a>
         </div>
-      </aside>
+      </aside> 
 
-      <main class="s08-main availability-page">
+      
+      <main class="s08-main availability-page">  
+
+        
         <section class="availability-banner" aria-labelledby="pageTitle">
-          <div class="availability-banner__content">
-            <h1 id="pageTitle">Khả dụng &amp; bảo trì</h1>
-            <p>Quản lý lịch sử sử dụng, tình trạng khả dụng và lịch bảo trì của các phòng học nhóm.</p>
-          </div>
-          <div class="availability-banner__photo" role="img" aria-label="Không gian phòng học nhóm trong thư viện"></div>
+            <div class="availability-banner__content">
+                <h1 id="pageTitle">Khả dụng &amp; bảo trì</h1>
+                <p>
+                    Quản lý lịch sử sử dụng, tình trạng khả dụng
+                    và lịch bảo trì của các phòng học nhóm.
+                </p>
+            </div>
+
+            <div class="availability-banner__photo"
+                role="img"
+                aria-label="Không gian phòng họp Room4U">
+            </div>
         </section>
+
 
         <section class="availability-stats" aria-label="Thống kê trạng thái phòng">
           <article class="stat-card available"><span class="stat-card__icon"><img src="../../assets/images/rooms/stat-total.png" alt=""></span><div><span class="stat-card__label">Phòng khả dụng</span><strong id="availableCount">0</strong></div></article>
@@ -87,7 +102,7 @@
               </div>
               <div id="upcomingMaintenance" class="upcoming-list"></div>
               <section class="s08-notice" aria-label="Lưu ý">
-                <h3><img src="../../assets/images/icons/icon-info.png" alt="">Lưu ý</h3>
+                <h3><img src="../../assets/images/icon-info.png" alt="">Lưu ý</h3>
                 <ul>
                   <li>Lịch bảo trì không tự động hủy các lượt đặt đã duyệt.</li>
                   <li>Chỉ có thể gỡ lịch bảo trì trong tương lai và cần xác nhận.</li>
@@ -148,6 +163,52 @@
     </div>
   </div>
   <div id="availabilityToast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="../../js/admin-availability-maintenance.js"></script>
+  
+  <script type="module" src="../../js/admin-guard.js"></script>
+
+
+  
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/logout.js"></script>
+  
+
 </body>
 </html>

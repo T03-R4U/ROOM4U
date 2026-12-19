@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../css/my-requests.css">
   <link rel="stylesheet" href="../../css/logout.css">
 </head>
-<body data-page="detail">
+<body data-page="request-detail">
   <div class="student-app">
     <header class="student-header">
       <a class="student-brand" href="../../index.html" aria-label="Room4U">
@@ -32,7 +32,10 @@
           <a class="sidebar-link is-active" href="my-requests.html" aria-current="page"><img src="../../assets/images/icons/calendar.png" alt="" class="sidebar-icon-img"><span>Yêu cầu của tôi</span></a>
           <a class="sidebar-link" href="history.html"><img src="../../assets/images/icons/clock.png" alt="" class="sidebar-icon-img"><span>Lịch sử</span></a>
         </nav>
-        <button class="sidebar-logout" type="button" data-action="logout"><img src="../../assets/images/icons/logout.png" alt="" class="sidebar-icon-img"><span>Đăng xuất</span></button>
+        <button class="sidebar-logout" type="button" data-action="logout">
+          <img src="../../assets/images/icons/logout.png" alt="" class="sidebar-icon-img">
+          <span>Đăng xuất</span>
+        </button>
       </aside>
 
       <main class="student-main request-detail-main s042-main">
@@ -88,6 +91,18 @@
             <p id="detailDescription">—</p>
           </section>
 
+          <section
+            class="s042-description-section rejection-reason-section"
+            id="rejectionReasonSection"
+            hidden
+          >
+            <div class="s042-section-label">
+              <img src="../../assets/images/icons/rejected.png" alt="">
+              <h3>Lý do từ chối</h3>
+            </div>
+            <p id="rejectionReasonText">—</p>
+          </section>
+
           <section class="s042-requester-section">
             <div class="s042-section-label"><img src="../../assets/images/icons/sender.png" alt=""><h3>Thông tin người gửi</h3></div>
             <div class="s042-requester-grid">
@@ -118,7 +133,51 @@
       </div>
     </form>
   </dialog>
+  
+  <script type="module" src="../../js/student-guard.js"></script>
+
+
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/logout.js"></script>
   <script type="module" src="../../js/my-requests.js"></script>
-  <script src="../../js/logout.js" defer></script>
+
 </body>
 </html>

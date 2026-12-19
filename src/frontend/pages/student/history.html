@@ -18,11 +18,11 @@
         <img src="../../assets/images/logo-room4u.png" alt="Room4U" class="student-brand-logo">
       </a>
       <div class="header-right">
-        <div class="header-timezone"><img src="../../assets/images/timezone-icon.png" alt="" class="s04-icon s04-timezone-icon"><span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span></div>
+        <div class="header-timezone"><img src="../../assets/images/timezone-icon.png" alt="" class="timezone-icon"><span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span></div>
         <button class="profile-button" type="button" data-action="profile-menu">
           <span class="profile-avatar">NA</span>
           <span class="profile-copy"><strong data-user-name>Nguyễn Văn A</strong><small data-user-role>Sinh viên</small></span>
-          <img class="profile-chevron" src="../../assets/images/icons/chevron-down.png" alt="">
+          <img class="header-chevron-icon" src="../../assets/images/icons/chevron-down.png" alt="">
         </button>
       </div>
     </header>
@@ -30,11 +30,14 @@
     <div class="student-layout">
       <aside class="student-sidebar" aria-label="Điều hướng sinh viên">
         <nav class="sidebar-nav">
-          <a class="sidebar-link" href="room-search.html"><img src="../../assets/images/icons/home.png" alt="" class="sidebar-icon-img"><span>Tìm phòng</span></a>
-          <a class="sidebar-link" href="my-requests.html"><img src="../../assets/images/icons/calendar.png" alt="" class="sidebar-icon-img"><span>Yêu cầu của tôi</span></a>
-          <a class="sidebar-link is-active" href="history.html" aria-current="page"><img src="../../assets/images/icons/clock.png" alt="" class="sidebar-icon-img"><span>Lịch sử</span></a>
+          <a class="sidebar-link" href="room-search.html"><img src="../../assets/images/icons/home.png" alt="" class="sidebar-icon-image"><span>Tìm phòng</span></a>
+          <a class="sidebar-link" href="my-requests.html"><img src="../../assets/images/icons/calendar.png" alt="" class="sidebar-icon-image"><span>Yêu cầu của tôi</span></a>
+          <a class="sidebar-link is-active" href="history.html" aria-current="page"><img src="../../assets/images/icons/clock.png" alt="" class="sidebar-icon-image"><span>Lịch sử</span></a>
         </nav>
-        <button class="sidebar-logout" type="button" data-action="logout"><img src="../../assets/images/icons/logout.png" alt="" class="sidebar-icon-img"><span>Đăng xuất</span></button>
+        <button class="sidebar-logout" type="button" data-action="logout">
+          <img src="../../assets/images/icons/logout.png" alt="" class="sidebar-icon-image">
+          <span>Đăng xuất</span>
+        </button>
       </aside>
 
       <main class="student-main history-main">
@@ -84,7 +87,50 @@
       </main>
     </div>
   </div>
-  <script type="module" src="../../js/history.js"></script>
-  <script src="../../js/logout.js" defer></script>
+  
+  <script type="module" src="../../js/student-guard.js"></script>
+
+
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/logout.js"></script>
+  
 </body>
 </html>

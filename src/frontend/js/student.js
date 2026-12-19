@@ -1,6 +1,7 @@
 
 // Room4U - S02: Room Search & Calendar
-import { mockRooms, getRoomById, amenityLabels } from "./mock-data.js";
+import { getRoomsForSearch } from "./room-repository.js";
+import { amenityLabels } from "./mock-data.js";
 import { createCalendar } from "./components/calendar.js";
 
 (() => {
@@ -27,7 +28,9 @@ import { createCalendar } from "./components/calendar.js";
   const todayString = toISODate(today);
   const maxDateString = toISODate(maxDate);
 
-  let selectedDate = dateInput?.value || todayString;
+  let rooms = [];
+  let selectedDate = dateInput?.value || todayString; 
+  let latestLoadId = 0;
 
   if (dateInput) {
     dateInput.min = todayString;
@@ -37,43 +40,123 @@ import { createCalendar } from "./components/calendar.js";
     }
     selectedDate = dateInput.value || todayString;
   }
-
+  
   function renderRoomData() {
-    mockRooms.forEach(room => {
-      const card = $(`.room-card[data-room-id="${room.id}"]`, roomGrid);
-      if (!card) return;
+    roomGrid.innerHTML = "";
 
+    rooms.forEach(room => {
+      const card = document.createElement("article");
+      card.className = "room-card";
+
+      card.dataset.roomId = room.id;
       card.dataset.capacity = String(room.capacity);
       card.dataset.amenities = room.amenities.join(",");
       card.dataset.status = room.status;
 
-      const image = $(".room-image", card);
-      if (image) {
-        image.src = room.image;
-        image.alt = room.imageAlt;
+      const imageWrap = document.createElement("div");
+      imageWrap.className = "room-image-wrap";
+
+      const image = document.createElement("img");
+      image.className = "room-image";
+      image.src = room.image;
+      image.alt = room.imageAlt;
+      image.loading = "lazy";
+
+      const statusConfig = {
+          active: {
+              className: "status-active",
+              label: "Hoạt động"
+          },
+          suspended: {
+              className: "status-suspended",
+              label: "Tạm ngưng"
+          },
+          under_maintenance: {
+              className: "status-maintenance",
+              label: "Đang bảo trì"
+          },
+          maintenance: {
+              className: "status-maintenance",
+              label: "Đang bảo trì"
+          }
+      };
+
+      let currentStatus = statusConfig[room.status];
+
+      // Phòng vẫn hoạt động nhưng có lịch bảo trì trong ngày
+      if (room.status === "active" && room.hasMaintenanceOnDate) {
+          currentStatus = {
+              className: "status-maintenance",
+              label: "Có lịch bảo trì"
+          };
       }
 
-      const name = $("h3", card);
-      if (name) name.textContent = room.name;
-
-      const meta = $$(".room-meta li", card);
-      if (meta[0]) $("span", meta[0]).textContent = `${room.capacity} người`;
-      if (meta[1]) $("span", meta[1]).textContent =
-        room.amenities.map(item => amenityLabels[item] || item).join(", ");
-      if (meta[2]) $("span", meta[2]).textContent = `Tầng ${room.floor}`;
-
-      const status = $(".room-status", card);
-      if (status) {
-        status.className = `room-status ${room.status === "active" ? "status-active" : "status-suspended"}`;
-        status.textContent = room.status === "active" ? "Hoạt động" : "Tạm ngưng";
+      if (!currentStatus) {
+          throw new Error(`Trạng thái phòng không hỗ trợ: ${room.status}`);
       }
 
-      const action = $(".room-calendar-button", card);
-      if (action) {
-        action.dataset.roomId = room.id;
-        action.disabled = room.status !== "active";
-        action.textContent = room.status === "active" ? "Xem lịch trống" : "Không khả dụng";
-      }
+      const status = document.createElement("span");
+      status.className = `room-status ${currentStatus.className}`;
+      status.textContent = currentStatus.label;
+
+      imageWrap.append(image, status);
+
+      const body = document.createElement("div");
+      body.className = "room-card-body";
+
+      const heading = document.createElement("h3");
+      heading.textContent = room.name;
+
+      const meta = document.createElement("ul");
+      meta.className = "room-meta";
+
+      const metaItems = [
+        {
+          icon: "users.png",
+          text: `${room.capacity} người`
+        },
+        {
+          icon: "monitor.png",
+          text: room.amenities
+            .map(item => amenityLabels[item] || item)
+            .join(", ") || "Chưa cập nhật tiện ích"
+        },
+        {
+          icon: "location.png",
+          text: `Tầng ${room.floor}`
+        }
+      ];
+
+      metaItems.forEach(item => {
+        const li = document.createElement("li");
+
+        const icon = document.createElement("img");
+        icon.src = `../../assets/images/icons/${item.icon}`;
+        icon.alt = "";
+        icon.width = 18;
+        icon.height = 18;
+
+        const span = document.createElement("span");
+        span.textContent = item.text;
+
+        li.append(icon, span);
+        meta.appendChild(li);
+      });
+
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "room-calendar-button";
+      action.dataset.roomId = room.id;
+      action.disabled = room.status !== "active";
+
+      action.textContent = room.status === "suspended" || room.status === "maintenance" || room.status === "under_maintenance"
+          ? "Không khả dụng"
+          : "Xem lịch trống";
+
+      body.append(heading, meta, action);
+      card.append(imageWrap, body);
+
+      roomGrid.appendChild(card);
     });
   }
 
@@ -96,22 +179,33 @@ import { createCalendar } from "./components/calendar.js";
     const ranges = selectedValues("capacity");
     const amenities = selectedValues("amenity");
     const requestedPeople = Number(peopleSelect?.value || 0);
+
     let visible = 0;
 
-    mockRooms.forEach(room => {
-      const card = $(`.room-card[data-room-id="${room.id}"]`, roomGrid);
+    rooms.forEach(room => {
+      const card = roomGrid.querySelector(
+        `.room-card[data-room-id="${CSS.escape(String(room.id))}"]`
+      );
+
       if (!card) return;
 
-      const show = matchesCapacity(room.capacity, ranges) &&
+      const show =
+        matchesCapacity(room.capacity, ranges) &&
         amenities.every(amenity => room.amenities.includes(amenity)) &&
         (!requestedPeople || room.capacity >= requestedPeople);
 
       card.hidden = !show;
+
       if (show) visible++;
     });
 
-    if (resultCount) resultCount.textContent = `${visible} phòng`;
-    if (emptyMessage) emptyMessage.hidden = visible !== 0;
+    if (resultCount) {
+      resultCount.textContent = `${visible} phòng`;
+    }
+
+    if (emptyMessage) {
+      emptyMessage.hidden = visible !== 0;
+    }
   }
 
   const calendar = createCalendar({
@@ -124,7 +218,12 @@ import { createCalendar } from "./components/calendar.js";
     maxDate: maxDateString,
     onDateSelect(date) {
       selectedDate = date;
-      if (dateInput) dateInput.value = date;
+
+      if (dateInput) {
+        dateInput.value = date;
+      }
+
+      loadRooms(date);
     }
   });
 
@@ -136,16 +235,23 @@ import { createCalendar } from "./components/calendar.js";
     }
     calendar?.selectDate(dateInput.value);
   });
-
-  function formatVietnameseDate(value) {
-    const [year, month, day] = value.split("-");
-    return `${day}/${month}/${year}`;
-  }
+ 
 
   searchForm?.addEventListener("submit", event => {
     event.preventDefault();
-    if (dateInput?.value) calendar?.selectDate(dateInput.value);
-    applyFilters();
+
+    const date = dateInput?.value;
+
+    if (!date) {
+      applyFilters();
+      return;
+    }
+
+    if (date !== selectedDate) {
+      calendar?.selectDate(date);
+    } else {
+      loadRooms(date);
+    }
   });
 
   peopleSelect?.addEventListener("change", applyFilters);
@@ -166,6 +272,68 @@ import { createCalendar } from "./components/calendar.js";
     const role = $("[data-user-role]")?.textContent?.trim() || "Sinh viên";
     window.alert(`Tài khoản: ${name}\nVai trò: ${role}`);
   });
-renderRoomData();
-  applyFilters();
+
+  async function loadRooms(date = selectedDate) {
+    const currentLoadId = ++latestLoadId;
+
+    selectedDate = date; 
+
+    if (resultCount) {
+      resultCount.textContent = "Đang tải phòng...";
+    }
+
+    if (emptyMessage) {
+      emptyMessage.hidden = true;
+    }
+
+    roomGrid.setAttribute("aria-busy", "true");
+
+    try {
+      const data = await getRoomsForSearch({
+        date: selectedDate
+      });
+
+      // Bỏ qua kết quả của lần tải cũ
+      if (currentLoadId !== latestLoadId) return;
+
+      rooms = data;
+
+      renderRoomData();
+      applyFilters();
+
+    } catch (error) {
+      if (currentLoadId !== latestLoadId) return;
+
+      console.error("Không thể tải danh sách phòng:", error);
+
+      if (resultCount) {
+        resultCount.textContent = "Không thể tải dữ liệu";
+      }
+
+      if (emptyMessage) {
+        emptyMessage.textContent =
+          "Đã xảy ra lỗi khi tải danh sách phòng. Vui lòng thử lại.";
+
+        emptyMessage.hidden = false;
+      }
+
+    } finally {
+      if (currentLoadId === latestLoadId) { 
+        roomGrid.setAttribute("aria-busy", "false");
+      }
+    }
+  }
+
+  // Đồng bộ trạng thái phòng khi Admin thay đổi ở tab khác.
+  window.addEventListener("storage", event => {
+    if (event.key === "room4u_rooms_demo_v1") {
+      loadRooms(selectedDate);
+    }
+  });
+
+  // Tải lại dữ liệu khi quay lại tab Student.
+  window.addEventListener("pageshow", () => loadRooms(selectedDate));
+  window.addEventListener("focus", () => loadRooms(selectedDate));
+
+  loadRooms(selectedDate);
 })();

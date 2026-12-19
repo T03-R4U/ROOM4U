@@ -1,4 +1,10 @@
-import { mockRooms, mockRequests, mockMaintenanceSchedules } from "./mock-data.js";
+import { mockRooms } from "./mock-data.js";
+
+import {
+  getMockRequests,
+  getMockMaintenanceSchedules,
+  saveMockMaintenanceSchedules
+} from "./mock-store.js";
 
 // S08 - Room Availability & Maintenance
 const STORAGE_KEY = "room4u_s08_maintenance_v1";
@@ -6,46 +12,68 @@ const today = new Date();
 today.setHours(0, 0, 0, 0);
 let currentDate = new Date(today);
 let calendarView = "week";
-let maintenanceSchedules = loadMaintenanceSchedules();
+let maintenanceSchedules = getMockMaintenanceSchedules();
 let toastTimer = null;
 
-function loadMaintenanceSchedules() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : structuredClone(mockMaintenanceSchedules);
-  } catch (error) {
-    console.warn("Không thể đọc lịch bảo trì đã lưu:", error);
-    return structuredClone(mockMaintenanceSchedules);
-  }
-}
 function saveMaintenanceSchedules() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(maintenanceSchedules));
-  } catch (error) {
-    console.error("Không thể lưu lịch bảo trì:", error);
-    showToast("Không thể lưu dữ liệu. Vui lòng kiểm tra bộ nhớ trình duyệt.");
-  }
+  saveMockMaintenanceSchedules(maintenanceSchedules);
 }
-function parseDate(date) { const [y, m, d] = date.split("-").map(Number); return new Date(y, m - 1, d); }
-function formatDate(date) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`; }
-function formatDateLabel(date) { return date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }); }
-function addDays(date, amount) { const result = new Date(date); result.setDate(result.getDate() + amount); return result; }
-function timeToMinutes(time) { const [h,m] = time.split(":").map(Number); return h*60+m; }
-function overlaps(startA, endA, startB, endB) { return startA < endB && startB < endA; }
+
+function parseDate(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function formatDate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+
+function formatDateLabel(date) {
+  return date.toLocaleDateString("vi-VN", {
+    day: "2-digit", month: "2-digit", year: "numeric"
+  });
+}
+function addDays(date, amount) {
+  const result = new Date(date);
+  result.setDate(result.getDate() + amount);
+  return result;
+}
+function timeToMinutes(time) {
+  const [h, m] = time.split(":").map(Number);
+  return h*60+m;
+}
+function overlaps(startA, endA, startB, endB) {
+  return startA < endB && startB < endA;
+}
 function dateTimeRange(item, startDateKey="date", endDateKey="date", startTimeKey="start", endTimeKey="end") {
-  const startDate = item[startDateKey]; const endDate = item[endDateKey] || startDate;
-  return { start: new Date(`${startDate}T${item[startTimeKey] || "00:00"}:00`), end: new Date(`${endDate}T${item[endTimeKey] || "23:59"}:00`) };
+  const startDate = item[startDateKey];
+  const endDate = item[endDateKey] || startDate;
+  return {
+    start: new Date(`${startDate}T${item[startTimeKey] || "00:00"}:00`), end: new Date(`${endDate}T${item[endTimeKey] || "23:59"}:00`)
+  };
 }
-function isSameDay(dateA, dateB) { return formatDate(dateA) === formatDate(dateB); }
+function isSameDay(dateA, dateB) {
+  return formatDate(dateA) === formatDate(dateB);
+}
 function isMaintenanceActive(item, at = new Date()) {
   const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
   const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`);
   return item.status !== "REMOVED" && start <= at && at < end;
 }
-function getApprovedBookings() { return mockRequests.filter(item => item.status === "approved"); }
-function getActiveMaintenance() { return maintenanceSchedules.filter(item => item.status !== "REMOVED"); }
-function escapeHTML(value="") { return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
-
+function getApprovedBookings() {
+  return getMockRequests().filter(
+    item => item.status === "approved"
+  );
+}
+function getActiveMaintenance() {
+  return maintenanceSchedules.filter(item => item.status !== "REMOVED");
+}
+function escapeHTML(value="") {
+  return String(value).replace(/[&<>"']/g, char => ( {
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }
+  [char]));
+}
 function initAvailabilityPage() {
   if (!document.querySelector(".availability-page")) return;
   populateRoomOptions();
@@ -57,105 +85,251 @@ function initAvailabilityPage() {
   setupTabs();
   setupEvents();
 }
-
 function renderStatistics() {
   const now = new Date();
-  const counts = { available: 0, inUse: 0, maintenance: 0, suspended: 0 };
+  const counts = {
+    available: 0, inUse: 0, maintenance: 0, suspended: 0
+  };
   mockRooms.forEach(room => {
-    if (room.status === "suspended") { counts.suspended++; return; }
+    if (room.status === "suspended") {
+      counts.suspended++;
+      return;
+    }
     const inMaintenance = getActiveMaintenance().some(item => item.roomId === room.id && isMaintenanceActive(item, now));
     const inUse = getApprovedBookings().some(item => {
       if (item.roomId !== room.id) return false;
-      const range = dateTimeRange(item); return range.start <= now && now < range.end;
+      const range = dateTimeRange(item);
+      return range.start <= now && now < range.end;
     });
-    if (inMaintenance) counts.maintenance++; else if (inUse) counts.inUse++; else counts.available++;
+    if (inMaintenance) counts.maintenance++;
+    else if (inUse) counts.inUse++;
+    else counts.available++;
   });
   document.getElementById("availableCount").textContent = counts.available;
   document.getElementById("inUseCount").textContent = counts.inUse;
   document.getElementById("maintenanceCount").textContent = counts.maintenance;
   document.getElementById("suspendedCount").textContent = counts.suspended;
 }
-
 function getCalendarDates() {
   if (calendarView === "day") return [new Date(currentDate)];
-  if (calendarView === "week") { const start = addDays(currentDate, -((currentDate.getDay()+6)%7)); return Array.from({length:7},(_,i)=>addDays(start,i)); }
+  if (calendarView === "week") {
+    const start = addDays(currentDate, -((currentDate.getDay()+6)%7));
+    return Array.from( {
+      length: 7
+    }, (_, i)=>addDays(start, i));
+  }
   const first = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
   const start = addDays(first, -((first.getDay()+6)%7));
-  return Array.from({length:42},(_,i)=>addDays(start,i));
+  return Array.from( {
+    length: 42
+  }, (_, i)=>addDays(start, i));
 }
 function updateDateRange(dates) {
   const el = document.getElementById("dateRange");
   if (calendarView === "day") el.textContent = formatDateLabel(dates[0]);
-  else if (calendarView === "month") el.textContent = currentDate.toLocaleDateString("vi-VN", {month:"long", year:"numeric"});
+  else if (calendarView === "month") el.textContent = currentDate.toLocaleDateString("vi-VN", {
+    month: "long", year: "numeric"
+  });
   else el.textContent = `${formatDateLabel(dates[0])} – ${formatDateLabel(dates[6])}`;
 }
 function eventsForRoomDate(room, date) {
-  const key = formatDate(date); const events = [];
-  getApprovedBookings().filter(item => item.roomId === room.id && item.date === key).forEach(item => events.push({type:"booked", start:item.start, end:item.end, title:item.purpose || "Đã duyệt", detail:item.id}));
-  getActiveMaintenance().filter(item => item.roomId === room.id && item.startDate <= key && (item.endDate || item.startDate) >= key).forEach(item => events.push({type:"maintenance", start:item.startTime || "00:00", end:item.endTime || "23:59", title:"Bảo trì", detail:item.reason || "Lịch bảo trì"}));
-  if (room.status === "suspended") events.push({type:"suspended", start:"08:00", end:"20:00", title:"Tạm ngưng", detail:"Phòng đang tạm ngưng hoạt động"});
+  const key = formatDate(date);
+  const events = [];
+  getApprovedBookings().filter(item => item.roomId === room.id && item.date === key).forEach(item => events.push( {
+    type: "booked", start: item.start, end: item.end, title: item.purpose || "Đã duyệt", detail: item.id
+  }));
+  getActiveMaintenance().filter(item => item.roomId === room.id && item.startDate <= key && (item.endDate || item.startDate) >= key).forEach(item => events.push( {
+    type: "maintenance", start: item.startTime || "00:00", end: item.endTime || "23:59", title: "Bảo trì", detail: item.reason || "Lịch bảo trì"
+  }));
+  if (room.status === "suspended") events.push( {
+    type: "suspended", start: "08:00", end: "20:00", title: "Tạm ngưng", detail: "Phòng đang tạm ngưng hoạt động"
+  });
   return events;
 }
 function renderCalendar() {
-  const grid = document.getElementById("calendarGrid"); if (!grid) return;
-  const dates = getCalendarDates(); updateDateRange(dates);
-  grid.className = `calendar-grid calendar-grid--${calendarView}`;
-  if (calendarView === "month") {
-    const weekdays = ["Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7","Chủ nhật"];
-    grid.innerHTML = `<div class="month-weekdays">${weekdays.map(day=>`<span>${day}</span>`).join("")}</div><div class="month-days">${dates.map(date=>{
-      const inMonth = date.getMonth() === currentDate.getMonth();
-      const events = mockRooms.flatMap(room=>eventsForRoomDate(room,date).map(event=>({room,event}))).slice(0,5);
-      return `<article class="month-day ${inMonth?"":"is-outside"} ${isSameDay(date,today)?"is-today":""}"><strong>${date.getDate()}</strong><div>${events.map(({room,event})=>`<div class="month-event ${event.type}" title="${escapeHTML(event.detail)}">${room.id} · ${escapeHTML(event.title)}</div>`).join("")}</div></article>`;
-    }).join("")}</div>`; return;
+  const grid = document.getElementById("calendarGrid");
+
+  if (!grid) {
+    return;
   }
-  const headers = dates.map(date=>`<div class="calendar-date ${isSameDay(date,today)?"is-today":""}"><strong>${date.toLocaleDateString("vi-VN",{weekday:"short"})}</strong><span>${date.getDate()}/${date.getMonth()+1}</span></div>`).join("");
-  const rows = mockRooms.map(room=>`<div class="room-label"><strong>${room.id}</strong><span>${escapeHTML(room.name || "")}</span></div>${dates.map(date=>{ const events=eventsForRoomDate(room,date); return `<div class="calendar-cell">${events.length?events.map(event=>`<div class="calendar-event ${event.type}" title="${escapeHTML(event.detail)}"><strong>${escapeHTML(event.title)}</strong><span>${event.start}–${event.end}</span></div>`).join(""):`<span class="empty-slot">—</span>`}</div>`; }).join("")}`).join("");
-  grid.innerHTML = `<div class="calendar-corner">Phòng</div>${headers}${rows}`;
+
+  const dates = getCalendarDates();
+  updateDateRange(dates);
+  grid.className = `calendar-grid calendar-grid--${calendarView}`;
+
+  if (calendarView === "month") {
+    const weekdays = [
+      "Thứ 2",
+      "Thứ 3",
+      "Thứ 4",
+      "Thứ 5",
+      "Thứ 6",
+      "Thứ 7",
+      "Chủ nhật"
+    ];
+
+    const weekdayHtml = weekdays
+      .map((day) => `<span>${day}</span>`)
+      .join("");
+
+    const monthDaysHtml = dates
+      .map((date) => {
+        const inMonth = date.getMonth() === currentDate.getMonth();
+        const isToday = isSameDay(date, today);
+
+        const events = mockRooms
+          .flatMap((room) => {
+            return eventsForRoomDate(room, date).map((event) => ({
+              room,
+              event
+            }));
+          })
+          .slice(0, 5);
+
+        const eventsHtml = events
+          .map(({ room, event }) => {
+            return `
+              <div
+                class="month-event ${event.type}"
+                title="${escapeHTML(event.detail)}"
+              >
+                ${escapeHTML(room.id)} · ${escapeHTML(event.title)}
+              </div>
+            `;
+          })
+          .join("");
+
+        const dayClasses = [
+          "month-day",
+          inMonth ? "" : "is-outside",
+          isToday ? "is-today" : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <article class="${dayClasses}">
+            <strong>${date.getDate()}</strong>
+            <div>${eventsHtml}</div>
+          </article>
+        `;
+      })
+      .join("");
+
+    grid.innerHTML = `
+      <div class="month-weekdays">${weekdayHtml}</div>
+      <div class="month-days">${monthDaysHtml}</div>
+    `;
+
+    return;
+  }
+
+  const headersHtml = dates
+    .map((date) => {
+      const weekday = date.toLocaleDateString("vi-VN", {
+        weekday: "short"
+      });
+      const isToday = isSameDay(date, today);
+      const dateClasses = isToday ? "calendar-date is-today" : "calendar-date";
+
+      return `
+        <div class="${dateClasses}">
+          <strong>${weekday}</strong>
+          <span>${date.getDate()}/${date.getMonth() + 1}</span>
+        </div>
+      `;
+    })
+    .join("");
+
+  const rowsHtml = mockRooms
+    .map((room) => {
+      const roomLabelHtml = `
+        <div class="room-label">
+          <strong>${escapeHTML(room.id)}</strong>
+          <span>${escapeHTML(room.name || "")}</span>
+        </div>
+      `;
+
+      const cellsHtml = dates
+        .map((date) => {
+          const events = eventsForRoomDate(room, date);
+
+          const eventsHtml = events.length
+            ? events.map((event) => {
+                return `
+                  <div
+                    class="calendar-event ${event.type}"
+                    title="${escapeHTML(event.detail)}"
+                  >
+                    <strong>${escapeHTML(event.title)}</strong>
+                    <span>${escapeHTML(event.start)}–${escapeHTML(event.end)}</span>
+                  </div>
+                `;
+              }).join("")
+            : `<span class="empty-slot">—</span>`;
+
+          return `<div class="calendar-cell">${eventsHtml}</div>`;
+        })
+        .join("");
+
+      return roomLabelHtml + cellsHtml;
+    })
+    .join("");
+
+  grid.innerHTML = `
+    <div class="calendar-corner">Phòng</div>
+    ${headersHtml}
+    ${rowsHtml}
+  `;
 }
-function changeCalendarView(view) { if (!["day","week","month"].includes(view)) return; calendarView=view; document.querySelectorAll("[data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view===view)); renderCalendar(); }
-function navigateCalendar(direction) { if (calendarView === "day") currentDate=addDays(currentDate,direction); else if (calendarView === "week") currentDate=addDays(currentDate,direction*7); else currentDate=new Date(currentDate.getFullYear(),currentDate.getMonth()+direction,1); renderCalendar(); }
-
+function changeCalendarView(view) {
+  if (!["day", "week", "month"].includes(view)) return;
+  calendarView=view;
+  document.querySelectorAll("[data-view]").forEach(button=>button.classList.toggle("active", button.dataset.view===view));
+  renderCalendar();
+}
+function navigateCalendar(direction) {
+  if (calendarView === "day") currentDate=addDays(currentDate, direction);
+  else if (calendarView === "week") currentDate=addDays(currentDate, direction*7);
+  else currentDate=new Date(currentDate.getFullYear(), currentDate.getMonth()+direction, 1);
+  renderCalendar();
+}
 function maintenanceCard(item, compact = false) {
-    const room = mockRooms.find(room => room.id === item.roomId);
-    const removed = item.status === "REMOVED";
-
-    const roomName = escapeHTML(room?.name || item.roomId);
-
-    const dateLabel = formatDateLabel(parseDate(item.startDate));
-
-    const endDateLabel = item.endDate !== item.startDate
-        ? ` – ${formatDateLabel(parseDate(item.endDate))}`
-        : "";
-
-    const statusText = removed ? "Đã gỡ" : "Đã lên lịch";
-    const statusClass = removed ? "removed" : "scheduled";
-    const cardClass = removed ? "is-removed" : "";
-
-    let actionsHTML = "";
-
-    if (!compact) {
-        if (!removed) {
-            actionsHTML = `
+  const room = mockRooms.find(room => room.id === item.roomId);
+  const removed = item.status === "REMOVED";
+  const roomName = escapeHTML(room?.name || item.roomId);
+  const dateLabel = formatDateLabel(parseDate(item.startDate));
+  const endDateLabel = item.endDate !== item.startDate
+  ? ` – ${formatDateLabel(parseDate(item.endDate))}`
+  : "";
+  const statusText = removed ? "Đã gỡ" : "Đã lên lịch";
+  const statusClass = removed ? "removed" : "scheduled";
+  const cardClass = removed ? "is-removed" : "";
+  const startDateTime = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
+  const canRemove = !removed && startDateTime > new Date();
+  let actionsHTML = "";
+  if (!compact) {
+    if (!removed) {
+      actionsHTML = `
                 <div class="maintenance-card__actions">
                     <button
                         type="button"
                         class="remove-maintenance-btn"
                         data-remove-maintenance="${escapeHTML(item.id)}"
+                        ${canRemove ? "" : "disabled"}
                     >
                         Gỡ lịch
                     </button>
                 </div>
             `;
-        } else {
-            actionsHTML = `
+    }
+    else {
+      actionsHTML = `
                 <div class="maintenance-card__actions">
                     <span class="removed-note">Lịch sử được lưu</span>
                 </div>
             `;
-        }
     }
-
-    return `
+  }
+  return `
         <article class="maintenance-card ${cardClass}">
             <div class="maintenance-card__top">
                 <strong>${roomName}</strong>
@@ -178,40 +352,39 @@ function maintenanceCard(item, compact = false) {
         </article>
     `;
 }
-
 function renderUpcomingMaintenance() {
-  const container=document.getElementById("upcomingMaintenance"); if(!container)return;
-  const nowKey=formatDate(today); const items=getActiveMaintenance().filter(item=>(item.endDate||item.startDate)>=nowKey).sort((a,b)=>`${a.startDate}T${a.startTime}`.localeCompare(`${b.startDate}T${b.startTime}`)).slice(0,4);
-  container.innerHTML=items.length?items.map(item=>maintenanceCard(item,true)).join(""):`<div class="empty-state">Chưa có lịch bảo trì sắp tới.</div>`;
+  const container=document.getElementById("upcomingMaintenance");
+  if(!container)return;
+  const nowKey=formatDate(today);
+  const items=getActiveMaintenance().filter(item=>(item.endDate||item.startDate)>=nowKey).sort((a, b)=>`${a.startDate}T${a.startTime}`.localeCompare(`${b.startDate}T${b.startTime}`)).slice(0, 4);
+  container.innerHTML=items.length?items.map(item=>maintenanceCard(item, true)).join(""): `<div class="empty-state">Chưa có lịch bảo trì sắp tới.</div>`;
 }
 let maintenancePage = 1;
 const maintenancePageSize = 5;
-
 function getFilteredMaintenance() {
   const query = (document.getElementById("maintenanceSearch")?.value || "").trim().toLocaleLowerCase("vi");
   const roomFilter = document.getElementById("maintenanceRoomFilter")?.value || "all";
   const statusFilter = document.getElementById("maintenanceStatusFilter")?.value || "all";
   const now = new Date();
   return [...maintenanceSchedules]
-    .filter(item => {
-      const room = mockRooms.find(r => r.id === item.roomId);
-      const roomText = `${item.roomId || ""} ${room?.name || ""}`.toLocaleLowerCase("vi");
-      if (query && !roomText.includes(query)) return false;
-      if (roomFilter !== "all" && item.roomId !== roomFilter) return false;
-      if (statusFilter !== "all") {
-        if (statusFilter === "removed" && item.status !== "REMOVED") return false;
-        if (statusFilter !== "removed" && item.status === "REMOVED") return false;
-        const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
-        const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`);
-        if (statusFilter === "active" && !(start <= now && now < end)) return false;
-        if (statusFilter === "scheduled" && !(start > now)) return false;
-        if (statusFilter === "completed" && !(end <= now)) return false;
-      }
-      return true;
-    })
-    .sort((a,b) => `${b.startDate}T${b.startTime}`.localeCompare(`${a.startDate}T${a.startTime}`));
+  .filter(item => {
+    const room = mockRooms.find(r => r.id === item.roomId);
+    const roomText = `${item.roomId || ""} ${room?.name || ""}`.toLocaleLowerCase("vi");
+    if (query && !roomText.includes(query)) return false;
+    if (roomFilter !== "all" && item.roomId !== roomFilter) return false;
+    if (statusFilter !== "all") {
+      if (statusFilter === "removed" && item.status !== "REMOVED") return false;
+      if (statusFilter !== "removed" && item.status === "REMOVED") return false;
+      const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
+      const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`);
+      if (statusFilter === "active" && !(start <= now && now < end)) return false;
+      if (statusFilter === "scheduled" && !(start > now)) return false;
+      if (statusFilter === "completed" && !(end <= now)) return false;
+    }
+    return true;
+  })
+  .sort((a, b) => `${b.startDate}T${b.startTime}`.localeCompare(`${a.startDate}T${a.startTime}`));
 }
-
 function renderMaintenanceList() {
   const container = document.getElementById("maintenanceList");
   if (!container) return;
@@ -222,7 +395,8 @@ function renderMaintenanceList() {
   const visible = items.slice(startIndex, startIndex + maintenancePageSize);
   if (!items.length) {
     container.innerHTML = `<div class="maintenance-empty">Không tìm thấy lịch bảo trì phù hợp.</div>`;
-  } else {
+  }
+  else {
     const rows = visible.map((item, index) => {
       const room = mockRooms.find(r => r.id === item.roomId);
       const roomName = escapeHTML(room?.name || item.roomId || "—");
@@ -263,135 +437,402 @@ function renderMaintenanceList() {
       </div>`;
   }
 }
-
 function populateMaintenanceFilters() {
   const select = document.getElementById("maintenanceRoomFilter");
   if (!select) return;
   select.innerHTML = `<option value="all">Tất cả phòng</option>` + mockRooms.map(room =>
-    `<option value="${escapeHTML(room.id)}">${escapeHTML(room.name || room.id)}</option>`
+  `<option value="${escapeHTML(room.id)}">${escapeHTML(room.name || room.id)}</option>`
   ).join("");
 }
-function populateRoomOptions() { const select=document.getElementById("maintenanceRoom"); if(!select)return; select.innerHTML=mockRooms.filter(room=>room.status!=="suspended").map(room=>`<option value="${room.id}">${escapeHTML(room.name || room.id)}</option>`).join(""); }
-
+function populateRoomOptions() {
+  const select=document.getElementById("maintenanceRoom");
+  if(!select)return;
+  select.innerHTML=mockRooms.filter(room=>room.status!=="suspended").map(room=>`<option value="${room.id}">${escapeHTML(room.name || room.id)}</option>`).join("");
+}
 function validateMaintenance(data) {
   const reason = String(data.reason || "").trim();
-
   if (!data.roomId || !data.startDate || !data.endDate ||
-      !data.startTime || !data.endTime || !reason) {
+  !data.startTime || !data.endTime || !reason) {
     return "Vui lòng nhập đầy đủ thông tin lịch bảo trì.";
   }
-
   if (reason.length > 250) {
     return "Lý do bảo trì không được vượt quá 250 ký tự.";
   }
-
   if (!mockRooms.some(room => room.id === data.roomId)) {
     return "Phòng được chọn không hợp lệ.";
   }
-
   if (data.endDate < data.startDate) {
     return "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.";
   }
-
   if (data.startDate === data.endDate &&
-      timeToMinutes(data.endTime) <= timeToMinutes(data.startTime)) {
+  timeToMinutes(data.endTime) <= timeToMinutes(data.startTime)) {
     return "Giờ kết thúc phải sau giờ bắt đầu.";
   }
-
   const newStart = new Date(`${data.startDate}T${data.startTime}:00`);
   const newEnd = new Date(`${data.endDate}T${data.endTime}:00`);
-
   if (Number.isNaN(newStart.getTime()) || Number.isNaN(newEnd.getTime()) || newEnd <= newStart) {
     return "Khoảng thời gian bảo trì không hợp lệ.";
   }
-
   const conflictBooking = getApprovedBookings().find(item => {
     if (item.roomId !== data.roomId) return false;
     const range = dateTimeRange(item);
     return overlaps(newStart, newEnd, range.start, range.end);
   });
-
   if (conflictBooking) {
     return `Không thể tạo lịch: trùng booking đã duyệt ${conflictBooking.id} (${conflictBooking.date}, ${conflictBooking.start}–${conflictBooking.end}).`;
   }
-
   const conflictMaintenance = getActiveMaintenance().find(item => {
     if (item.roomId !== data.roomId) return false;
     const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
     const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`);
     return overlaps(newStart, newEnd, start, end);
   });
-
   if (conflictMaintenance) {
     return `Không thể tạo lịch: trùng lịch bảo trì ${conflictMaintenance.id}.`;
   }
-
   return "";
 }
 function createMaintenanceSchedule(data) {
-  const error=validateMaintenance(data); if(error)return {ok:false,message:error};
-  const item={...data,id:`M-${Date.now()}`,status:"ACTIVE",createdAt:new Date().toISOString()};
-  maintenanceSchedules.push(item); saveMaintenanceSchedules(); renderAll(); return {ok:true,message:"Đã tạo lịch bảo trì thành công."};
+  const error=validateMaintenance(data);
+  if(error)return {
+    ok: false, message: error
+  };
+  const item= {
+    ...data, id: `M-${Date.now()}`, status: "ACTIVE", createdAt: new Date().toISOString()
+  };
+  maintenanceSchedules.push(item);
+  saveMaintenanceSchedules();
+  renderAll();
+  return {
+    ok: true,
+    message: "Đã tạo lịch bảo trì thành công.",
+    item
+  };
 }
+function showRemoveMaintenanceDialog(id) {
+  const item = maintenanceSchedules.find(schedule => schedule.id === id);
+  if (!item) {
+    showToast("Không tìm thấy lịch bảo trì.");
+    return;
+  }
+
+  const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
+  if (start <= new Date()) {
+    showToast("Không thể gỡ lịch bảo trì đã bắt đầu.");
+    return;
+  }
+
+  const dialog = ensureMaintenanceDialog(
+    "maintenanceRemoveConfirmDialog",
+    "maintenance-remove-confirm-dialog"
+  );
+  const room = mockRooms.find(roomItem => roomItem.id === item.roomId);
+  const roomName = room?.name || item.roomId || "—";
+  const dateRange = item.endDate && item.endDate !== item.startDate
+    ? `${formatDateLabel(parseDate(item.startDate))} – ${formatDateLabel(parseDate(item.endDate))}`
+    : formatDateLabel(parseDate(item.startDate));
+
+  dialog.innerHTML = `
+    <button class="s08-remove-top-close" type="button" data-remove-cancel aria-label="Đóng">×</button>
+    <div class="s08-remove-image">
+      <img src="../../assets/images/rooms/room-banner.png" alt="Không gian phòng học nhóm">
+    </div>
+    <div class="s08-remove-heading">
+      <span class="s08-remove-eyebrow">XÁC NHẬN THAO TÁC</span>
+      <h2>Gỡ lịch bảo trì?</h2>
+      <p>Bạn có chắc chắn muốn gỡ lịch bảo trì này không?</p>
+    </div>
+
+    <div class="s08-remove-summary">
+      <div class="s08-remove-row"><span>Phòng</span><strong>${escapeHTML(item.roomId)} – ${escapeHTML(roomName)}</strong></div>
+      <div class="s08-remove-row"><span>Ngày</span><strong>${escapeHTML(dateRange)}</strong></div>
+      <div class="s08-remove-row"><span>Khung giờ</span><strong>${escapeHTML(item.startTime || "--:--")} – ${escapeHTML(item.endTime || "--:--")}</strong></div>
+      <div class="s08-remove-row"><span>Lý do</span><strong>${escapeHTML(item.reason || "Không có mô tả")}</strong></div>
+    </div>
+
+    <div class="s08-remove-notice">
+      Lịch bảo trì sẽ được gỡ khỏi lịch khả dụng. Bản ghi vẫn được giữ trong lịch sử và có thể xem lại.
+    </div>
+
+    <div class="s08-remove-actions">
+      <button class="s08-remove-cancel" type="button" data-remove-cancel>Không, giữ lại</button>
+      <button class="s08-remove-confirm" type="button" data-remove-confirm="${escapeHTML(item.id)}">Gỡ lịch bảo trì</button>
+    </div>
+  `;
+
+  dialog.querySelectorAll("[data-remove-cancel]").forEach(button => {
+    button.addEventListener("click", () => closeCustomDialog(dialog));
+  });
+
+  dialog.querySelector("[data-remove-confirm]")?.addEventListener("click", event => {
+    const result = removeMaintenanceSchedule(event.currentTarget.dataset.removeConfirm);
+    closeCustomDialog(dialog);
+    showToast(result.message);
+  });
+
+  if (!dialog.open) dialog.showModal();
+}
+
 function removeMaintenanceSchedule(id) {
-  const item=maintenanceSchedules.find(schedule=>schedule.id===id); if(!item)return {ok:false,message:"Không tìm thấy lịch bảo trì."};
-  if(item.status==="REMOVED")return {ok:false,message:"Lịch này đã được gỡ trước đó."};
+  const item=maintenanceSchedules.find(schedule=>schedule.id===id);
+  if(!item)return {
+    ok: false, message: "Không tìm thấy lịch bảo trì."
+  };
+  if(item.status==="REMOVED")return {
+    ok: false, message: "Lịch này đã được gỡ trước đó."
+  };
   const start=new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
-  if(start<=new Date())return {ok:false,message:"Không thể gỡ lịch bảo trì đã bắt đầu."};
-  if(!window.confirm(`Bạn có chắc chắn muốn gỡ lịch bảo trì ${item.id} của phòng ${item.roomId}? Lịch sử sẽ được giữ lại.`))return {ok:false,message:"Đã hủy thao tác gỡ lịch."};
-  item.status="REMOVED"; item.removedAt=new Date().toISOString(); saveMaintenanceSchedules(); renderAll(); return {ok:true,message:"Đã gỡ lịch bảo trì. Lịch sử vẫn được lưu."};
+  if(start<=new Date())return {
+    ok: false, message: "Không thể gỡ lịch bảo trì đã bắt đầu."
+  };
+  item.status="REMOVED";
+  item.removedAt=new Date().toISOString();
+  saveMaintenanceSchedules();
+  renderAll();
+  return {
+    ok: true, message: "Đã gỡ lịch bảo trì. Lịch sử vẫn được lưu."
+  };
 }
-function renderAll(){renderStatistics();renderCalendar();renderUpcomingMaintenance();renderMaintenanceList();}
-function openMaintenanceModal(){const modal=document.getElementById("maintenanceModal");const form=document.getElementById("maintenanceForm");form.reset();document.getElementById("maintenanceStartDate").min=formatDate(today);document.getElementById("maintenanceEndDate").min=formatDate(today);document.getElementById("maintenanceFormError").textContent="";modal.classList.remove("hidden");document.body.classList.add("modal-open");}
-function closeMaintenanceModal(){document.getElementById("maintenanceModal").classList.add("hidden");document.body.classList.remove("modal-open");}
-function showToast(message){const toast=document.getElementById("availabilityToast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),3200);}
-function setupTabs(){document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>{const target=button.dataset.tab;document.querySelectorAll("[data-tab]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});document.getElementById("usagePanel").classList.toggle("hidden",target!=="usage");document.getElementById("maintenancePanel").classList.toggle("hidden",target!=="maintenance");}));}
+function renderAll() {
+  renderStatistics();
+  renderCalendar();
+  renderUpcomingMaintenance();
+  renderMaintenanceList();
+}
+function openMaintenanceModal() {
+  const modal=document.getElementById("maintenanceModal");
+  const form=document.getElementById("maintenanceForm");
+  form.reset();
+  document.getElementById("maintenanceStartDate").min=formatDate(today);
+  document.getElementById("maintenanceEndDate").min=formatDate(today);
+  document.getElementById("maintenanceFormError").textContent="";
+  modal.classList.remove("hidden");
+  document.body.classList.add("modal-open");
+}
+function closeMaintenanceModal() {
+  document.getElementById("maintenanceModal").classList.add("hidden");
+  document.body.classList.remove("modal-open");
+}
+function showToast(message) {
+  const toast = document.getElementById("availabilityToast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+function getMaintenanceStatus(item) {
+  const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
+  const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`);
+  const now = new Date();
+
+  if (item.status === "REMOVED") return { label: "Đã gỡ", className: "removed" };
+  if (end <= now) return { label: "Đã kết thúc", className: "completed" };
+  if (start <= now && now < end) return { label: "Đang bảo trì", className: "active" };
+  return { label: "Sắp diễn ra", className: "scheduled" };
+}
+
+function ensureMaintenanceDialog(id, className) {
+  let dialog = document.getElementById(id);
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = id;
+    dialog.className = `s08-custom-dialog ${className}`;
+    document.body.append(dialog);
+  }
+  return dialog;
+}
+
+function closeCustomDialog(dialog) {
+  if (dialog?.open) dialog.close();
+}
+
+function showMaintenanceDetail(item) {
+  const dialog = ensureMaintenanceDialog(
+    "maintenanceDetailDialog",
+    "maintenance-detail-dialog"
+  );
+  const room = mockRooms.find(roomItem => roomItem.id === item.roomId);
+  const status = getMaintenanceStatus(item);
+  const roomName = room?.name || item.roomId || "—";
+  const image = room?.image || "";
+  const imageAlt = room?.imageAlt || roomName;
+  const dateRange = item.endDate && item.endDate !== item.startDate
+    ? `${formatDateLabel(parseDate(item.startDate))} – ${formatDateLabel(parseDate(item.endDate))}`
+    : formatDateLabel(parseDate(item.startDate));
+  const timeRange = `${item.startTime || "00:00"} – ${item.endTime || "23:59"}`;
+  const note = item.note || item.description || "Không có ghi chú.";
+
+  dialog.innerHTML = `
+    <div class="s08-dialog-heading">
+      <div class="s08-dialog-title">
+        <span class="s08-dialog-title-icon" aria-hidden="true">◉</span>
+        <h2>Chi tiết lịch bảo trì</h2>
+      </div>
+      <button class="s08-dialog-close" type="button" data-dialog-close aria-label="Đóng">×</button>
+    </div>
+
+    <div class="s08-detail-content">
+      <div class="s08-detail-room-image">
+        ${image
+          ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(imageAlt)}">`
+          : `<div class="s08-detail-image-fallback">Room4U</div>`}
+      </div>
+
+      <div class="s08-detail-information">
+        <div class="s08-detail-room-heading">
+          <h3>${escapeHTML(item.roomId)} – ${escapeHTML(roomName)}</h3>
+          <span class="s08-detail-status ${status.className}">${status.label}</span>
+        </div>
+        <div class="s08-detail-row">
+          <span class="s08-detail-icon" aria-hidden="true">▦</span>
+          <strong>Thời gian bảo trì:</strong>
+          <span>${escapeHTML(dateRange)}</span>
+        </div>
+        <div class="s08-detail-row">
+          <span class="s08-detail-icon" aria-hidden="true">◷</span>
+          <strong>Khung giờ:</strong>
+          <span>${escapeHTML(timeRange)}</span>
+        </div>
+        <div class="s08-detail-row">
+          <span class="s08-detail-icon" aria-hidden="true">⚒</span>
+          <strong>Lý do bảo trì:</strong>
+          <span>${escapeHTML(item.reason || "Không có mô tả.")}</span>
+        </div>
+        <div class="s08-detail-row s08-detail-row--note">
+          <span class="s08-detail-icon" aria-hidden="true">▤</span>
+          <strong>Ghi chú:</strong>
+          <span>${escapeHTML(note)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="s08-dialog-footer">
+      <button class="s08-detail-close-button" type="button" data-dialog-close>Đóng</button>
+    </div>
+  `;
+
+  dialog.querySelectorAll("[data-dialog-close]").forEach(button => {
+    button.addEventListener("click", () => closeCustomDialog(dialog));
+  });
+  if (!dialog.open) dialog.showModal();
+}
+
+function showMaintenanceSuccess(item) {
+  const dialog = ensureMaintenanceDialog(
+    "maintenanceSuccessDialog",
+    "maintenance-success-dialog"
+  );
+  const room = mockRooms.find(roomItem => roomItem.id === item.roomId);
+  const roomName = room?.name || item.roomId || "—";
+  const dateRange = item.endDate && item.endDate !== item.startDate
+    ? `${formatDateLabel(parseDate(item.startDate))} – ${formatDateLabel(parseDate(item.endDate))}`
+    : formatDateLabel(parseDate(item.startDate));
+  const durationMinutes = Math.max(
+    0,
+    (new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`) -
+      new Date(`${item.startDate}T${item.startTime || "00:00"}:00`)) / 60000
+  );
+
+  dialog.innerHTML = `
+    <button class="s08-success-top-close" type="button" data-dialog-close aria-label="Đóng">×</button>
+    <div class="s08-success-icon-wrap">
+      <img class="s08-success-icon-image" src="../../assets/images/success-check-icon.png" alt="Thành công">
+    </div>
+    <h2 class="s08-success-title">Tạo lịch bảo trì thành công</h2>
+    <p class="s08-success-description">Lịch bảo trì đã được tạo và cập nhật vào danh sách.</p>
+
+    <div class="s08-success-summary">
+      <div class="s08-success-row">
+        <img class="s08-success-row-image" src="../../assets/images/icons/building.png" alt="">
+        <strong>Phòng:</strong>
+        <span>${escapeHTML(item.roomId)} – ${escapeHTML(roomName)}</span>
+      </div>
+      <div class="s08-success-row">
+        <img class="s08-success-row-image" src="../../assets/images/icons/calendar.png" alt="">
+        <strong>Thời gian:</strong>
+        <span>${escapeHTML(dateRange)}, ${escapeHTML(item.startTime)} – ${escapeHTML(item.endTime)}${durationMinutes ? ` (${Math.round(durationMinutes)} phút)` : ""}</span>
+      </div>
+      <div class="s08-success-row">
+        <img class="s08-success-row-image" src="../../assets/images/icons/purpose.png" alt="">
+        <strong>Lý do:</strong>
+        <span>${escapeHTML(item.reason || "Không có mô tả.")}</span>
+      </div>
+    </div>
+
+    <button class="s08-success-close-button" type="button" data-dialog-close>
+      <img class="s08-success-button-image" src="../../assets/images/success-check-icon.png" alt=""> Đóng
+    </button>
+  `;
+
+  dialog.querySelectorAll("[data-dialog-close]").forEach(button => {
+    button.addEventListener("click", () => closeCustomDialog(dialog));
+  });
+  if (!dialog.open) dialog.showModal();
+}
+
+function setupTabs() {
+  document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click", ()=> {
+    const target=button.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach(tab=> {
+      const active=tab===button;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    document.getElementById("usagePanel").classList.toggle("hidden", target!=="usage");
+    document.getElementById("maintenancePanel").classList.toggle("hidden", target!=="maintenance");
+  }));
+}
+
+
+
 function setupEvents() {
   document.querySelectorAll("[data-view]").forEach(button => {
     button.addEventListener("click", () => changeCalendarView(button.dataset.view));
   });
-
   document.getElementById("prevDate")?.addEventListener("click", () => navigateCalendar(-1));
   document.getElementById("nextDate")?.addEventListener("click", () => navigateCalendar(1));
-
   // Nút Hôm nay không có trong mockup HTML hiện tại, nên chỉ gắn sự kiện nếu tồn tại.
   document.getElementById("todayDate")?.addEventListener("click", () => {
     currentDate = new Date(today);
     renderCalendar();
   });
-
   document.getElementById("createMaintenance")?.addEventListener("click", openMaintenanceModal);
   document.getElementById("createMaintenanceFromList")?.addEventListener("click", openMaintenanceModal);
-
   document.querySelectorAll("[data-close-modal]").forEach(button => {
     button.addEventListener("click", closeMaintenanceModal);
   });
-
   document.getElementById("maintenanceStartDate")?.addEventListener("change", event => {
     const endDate = document.getElementById("maintenanceEndDate");
     if (!endDate) return;
     endDate.min = event.target.value;
     if (endDate.value < event.target.value) endDate.value = event.target.value;
   });
-
   document.getElementById("maintenanceForm")?.addEventListener("submit", event => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData.entries());
     const result = createMaintenanceSchedule(data);
-
     if (!result.ok) {
       document.getElementById("maintenanceFormError").textContent = result.message;
       return;
     }
-
     closeMaintenanceModal();
-    showToast(result.message);
+    showMaintenanceSuccess(result.item);
   });
-
-  document.getElementById("maintenanceSearch")?.addEventListener("input", () => { maintenancePage = 1; renderMaintenanceList(); });
-  document.getElementById("maintenanceRoomFilter")?.addEventListener("change", () => { maintenancePage = 1; renderMaintenanceList(); });
-  document.getElementById("maintenanceStatusFilter")?.addEventListener("change", () => { maintenancePage = 1; renderMaintenanceList(); });
+  document.getElementById("maintenanceSearch")?.addEventListener("input", () => {
+    maintenancePage = 1;
+    renderMaintenanceList();
+  });
+  document.getElementById("maintenanceRoomFilter")?.addEventListener("change", () => {
+    maintenancePage = 1;
+    renderMaintenanceList();
+  });
+  document.getElementById("maintenanceStatusFilter")?.addEventListener("change", () => {
+    maintenancePage = 1;
+    renderMaintenanceList();
+  });
   document.getElementById("maintenancePagination")?.addEventListener("click", event => {
     const button = event.target.closest("[data-maintenance-page]");
     if (!button || button.disabled) return;
@@ -401,59 +842,28 @@ function setupEvents() {
   document.getElementById("maintenanceList")?.addEventListener("click", event => {
     const viewButton = event.target.closest("[data-view-maintenance]");
     if (viewButton) {
-      const item = maintenanceSchedules.find(entry => entry.id === viewButton.dataset.viewMaintenance);
+      const item = maintenanceSchedules.find(
+        entry => entry.id === viewButton.dataset.viewMaintenance
+      );
+
       if (item) {
-        const room = mockRooms.find(entry => entry.id === item.roomId);
-        window.alert(`Phòng: ${room?.name || item.roomId}\\nThời gian: ${formatDateLabel(parseDate(item.startDate))} ${item.startTime} – ${formatDateLabel(parseDate(item.endDate || item.startDate))} ${item.endTime}\\nLý do: ${item.reason || "Không có mô tả"}`);
+        showMaintenanceDetail(item);
       }
+
       return;
     }
+  });
+
+  // Dùng chung popup xác nhận cho nút gỡ lịch ở lịch khả dụng, thẻ lịch và bảng bảo trì.
+  document.addEventListener("click", event => {
     const button = event.target.closest("[data-remove-maintenance]");
     if (!button || button.disabled) return;
-    const result = removeMaintenanceSchedule(button.dataset.removeMaintenance);
-    showToast(result.message);
+    event.preventDefault();
+    showRemoveMaintenanceDialog(button.dataset.removeMaintenance);
   });
 }
-
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAvailabilityPage);else initAvailabilityPage();
-
-
-function getActiveMaintenance(at = new Date()) {
-    return maintenanceSchedules.filter(item => {
-        if (item.status === "REMOVED") return false;
-
-        const start = new Date(
-            `${item.startDate}T${item.startTime || "00:00"}:00`
-        );
-
-        const end = new Date(
-            `${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`
-        );
-
-        return start < at && at < end;
-    });
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initAvailabilityPage);
+} else {
+  initAvailabilityPage();
 }
-
-function findMaintenanceConflict(roomId, newStart, newEnd) {
-    return maintenanceSchedules.find(item => {
-        if (item.roomId !== roomId) return false;
-        if (item.status === "REMOVED") return false;
-
-        const oldStart = new Date(
-            `${item.startDate}T${item.startTime || "00:00"}:00`
-        );
-
-        const oldEnd = new Date(
-            `${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`
-        );
-
-        // Bỏ qua lịch đã kết thúc
-        if (oldEnd <= new Date()) return false;
-
-        return overlaps(newStart, newEnd, oldStart, oldEnd);
-    });
-}
-
-const conflictMaintenance = getActiveMaintenance().find(item => {
-    // ...
-});

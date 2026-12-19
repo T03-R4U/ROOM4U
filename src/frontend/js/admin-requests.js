@@ -1,4 +1,8 @@
-import { mockAdminRequests } from "./mock-data.js";
+import {
+  getMockRequests,
+  updateMockRequest
+} from "./mock-store.js";
+
 
 (() => {
   "use strict";
@@ -6,7 +10,8 @@ import { mockAdminRequests } from "./mock-data.js";
   const tbody = $("#requestTableBody");
   if (!tbody) return;
 
-  let requests = mockAdminRequests.map(item => ({ ...item }));
+  let requests = getMockRequests();
+
   let activeStatus = "pending";
   let currentPage = 1;
   const pageSize = 3;
@@ -53,8 +58,13 @@ import { mockAdminRequests } from "./mock-data.js";
         <td><strong class="request-code">${escapeHTML(item.id)}</strong></td>
         <td><span class="room-pill">P. ${escapeHTML(item.roomId)}</span></td>
         <td><img class="cell-icon" src="../../assets/images/icons/calendar.png" alt="">${escapeHTML(item.dateLabel)} · ${escapeHTML(item.start)} – ${escapeHTML(item.end)}</td>
-        <td><span class="person-count"><img class="cell-icon" src="../../assets/images/icons/user.png" alt="">${item.participants}</span></td>
-        <td><span class="sent-time"><img class="cell-icon" src="../../assets/images/icons/clock.png" alt="">${escapeHTML(item.sender)}</span></td>
+        <td><span class="person-count"><img class="cell-icon" src="../../assets/images/icons/users.png" alt="">${item.participants}</span></td>
+        <td>
+          <span class="sent-time">
+            <img class="cell-icon" src="../../assets/images/icons/clock.png" alt="">
+            ${escapeHTML(item.submitted || item.sender || "—")}
+          </span>
+        </td>
         <td><button class="view-detail" type="button" data-request-id="${escapeHTML(item.id)}">Xem chi tiết <img src="../../assets/images/icons/chevron-right.png" alt=""></button></td>
       </tr>`).join("");
 
@@ -69,6 +79,13 @@ import { mockAdminRequests } from "./mock-data.js";
     $("#clearSearch").hidden = !$("#requestSearch").value;
     updateCounts();
   }
+
+  function refreshRequests() {
+    requests = getMockRequests();
+    render();
+  }
+
+  window.addEventListener("pageshow", refreshRequests);
 
   function openDetails(requestId) {
     selectedRequest = requests.find(item => item.id === requestId);
@@ -97,8 +114,23 @@ import { mockAdminRequests } from "./mock-data.js";
 
   function updateSelectedStatus(status) {
     if (!selectedRequest) return;
-    selectedRequest.status = status;
+
+    const updated = updateMockRequest(selectedRequest.id, {
+      status: status
+    });
+
+    if (!updated) {
+      alert("Không tìm thấy yêu cầu cần cập nhật.");
+      return;
+    }
+
+    // Đọc lại dữ liệu mới nhất từ nguồn chung.
+    requests = getMockRequests();
+
+    selectedRequest = null;
+
     $("#requestDetailDialog").close();
+
     render();
   }
 

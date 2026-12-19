@@ -138,3 +138,52 @@ button{cursor:pointer}
 }
 
  
+
+/* Shared admin navigation proportions – aligned with S08. */
+.admin-header {
+  height: 68px;
+  min-height: 68px;
+  padding: 0 26px 0 20px;
+}
+
+.admin-brand img {
+  width: 122px;
+  height: 38px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.admin-layout {
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: calc(100vh - 68px);
+}
+
+.admin-sidebar {
+  width: 224px;
+  min-width: 224px;
+  padding: 25px 13px 22px;
+}
+
+.admin-nav {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-nav-link,
+.admin-logout {
+  width: 100%;
+  min-height: 46px;
+  height: 46px;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.admin-nav-link img,
+.admin-logout img {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  object-fit: contain;
+}

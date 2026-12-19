@@ -77,3 +77,131 @@ button{
     height: auto;
     object-fit: contain;
 }
+
+/* Shared admin navigation proportions – aligned with S08. */
+.admin-header {
+  height: 68px;
+  min-height: 68px;
+  padding: 0 26px 0 20px;
+}
+
+.admin-brand img {
+  width: 122px;
+  height: 38px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.admin-layout {
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: calc(100vh - 68px);
+}
+
+.admin-sidebar {
+  width: 224px;
+  min-width: 224px;
+  padding: 25px 13px 22px;
+}
+
+.admin-nav {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-nav-link,
+.admin-logout {
+  width: 100%;
+  min-height: 46px;
+  height: 46px;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.admin-nav-link img,
+.admin-logout img {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  object-fit: contain;
+}
+
+
+/* ===================================
+   ROOM MANAGEMENT - IMAGE ICON SYSTEM
+=================================== */
+
+/* Icon thông tin phòng */
+.room-ui-icon {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    flex: 0 0 15px;
+}
+
+/* Thông tin tầng và sức chứa */
+.room-table-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* Icon thiết bị trong danh sách phòng */
+.room-device-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 22px;
+}
+
+.room-device-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    flex: 0 0 16px;
+}
+
+/* Icon trong phần chi tiết */
+.room-detail-meta img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    flex: 0 0 15px;
+}
+
+.detail-section h3 img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+/* Icon tại nút thao tác */
+.detail-row-button,
+.room-detail-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.detail-row-button img,
+.room-detail-actions button img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    flex: 0 0 15px;
+}
+
+/* Giữ nút thao tác cùng chiều cao */
+.detail-row-button {
+    height: 27px;
+    min-width: 70px;
+    padding: 0 8px;
+}
+
+.more-row-button {
+    width: 27px;
+    height: 27px;
+}

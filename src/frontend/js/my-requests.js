@@ -1,41 +1,14 @@
-import { mockRequests, mockHistoryRequests } from "./mock-data.js";
+import { mockHistoryRequests } from "./mock-data.js";
+
+import {
+  getMockRequests,
+  updateMockRequest
+} from "./mock-store.js";
 
 (() => {
   "use strict";
  
-  const STORAGE_KEY = "room4u_student_requests_demo";
-
-  const readRequests = () => {
-    try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-
-        if (Array.isArray(saved) && saved.length) {
-        const merged = [...saved];
-
-        mockRequests.forEach(item => {
-            if (!merged.some(request => request.id === item.id)) {
-            merged.push({ ...item });
-            }
-        });
-
-        return merged;
-        }
-    } catch (error) {
-        console.warn("Không thể đọc dữ liệu yêu cầu:", error);
-    }
-
-    return mockRequests.map(item => ({ ...item }));
-    };
-
-    const saveRequests = items => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    };
-
-    let requests = readRequests();
-
-    if (!localStorage.getItem(STORAGE_KEY)) {
-    saveRequests(requests);
-    } 
+  let requests = getMockRequests(); 
 
     
   const statusText = status => status === "pending" ? "Đang chờ duyệt" : status === "approved" || status === "completed" ? "Đã duyệt" : status === "rejected" ? "Đã từ chối" : "Đã hủy";
@@ -54,6 +27,12 @@ import { mockRequests, mockHistoryRequests } from "./mock-data.js";
     const pageSize = 6;
     let activeStatus = "all";
     let currentPage = 1;
+
+    // giúp danh sách được đọc lại khi người dùng quay lại trang từ màn hình khác.
+    window.addEventListener("pageshow", () => {
+      requests = getMockRequests();
+      render();
+    });
 
     const render = () => {
       const keyword = searchInput.value.trim().toLocaleLowerCase("vi");
@@ -85,10 +64,17 @@ import { mockRequests, mockHistoryRequests } from "./mock-data.js";
       document.getElementById("pageNumber").textContent = String(currentPage);
       document.getElementById("pagePrev").disabled = currentPage <= 1;
       document.getElementById("pageNext").disabled = currentPage >= pageCount;
-      document.getElementById("count-all").textContent = requests.filter(x => ["pending", "approved"].includes(x.status)).length;
-      document.getElementById("count-pending").textContent = requests.filter(x => x.status === "pending").length;
-      document.getElementById("count-approved").textContent = requests.filter(x => x.status === "approved").length;
-      clearButton.hidden = !searchInput.value;
+      
+      // Cập nhật số lượng yêu cầu theo trạng thái
+      document.getElementById("count-all").textContent = requests.length;
+
+      document.getElementById("count-pending").textContent =
+        requests.filter(x => x.status === "pending").length;
+
+      document.getElementById("count-approved").textContent =
+        requests.filter(x => x.status === "approved").length;
+
+            clearButton.hidden = !searchInput.value;
     };
 
     document.querySelectorAll(".request-tab").forEach(tab => {
@@ -99,6 +85,7 @@ import { mockRequests, mockHistoryRequests } from "./mock-data.js";
         render();
       });
     });
+    
     searchInput.addEventListener("input", () => { currentPage = 1; render(); });
     document.getElementById("searchButton").addEventListener("click", render);
     clearButton.addEventListener("click", () => { searchInput.value = ""; currentPage = 1; render(); searchInput.focus(); });
@@ -142,6 +129,21 @@ import { mockRequests, mockHistoryRequests } from "./mock-data.js";
     set("#detailPurposeShort", item.purpose || "—");
     set("#detailPurpose", item.purposeDetail || item.purpose);
     set("#detailDescription", item.purposeDetail || item.note || item.purpose || "Không có mô tả.");
+    // Hiển thị lý do từ chối nếu yêu cầu đã bị từ chối
+    const rejectionSection = document.getElementById("rejectionReasonSection");
+    const rejectionText = document.getElementById("rejectionReasonText");
+
+    if (rejectionSection && rejectionText) {
+      const reason = item.rejectionReason?.trim();
+
+      rejectionSection.hidden = item.status !== "rejected";
+
+      rejectionText.textContent =
+        item.status === "rejected"
+          ? (reason || "Không có thông tin lý do từ chối.")
+          : "";
+    }
+    
     set("#detailCourse", item.course || "Cơ sở dữ liệu");
     set("#detailRoomName", item.roomName || `Phòng ${item.roomId}`);
     set("#detailBuilding", `Tòa nhà: ${item.building || "Thư viện"}`);
@@ -173,17 +175,40 @@ import { mockRequests, mockHistoryRequests } from "./mock-data.js";
       confirmButton.addEventListener("click", event => {
         event.preventDefault();
         if (item.status !== "pending") return;
-        item.status = "cancelled";
-        requests = requests.map(request => request.id === item.id ? item : request);
-        saveRequests(requests);
+        updateMockRequest(item.id, {
+          status: "cancelled"
+        });
+
+        requests = getMockRequests();
         dialog.close();
         location.href = "my-requests.html";
       });
     }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    if (document.body.dataset.page === "list") initList();
-    if (document.body.dataset.page === "detail") initDetail();
-  });
+  
+  function initMyRequestsPage() {
+    const page = document.body.dataset.page;
+
+    if (page === "my-requests" || page === "list") {
+      initList();
+      return;
+    }
+
+    if (page === "request-detail" || page === "detail") {
+      initDetail();
+    }
+  }
+
+  // Hỗ trợ cả trường hợp module được tải trước và sau DOMContentLoaded.
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initMyRequestsPage,
+      { once: true }
+    );
+  } else {
+    initMyRequestsPage();
+  }
+
 })();

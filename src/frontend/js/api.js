@@ -1,101 +1,273 @@
-// Room4U - Backend API service
-// Backend README (#66): GET /api/v1/me requires a Firebase ID token.
 
 import { getIdToken } from "./auth.js";
 
-// Change this value if the backend runs on another host or port.
-// Backend default from README: http://127.0.0.1:3000
 export const API_BASE_URL = "http://127.0.0.1:3000";
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, code = "API_ERROR", requestId = null } = {}) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.code = code;
-    this.requestId = requestId;
-  }
-}
+    constructor({
+        message = "Đã xảy ra lỗi khi gọi API.",
+        status = 0,
+        code = null,
+        fieldErrors = {},
+        conflicts = [],
+        requestId = null,
+    } = {}) {
+        super(message);
 
-async function readErrorPayload(response) {
-  try {
-    return await response.json();
-  } catch {
-    return null;
-  }
+        this.name = "ApiError";
+        this.status = status;
+        this.code = code;
+        this.fieldErrors = fieldErrors;
+        this.conflicts = conflicts;
+        this.requestId = requestId;
+    }
 }
 
 /**
- * Send an authenticated request to the Room4U backend.
- * A fresh Firebase ID token is obtained before every request.
+ * Hàm gọi API dùng chung.
+ * Tự động lấy Firebase ID token và gắn Authorization header.
  */
 export async function authenticatedFetch(path, options = {}) {
-  if (!path.startsWith("/")) {
-    throw new TypeError("API path phải bắt đầu bằng dấu '/'.");
-  }
-
-  const token = await getIdToken();
-  const headers = new Headers(options.headers || {});
-  headers.set("Authorization", `Bearer ${token}`);
-
-  if (options.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      headers
-    });
-  } catch (error) {
-    throw new ApiError(
-      "Không thể kết nối máy chủ Room4U. Vui lòng kiểm tra backend và thử lại.",
-      { code: "NETWORK_ERROR" }
-    );
-  }
-
-  if (!response.ok) {
-    const payload = await readErrorPayload(response);
-    const errorInfo = payload?.error || {};
-
-    if (response.status === 401) {
-      throw new ApiError(
-        errorInfo.message || "Vui lòng đăng nhập lại.",
-        {
-          status: 401,
-          code: errorInfo.code || "UNAUTHENTICATED",
-          requestId: errorInfo.requestId || null
-        }
-      );
+    if (!path.startsWith("/")) {
+        throw new Error("API path phải bắt đầu bằng /");
     }
 
-    if (response.status === 503) {
-      throw new ApiError(
-        errorInfo.message || "Dịch vụ tạm thời gián đoạn. Vui lòng thử lại.",
-        {
-          status: 503,
-          code: errorInfo.code || "SERVICE_UNAVAILABLE",
-          requestId: errorInfo.requestId || null
-        }
-      );
+    const token = await getIdToken();
+
+    if (!token) {
+        throw new ApiError({
+            message: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+            status: 401,
+            code: "UNAUTHENTICATED",
+        });
     }
 
-    throw new ApiError(
-      errorInfo.message || `Yêu cầu thất bại (HTTP ${response.status}).`,
-      {
-        status: response.status,
-        code: errorInfo.code || "API_ERROR",
-        requestId: errorInfo.requestId || null
-      }
-    );
-  }
+    const headers = new Headers(options.headers || {});
 
-  if (response.status === 204) return null;
-  return response.json();
+    headers.set("Authorization", `Bearer ${token}`);
+
+    if (
+        options.body &&
+        !(options.body instanceof FormData) &&
+        !headers.has("Content-Type")
+    ) {
+        headers.set("Content-Type", "application/json");
+    }
+
+    let response;
+
+    try {
+        response = await fetch(`${API_BASE_URL}${path}`, {
+            ...options,
+            headers,
+        });
+    } catch (error) {
+        throw new ApiError({
+            message: "Không thể kết nối đến máy chủ. Hãy kiểm tra backend.",
+        });
+    }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    let data = null;
+
+    try {
+        data = await response.json();
+    } catch {
+        data = null;
+    }
+
+    if (!response.ok) {
+        const error = data?.error || {};
+
+        throw new ApiError({
+            message: error.message || "Yêu cầu không thành công.",
+            status: response.status,
+            code: error.code || null,
+            fieldErrors: error.fieldErrors || {},
+            conflicts: error.conflicts || [],
+            requestId: error.requestId || null,
+        });
+    }
+
+    return data;
 }
 
-/** Get the signed-in Room4U profile and role from PostgreSQL via the backend. */
-export async function getMyProfile() {
-  return authenticatedFetch("/api/v1/me", { method: "GET" });
+function buildQuery(params = {}) {
+    const query = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+        if (value === undefined || value === null || value === "") {
+            return;
+        }
+
+        if (key === "equipmentCodes" && Array.isArray(value)) {
+            value.forEach(code => query.append(key, code));
+            return;
+        }
+
+        query.set(key, String(value));
+    });
+
+    const result = query.toString();
+    return result ? `?${result}` : "";
+}
+
+function jsonBody(data) {
+    return JSON.stringify(data);
+}
+
+// ==========================================
+// PROFILE
+// ==========================================
+
+export function getMyProfile() {
+    return authenticatedFetch("/api/v1/me");
+}
+
+// ==========================================
+// STUDENT + ROOM
+// ==========================================
+
+export function getRooms(params = {}) {
+    return authenticatedFetch(
+        `/api/v1/rooms${buildQuery(params)}`
+    );
+}
+
+export function getRoomSchedule(roomId, date) {
+    return authenticatedFetch(
+        `/api/v1/rooms/${encodeURIComponent(roomId)}/schedule${buildQuery({ date })}`
+    );
+}
+
+export function createRequest(data) {
+    return authenticatedFetch("/api/v1/requests", {
+        method: "POST",
+        body: jsonBody(data),
+    });
+}
+
+export function getMyRequests(params = {}) {
+    return authenticatedFetch(
+        `/api/v1/requests/mine${buildQuery(params)}`
+    );
+}
+
+export function getRequestDetail(requestId) {
+    return authenticatedFetch(
+        `/api/v1/requests/${encodeURIComponent(requestId)}`
+    );
+}
+
+export function cancelRequest(requestId, reason = null) {
+    const options = {
+        method: "POST",
+    };
+
+    if (reason !== null) {
+        options.body = jsonBody({ reason });
+    }
+
+    return authenticatedFetch(
+        `/api/v1/requests/${encodeURIComponent(requestId)}/cancel`,
+        options
+    );
+}
+
+// ==========================================
+// ADMIN - REQUESTS
+// ==========================================
+
+export function getAdminRequests(params = {}) {
+    return authenticatedFetch(
+        `/api/v1/admin/requests${buildQuery(params)}`
+    );
+}
+
+export function approveRequest(requestId) {
+    return authenticatedFetch(
+        `/api/v1/admin/requests/${encodeURIComponent(requestId)}/approve`,
+        { method: "POST" }
+    );
+}
+
+export function rejectRequest(requestId, reason) {
+    return authenticatedFetch(
+        `/api/v1/admin/requests/${encodeURIComponent(requestId)}/reject`,
+        {
+            method: "POST",
+            body: jsonBody({ reason }),
+        }
+    );
+}
+
+// ==========================================
+// ADMIN - ROOM MANAGEMENT
+// ==========================================
+
+export function getAdminRooms(params = {}) {
+    return authenticatedFetch(
+        `/api/v1/admin/rooms${buildQuery(params)}`
+    );
+}
+
+export function createRoom(data) {
+    return authenticatedFetch("/api/v1/admin/rooms", {
+        method: "POST",
+        body: jsonBody(data),
+    });
+}
+
+export function updateRoom(roomId, data) {
+    return authenticatedFetch(
+        `/api/v1/admin/rooms/${encodeURIComponent(roomId)}`,
+        {
+            method: "PATCH",
+            body: jsonBody(data),
+        }
+    );
+}
+
+export function suspendRoom(roomId) {
+    return authenticatedFetch(
+        `/api/v1/admin/rooms/${encodeURIComponent(roomId)}/suspend`,
+        { method: "POST" }
+    );
+}
+
+export function resumeRoom(roomId) {
+    return authenticatedFetch(
+        `/api/v1/admin/rooms/${encodeURIComponent(roomId)}/resume`,
+        { method: "POST" }
+    );
+}
+
+// ==========================================
+// ADMIN - MAINTENANCE
+// ==========================================
+
+export function getRoomMaintenance(roomId, params = {}) {
+    return authenticatedFetch(
+        `/api/v1/admin/rooms/${encodeURIComponent(roomId)}/maintenance${buildQuery(params)}`
+    );
+}
+
+export function createMaintenance(roomId, data) {
+    return authenticatedFetch(
+        `/api/v1/admin/rooms/${encodeURIComponent(roomId)}/maintenance`,
+        {
+            method: "POST",
+            body: jsonBody(data),
+        }
+    );
+}
+
+export function removeMaintenance(maintenanceId) {
+    return authenticatedFetch(
+        `/api/v1/admin/maintenance/${encodeURIComponent(maintenanceId)}/remove`,
+        { method: "POST" }
+    );
 }

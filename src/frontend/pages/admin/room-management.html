@@ -6,7 +6,7 @@
   <title>Room4U | Quản lý phòng</title>
   <link rel="stylesheet" href="../../css/admin-room-management.css">
 </head>
-<body>
+<body data-page="room-management">
   <div class="admin-app">
     <header class="admin-header">
       <a class="admin-brand" href="request-management.html" aria-label="Room4U">
@@ -29,7 +29,10 @@
           <a class="admin-nav-link active" href="room-management.html"><img src="../../assets/images/icons/building.png" alt=""><span>Quản lý phòng</span></a>
           <a class="admin-nav-link" href="availability-maintenance.html"><img src="../../assets/images/icons/maintenance.png" alt=""><span>Khả dụng & bảo trì</span></a>
         </nav>
-        <button class="admin-logout" type="button" id="logoutButton"><img src="../../assets/images/icons/logout.png" alt=""><span>Đăng xuất</span></button>
+        <button class="admin-logout" type="button" id="logoutButton">
+          <img src="../../assets/images/icons/logout.png" alt="">
+          <span>Đăng xuất</span>
+        </button>
       </aside>
 
       <main class="admin-main">
@@ -112,11 +115,64 @@
     <div class="dialog-actions"><button class="secondary-button" type="button" id="cancelRoomAction">Hủy</button><button class="primary-button" type="button" id="confirmRoomAction">Xác nhận</button></div>
   </dialog>
 
-  <dialog class="confirm-dialog" id="logoutDialog">
-    <div class="confirm-symbol">↪</div><h2>Xác nhận đăng xuất</h2><p>Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
-    <div class="dialog-actions"><button class="secondary-button" type="button" id="cancelLogout">Hủy</button><button class="primary-button" type="button" id="confirmLogout">Đăng xuất</button></div>
+  <dialog
+    class="confirm-dialog"
+    id="logoutDialog"
+    data-logout-dialog
+  >
+    <div class="confirm-symbol">↪</div>
+    <h2>Xác nhận đăng xuất</h2>
+    <p>Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
+    <div class="dialog-actions">
+      <button class="secondary-button" type="button" id="cancelLogout" data-logout-cancel>Hủy</button>
+      <button class="primary-button" type="button" id="confirmLogout" data-logout-confirm>Đăng xuất</button>
+    </div>
   </dialog>
 
-  <script type="module" src="../../js/admin-room-management.js"></script>
+  
+  <script type="module" src="../../js/admin-guard.js"></script>
+
+
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/logout.js"></script>
+  
 </body>
 </html>

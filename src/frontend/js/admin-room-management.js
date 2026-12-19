@@ -1,4 +1,5 @@
 import { mockRooms, amenityLabels } from "./mock-data.js";
+import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-store.js";
 
 (() => {
   "use strict";
@@ -6,7 +7,7 @@ import { mockRooms, amenityLabels } from "./mock-data.js";
   const tbody = $("#roomTableBody");
   if (!tbody) return;
 
-  const rooms = mockRooms.map((room, index) => ({
+  const rooms = getRoomsWithStatus(mockRooms).map((room, index) => ({
     ...room,
     name: room.name || `Phòng ${room.id}`,
     status: room.status || "active",
@@ -21,8 +22,82 @@ import { mockRooms, amenityLabels } from "./mock-data.js";
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[ch]));
 
+  function showRoomToast(message) {
+    let toast = document.getElementById("roomSaveToast");
+
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "roomSaveToast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      Object.assign(toast.style, {
+        position: "fixed",
+        right: "24px",
+        bottom: "24px",
+        zIndex: "9999",
+        maxWidth: "min(420px, calc(100vw - 32px))",
+        padding: "14px 18px",
+        border: "1px solid #bfe7d0",
+        borderRadius: "12px",
+        color: "#17633f",
+        background: "#effaf4",
+        boxShadow: "0 10px 30px rgba(25, 70, 50, .14)",
+        fontSize: "13px",
+        fontWeight: "700",
+        opacity: "0",
+        transform: "translateY(8px)",
+        transition: "opacity .18s ease, transform .18s ease"
+      });
+      document.body.appendChild(toast);
+    }
+
+    toast.textContent = message;
+    toast.style.opacity = "1";
+    toast.style.transform = "translateY(0)";
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(8px)";
+    }, 3000);
+  }
+
   const statusText = { active: "Hoạt động", maintenance: "Đang bảo trì", suspended: "Tạm ngưng" };
-  const amenityShort = { whiteboard: "Bảng trắng", screen: "Màn hình", power: "Ổ cắm điện", "air-conditioning": "Điều hòa" };
+  const amenityIconPaths = {
+    whiteboard: "whiteboard.png",
+    screen: "monitor.png",
+    power: "power.png",
+    "air-conditioning": "ac.png",
+    wifi: "wifi.png"
+  };
+
+  function getIcon(file, className = "room-ui-icon", alt = "") {
+    return `
+      <img
+        class="${className}"
+        src="../../assets/images/icons/${file}"
+        alt="${alt}"
+      >
+    `;
+  }
+
+  function renderRoomDeviceIcons(room) {
+    return (room.amenities || [])
+      .map(key => {
+        const file = amenityIconPaths[key];
+        if (!file) return "";
+
+        return `
+          <img
+            class="room-device-icon"
+            src="../../assets/images/icons/${file}"
+            alt="${amenityLabels[key] || key}"
+            title="${amenityLabels[key] || key}"
+          >
+        `;
+      })
+      .filter(Boolean)
+      .join("");
+  }
 
   function filteredRooms() {
     const keyword = $("#roomSearch").value.trim().toLocaleLowerCase("vi");
@@ -47,11 +122,37 @@ import { mockRooms, amenityLabels } from "./mock-data.js";
       <tr class="${room.id === selectedRoomId ? "is-selected" : ""}" data-room-row="${escapeHTML(room.id)}">
         <td><strong class="room-code">${escapeHTML(room.id)}</strong></td>
         <td>${escapeHTML(room.name)}</td>
-        <td class="floor-cell">◈ Tầng ${room.floor}</td>
-        <td class="capacity-cell">♙ ${room.capacity}</td>
-        <td><img class="mini-device" src="../../assets/images/icons/building.png" alt="" title="${escapeHTML((room.amenities || []).map(a => amenityLabels[a] || a).join(", "))}"></td>
+        <td>
+          <span class="room-table-meta">
+            ${getIcon("stairs.png")}
+            Tầng ${room.floor}
+          </span>
+        </td>
+
+        <td>
+          <span class="room-table-meta">
+            ${getIcon("users.png")}
+            ${room.capacity} người
+          </span>
+        </td>
+
+        <td>
+          <div class="room-device-icons">
+            ${renderRoomDeviceIcons(room)}
+          </div>
+        </td>
         <td><span class="status-pill ${room.status}">${statusText[room.status] || "Hoạt động"}</span></td>
-        <td><div class="row-actions"><button class="detail-row-button" type="button" data-room-detail="${escapeHTML(room.id)}">Chi tiết</button><button class="more-row-button" type="button" data-room-edit="${escapeHTML(room.id)}" aria-label="Chỉnh sửa ${escapeHTML(room.id)}">···</button></div></td>
+        <td>
+          <div class="row-actions">
+            <button class="detail-row-button"
+                    type="button"
+                    data-room-detail="${escapeHTML(room.id)}">
+              ${getIcon("search.png")}
+              <span>Chi tiết</span>
+            </button>
+            <button class="more-row-button" type="button" data-room-edit="${escapeHTML(room.id)}" aria-label="Chỉnh sửa ${escapeHTML(room.id)}">···</button>
+          </div>
+        </td>
       </tr>`).join("");
 
     $("#roomResult").textContent = list.length ? `Hiển thị 1 – ${list.length} trong ${rooms.length} phòng` : "Không có phòng phù hợp";
@@ -83,19 +184,51 @@ import { mockRooms, amenityLabels } from "./mock-data.js";
         <div>
           <p class="room-detail-name">${escapeHTML(room.name)}</p>
           <div class="room-detail-meta">
-            <span>◈ Tầng ${room.floor}</span>
-            <span>♙ Sức chứa: <b>${room.capacity} người</b></span>
-            <span>● <b class="status-pill ${room.status}">${statusText[room.status] || "Hoạt động"}</b></span>
-            <span>▣ Mã phòng: <b>${escapeHTML(room.id)}</b></span>
+            <span>
+              ${getIcon("stairs.png")}
+              Tầng ${room.floor}
+            </span>
+
+            <span>
+              ${getIcon("users.png")}
+              Sức chứa: <b>${room.capacity} người</b>
+            </span>
+
+            <span>
+              ${getIcon("building.png")}
+              Mã phòng: <b>${escapeHTML(room.id)}</b>
+            </span>
+
+            <span>
+              <b class="status-pill ${room.status}">
+                ${statusText[room.status] || "Hoạt động"}
+              </b>
+            </span>
           </div>
         </div>
       </div>
-      <section class="detail-section"><h3>▣ Thiết bị</h3><div class="amenity-list">${amenities || '<span class="amenity-tag">Chưa cập nhật</span>'}</div></section>
+      <section class="detail-section">
+        <h3>
+          ${getIcon("building.png")}
+          Thiết bị
+        </h3>
       <section class="detail-section"><h3>▤ Mô tả</h3><p class="room-description">${escapeHTML(room.description)}</p></section>
       <div class="room-guidance"><strong>${room.status === "suspended" ? "Khôi phục hoạt động (Resume)" : room.status === "maintenance" ? "Trạng thái bảo trì" : "Khả dụng của phòng"}</strong>${guidance}</div>
       <div class="room-detail-actions">
-        <button class="edit-room-button" type="button" id="editSelectedRoom">✎ Chỉnh sửa</button>
-        <button class="${actionClass}" type="button" id="toggleSelectedRoom">${actionIcon} ${actionLabel}</button>
+        <button class="edit-room-button"
+                type="button"
+                id="editSelectedRoom">
+          <span>Chỉnh sửa</span>
+        </button>
+
+        <button class="${actionClass}"
+                type="button"
+                id="toggleSelectedRoom">
+          ${getIcon(
+            room.status === "suspended" ? "approved.png" : "cancel.png"
+          )}
+          <span>${actionLabel}</span>
+        </button>
       </div>`;
     $("#editSelectedRoom").addEventListener("click", () => openRoomForm(room));
     $("#toggleSelectedRoom").addEventListener("click", () => openStatusConfirm(room));
@@ -145,15 +278,25 @@ import { mockRooms, amenityLabels } from "./mock-data.js";
       imageAlt: `Không gian ${name}`,
       description: id ? (rooms.find(r => r.id === id)?.description || "Phòng học nhóm phục vụ làm việc nhóm, thảo luận và thuyết trình quy mô nhỏ.") : "Phòng học nhóm mới được thêm vào hệ thống."
     };
-    if (id) {
-      const index = rooms.findIndex(room => room.id === id);
-      rooms[index] = { ...rooms[index], ...payload };
-    } else {
-      rooms.push(payload);
-      selectedRoomId = payload.id;
+    try {
+      // Lưu cả phòng mới và thông tin chỉnh sửa để Student đọc được cùng nguồn dữ liệu.
+      saveMockRoom(payload);
+
+      if (id) {
+        const index = rooms.findIndex(room => room.id === id);
+        rooms[index] = { ...rooms[index], ...payload };
+      } else {
+        rooms.push(payload);
+        selectedRoomId = payload.id;
+      }
+
+      $("#roomFormDialog").close();
+      renderTable();
+      showRoomToast(id ? "Cập nhật thông tin phòng thành công." : "Thêm phòng mới thành công.");
+    } catch (error) {
+      console.error("Không thể lưu thông tin phòng:", error);
+      $("#roomFormError").textContent = "Không thể lưu phòng. Vui lòng thử lại.";
     }
-    $("#roomFormDialog").close();
-    renderTable();
   }
 
   function openStatusConfirm(room) {
@@ -171,7 +314,18 @@ import { mockRooms, amenityLabels } from "./mock-data.js";
 
   $("#confirmRoomAction").addEventListener("click", () => {
     const room = rooms.find(item => item.id === actionRoomId);
-    if (room && actionNextStatus) room.status = actionNextStatus;
+
+    if (room && actionNextStatus) {
+      try {
+        saveMockRoomStatus(room.id, actionNextStatus);
+        room.status = actionNextStatus;
+      } catch (error) {
+        console.error("Không thể lưu trạng thái phòng:", error);
+        alert("Không thể cập nhật trạng thái phòng. Vui lòng thử lại.");
+        return;
+      }
+    }
+
     $("#roomActionDialog").close();
     renderTable();
   });
