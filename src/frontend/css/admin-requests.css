@@ -187,3 +187,29 @@ button{cursor:pointer}
   flex: 0 0 19px;
   object-fit: contain;
 }
+
+/* Giữ header cố định khi cuộn trang */
+.admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.97);
+}
+
+
+/* =========================================================
+   FIXED SCROLL BEHAVIOR – Admin S05
+   Header stays at the top; sidebar stays below the header.
+   The main content remains the page's scrolling area.
+   ========================================================= */
+@media (min-width: 761px) {
+  .admin-sidebar {
+    position: sticky;
+    top: 68px;
+    align-self: start;
+    height: calc(100vh - 68px);
+    min-height: calc(100vh - 68px);
+    overflow-y: auto;
+    z-index: 10;
+  }
+}

@@ -2257,3 +2257,196 @@ html:not(.auth-ready) body {
     padding-left: 5px;
   }
 }
+
+
+/* =========================================
+   ROOM4U - S03 CONFIRMATION DIALOG
+   Modern SaaS Blue & White
+========================================= */
+
+#s03ConfirmDialog.s03-confirm-dialog {
+    width: min(540px, calc(100vw - 32px)) !important;
+    max-width: 540px !important;
+    max-height: calc(100vh - 32px);
+    padding: 0 !important;
+    border: 1px solid #e5edf6 !important;
+    border-radius: 22px !important;
+    overflow: auto;
+    color: #263d59;
+    background: #fff !important;
+    box-shadow: 0 24px 80px rgba(24, 55, 91, .22);
+}
+
+#s03ConfirmDialog::backdrop {
+    background: rgba(17, 39, 65, .55) !important;
+    backdrop-filter: blur(6px);
+}
+
+#s03ConfirmDialog .s03-confirm-card {
+    padding: 32px;
+    background: #fff;
+    text-align: left;
+}
+
+/* Heading */
+#s03ConfirmDialog .s03-confirm-heading {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+#s03ConfirmDialog .s03-confirm-kicker {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 7px 13px;
+    border-radius: 20px;
+    color: #1673c5;
+    background: #edf6ff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+#s03ConfirmDialog .s03-confirm-heading h3 {
+    margin: 0 0 10px;
+    color: #193b60;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+#s03ConfirmDialog .s03-confirm-heading p {
+    margin: 0;
+    color: #8291a3;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Booking details */
+#s03ConfirmDialog .s03-confirm-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#s03ConfirmDialog .s03-confirm-detail {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 76px;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border: 1px solid #e6eef7;
+    border-radius: 12px;
+    background: #f8fbff;
+}
+
+#s03ConfirmDialog .s03-confirm-detail span {
+    color: #8493a5;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#s03ConfirmDialog .s03-confirm-detail strong {
+    color: #24476d;
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+#s03ConfirmDialog .s03-confirm-detail-purpose {
+    grid-column: 1 / -1;
+    min-height: 65px;
+    background: #f1f7ff;
+    border-color: #dceafb;
+}
+
+/* Notice */
+#s03ConfirmDialog .s03-confirm-notice {
+    margin: 18px 0 0;
+    padding: 13px 15px;
+    border: 1px solid #dceafb;
+    border-radius: 11px;
+    color: #55718e;
+    background: #f3f8ff;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Action buttons */
+#s03ConfirmDialog .s03-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 11px;
+    margin-top: 24px;
+}
+
+#s03ConfirmDialog .s03-confirm-actions .s03-action {
+    min-height: 44px;
+    padding: 0 22px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+    color: #47617c;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all .2s ease;
+}
+
+#s03ConfirmDialog .s03-confirm-actions .s03-action:hover {
+    background: #f1f6fc;
+    border-color: #b9cce0;
+}
+
+#s03ConfirmDialog .s03-confirm-actions .s03-action.primary {
+    border-color: #1478c9;
+    background: #1478c9;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(20, 120, 201, .18);
+}
+
+#s03ConfirmDialog .s03-confirm-actions .s03-action.primary:hover {
+    background: #0967b3;
+    border-color: #0967b3;
+    transform: translateY(-1px);
+}
+
+/* Responsive */
+@media (max-width: 520px) {
+    #s03ConfirmDialog.s03-confirm-dialog {
+        width: calc(100vw - 24px) !important;
+        border-radius: 17px !important;
+    }
+
+    #s03ConfirmDialog .s03-confirm-card {
+        padding: 23px 18px;
+    }
+
+    #s03ConfirmDialog .s03-confirm-heading h3 {
+        font-size: 19px;
+    }
+
+    #s03ConfirmDialog .s03-confirm-details {
+        gap: 9px;
+    }
+
+    #s03ConfirmDialog .s03-confirm-detail {
+        min-height: 70px;
+        padding: 11px;
+    }
+
+    #s03ConfirmDialog .s03-confirm-detail strong {
+        font-size: 13px;
+    }
+
+    #s03ConfirmDialog .s03-confirm-actions {
+        gap: 8px;
+    }
+
+    #s03ConfirmDialog .s03-confirm-actions .s03-action {
+        flex: 1;
+        padding: 0 10px;
+    }
+}

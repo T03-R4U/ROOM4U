@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Room4U | Khả dụng &amp; bảo trì</title>
   <link rel="stylesheet" href="../../css/admin-availability-maintenance.css">
+  <link rel="stylesheet" href="../../css/logout.css">
 </head>
 <body data-page="availability-maintenance" class="s08-body">
   <div class="s08-app-shell">
     <!-- Header dùng cùng cấu trúc với các màn hình quản trị S05–S07 -->
     <header class="s08-topbar">
-      <a class="s08-brand" href="request-management.html" aria-label="Room4U">
+      <a class="s08-brand" href="./availability-maintenance.html" aria-label="Room4U">
         <img src="../../assets/images/logo-room4u.png" alt="Room4U">
       </a>
       <div class="s08-topbar-right">
@@ -33,9 +34,13 @@
         <div class="s08-sidebar__bottom">
           <div class="s08-sidebar__illustration" aria-hidden="true">
             <img src="../../assets/images/student-sidebar-bg.png" alt=""></div>
-          <a class="s08-logout" href="../../index.html">
-            <img src="../../assets/images/icons/logout.png" alt="">
-            <span>Đăng xuất</span>
+          <a
+              class="s08-logout"
+              href="../../index.html"
+              data-action="logout"
+          >
+              <img src="../../assets/images/icons/logout.png" alt="">
+              <span>Đăng xuất</span>
           </a>
         </div>
       </aside> 

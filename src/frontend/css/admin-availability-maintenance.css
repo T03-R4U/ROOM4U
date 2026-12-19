@@ -2488,3 +2488,34 @@ body.s08-body {
         font-size: 11px;
     }
 }
+
+
+/* Giữ header cố định khi cuộn trang */
+.s08-app-shell > .s08-topbar {
+    position: sticky !important;
+    top: 0;
+    z-index: 1000;
+}
+
+
+/* =========================================================
+   FIXED SCROLL BEHAVIOR – Admin S08
+   Header stays at the top; sidebar stays below the header.
+   ========================================================= */
+@media (min-width: 761px) {
+  .s08-app-shell > .s08-topbar {
+    position: sticky !important;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .s08-workspace > .s08-sidebar {
+    position: sticky;
+    top: 68px;
+    align-self: start;
+    height: calc(100vh - 68px);
+    min-height: calc(100vh - 68px);
+    overflow-y: auto;
+    z-index: 10;
+  }
+}

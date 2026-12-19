@@ -9,11 +9,14 @@
 <body data-page="room-management">
   <div class="admin-app">
     <header class="admin-header">
-      <a class="admin-brand" href="request-management.html" aria-label="Room4U">
+      <a class="admin-brand" href="./room-management.html" aria-label="Room4U">
         <img src="../../assets/images/logo-room4u.png" alt="Room4U">
       </a>
       <div class="admin-header-right">
-        <div class="admin-timezone"><img src="../../assets/images/timezone-icon.png" alt=""><span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span></div>
+        <div class="admin-timezone">
+          <img src="../../assets/images/timezone-icon.png" alt="">
+          <span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span>
+        </div>
         <button class="admin-profile" type="button" aria-label="Thông tin quản trị viên">
           <span class="admin-avatar">QT</span>
           <span><strong>Quản trị viên</strong><small>Admin</small></span>
@@ -62,23 +65,63 @@
         <section class="room-workspace">
           <div class="room-list-panel">
             <div class="room-toolbar">
-              <label class="room-search"><span>⌕</span><input id="roomSearch" type="search" placeholder="Tìm theo mã phòng hoặc tên phòng..." autocomplete="off"></label>
-              <label class="room-select"><select id="floorFilter" aria-label="Lọc tầng"><option value="all">Tất cả tầng</option><option value="1">Tầng 1</option><option value="2">Tầng 2</option><option value="3">Tầng 3</option></select></label>
-              <label class="room-select"><select id="statusFilter" aria-label="Lọc trạng thái"><option value="all">Tất cả trạng thái</option><option value="active">Đang hoạt động</option><option value="maintenance">Đang bảo trì</option><option value="suspended">Tạm ngưng</option></select></label>
-              <button class="add-room-button" id="addRoomButton" type="button"><span>＋</span> Thêm phòng</button>
+              <label class="room-search">
+                <span>⌕</span>
+                <input id="roomSearch" type="search" placeholder="Tìm theo mã phòng hoặc tên phòng..." autocomplete="off">
+              </label>
+              <label class="room-select">
+                <select id="floorFilter" aria-label="Lọc tầng">
+                  <option value="all">Tất cả tầng</option>
+                  <option value="1">Tầng 1</option>
+                  <option value="2">Tầng 2</option>
+                  <option value="3">Tầng 3</option>
+                </select>
+              </label>
+              <label class="room-select">
+                <select id="statusFilter" aria-label="Lọc trạng thái">
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="active">Đang hoạt động</option>
+                  <option value="maintenance">Đang bảo trì</option>
+                  <option value="suspended">Tạm ngưng</option>
+                </select>
+              </label>
+              <button class="add-room-button" id="addRoomButton" type="button">
+                <span>＋</span> Thêm phòng</button>
             </div>
 
             <div class="room-table-scroll">
               <table class="room-table">
-                <thead><tr><th>Mã phòng</th><th>Tên phòng</th><th>Tầng</th><th>Sức chứa</th><th>Thiết bị</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Mã phòng</th>
+                    <th>Tên phòng</th>
+                    <th>Tầng</th>
+                    <th>Sức chứa</th>
+                    <th>Thiết bị</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
                 <tbody id="roomTableBody"></tbody>
               </table>
             </div>
-            <div class="room-table-footer"><span id="roomResult">Hiển thị 1–8 trong 8 phòng</span><div class="room-pagination"><button id="prevRoomPage" type="button" disabled>‹</button><span id="roomPage">1</span><button id="nextRoomPage" type="button" disabled>›</button></div></div>
+            <div class="room-table-footer">
+              <span id="roomResult">Hiển thị 1–8 trong 8 phòng</span>
+              <div class="room-pagination">
+                <button id="prevRoomPage" type="button" disabled>‹</button>
+                <span id="roomPage">1</span>
+                <button id="nextRoomPage" type="button" disabled>›</button>
+              </div>
+            </div>
           </div>
 
           <aside class="room-detail-panel" id="roomDetailPanel">
-            <div class="detail-panel-heading"><h2>Chi tiết phòng <span id="detailRoomCode">R01</span></h2><button id="closeRoomDetail" type="button" aria-label="Đóng chi tiết">×</button></div>
+            <div class="detail-panel-heading">
+              <h2>Chi tiết phòng 
+                <span id="detailRoomCode">R01</span>
+              </h2>
+              <button id="closeRoomDetail" type="button" aria-label="Đóng chi tiết">×</button>
+            </div>
             <div id="roomDetailContent"></div>
           </aside>
         </section>
@@ -88,23 +131,68 @@
 
   <dialog class="room-dialog" id="roomFormDialog">
     <form id="roomForm" method="dialog">
-      <div class="dialog-heading"><div><span class="eyebrow">Thông tin phòng</span><h2 id="roomFormTitle">Chỉnh sửa phòng</h2></div><button class="dialog-x" type="button" data-close-dialog>×</button></div>
-      <input type="hidden" id="formRoomId">
-      <label class="form-field"><span>Mã phòng</span><input id="formRoomCode" required maxlength="12" placeholder="VD: R09"></label>
-      <label class="form-field"><span>Tên phòng</span><input id="formRoomName" required maxlength="60" placeholder="Tên phòng"></label>
-      <div class="form-two-col">
-        <label class="form-field"><span>Tầng</span><select id="formFloor"><option value="1">Tầng 1</option><option value="2">Tầng 2</option><option value="3">Tầng 3</option></select></label>
-        <label class="form-field"><span>Sức chứa</span><input id="formCapacity" type="number" min="1" max="100" required></label>
+      <div class="dialog-heading">
+        <div>
+          <span class="eyebrow">Thông tin phòng</span>
+          <h2 id="roomFormTitle">Chỉnh sửa phòng</h2>
+        </div>
+        <button class="dialog-x" type="button" data-close-dialog>×</button>
       </div>
-      <fieldset class="amenity-field"><legend>Thiết bị</legend>
-        <label><input type="checkbox" value="whiteboard"> Bảng trắng</label>
-        <label><input type="checkbox" value="screen"> Màn hình</label>
-        <label><input type="checkbox" value="air-conditioning"> Điều hòa</label>
-        <label><input type="checkbox" value="power"> Ổ cắm điện</label>
+      <input type="hidden" id="formRoomId">
+      <label class="form-field">
+        <span>Mã phòng</span>
+        <input id="formRoomCode" required maxlength="12" placeholder="VD: R09">
+      </label>
+      <label class="form-field">
+        <span>Tên phòng</span>
+        <input id="formRoomName" required maxlength="60" placeholder="Tên phòng">
+      </label>
+      <div class="form-two-col">
+        <label class="form-field">
+          <span>Tầng</span>
+          <select id="formFloor">
+            <option value="1">Tầng 1</option>
+            <option value="2">Tầng 2</option>
+            <option value="3">Tầng 3</option>
+          </select>
+        </label>
+        <label class="form-field">
+          <span>Sức chứa</span>
+          <input id="formCapacity" type="number" min="1" max="100" required>
+        </label>
+      </div>
+
+      <fieldset class="amenity-field">
+        <legend>Thiết bị</legend>
+        <label>
+          <input type="checkbox" value="whiteboard"> Bảng trắng
+        </label>
+        <label>
+          <input type="checkbox" value="screen"> Màn hình
+        </label>
+        <label>
+          <input type="checkbox" value="air-conditioning"> Điều hòa
+        </label>
+        <label>
+          <input type="checkbox" value="power"> Ổ cắm điện
+        </label>
+        <label>
+            <input type="checkbox" name="amenities" value="wifi">
+            Wi-Fi
+        </label>
       </fieldset>
-      <label class="form-field"><span>Trạng thái</span><select id="formStatus"><option value="active">Đang hoạt động</option><option value="maintenance">Đang bảo trì</option><option value="suspended">Tạm ngưng</option></select></label>
+      <label class="form-field">
+        <span>Trạng thái</span>
+        <select id="formStatus">
+          <option value="active">Đang hoạt động</option>
+          <option value="maintenance">Đang bảo trì</option>
+          <option value="suspended">Tạm ngưng</option>
+        </select>
+      </label>
       <p class="form-error" id="roomFormError" role="alert"></p>
-      <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog>Hủy</button><button class="primary-button" type="submit">Lưu thông tin</button></div>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close-dialog>Hủy</button><button class="primary-button" type="submit">Lưu thông tin</button>
+      </div>
     </form>
   </dialog>
 
@@ -120,7 +208,13 @@
     id="logoutDialog"
     data-logout-dialog
   >
-    <div class="confirm-symbol">↪</div>
+    <div class="confirm-symbol">
+        <img
+            src="../../assets/images/icons/logout.png"
+            alt=""
+            class="logout-confirm-image"
+        >
+    </div>
     <h2>Xác nhận đăng xuất</h2>
     <p>Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
     <div class="dialog-actions">

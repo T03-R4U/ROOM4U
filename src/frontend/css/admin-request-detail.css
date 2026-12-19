@@ -155,3 +155,26 @@
   .result-dialog h2{font-size:15px}
   .result-summary>div{grid-template-columns:14px auto minmax(0,1fr);font-size:8px}
 }
+
+
+/* =========================================================
+   FIXED SCROLL BEHAVIOR – Admin S06
+   Uses the shared admin shell classes.
+   ========================================================= */
+@media (min-width: 761px) {
+  .admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .admin-sidebar {
+    position: sticky;
+    top: 68px;
+    align-self: start;
+    height: calc(100vh - 68px);
+    min-height: calc(100vh - 68px);
+    overflow-y: auto;
+    z-index: 10;
+  }
+}

@@ -169,10 +169,22 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
       return;
     }
     $("#detailRoomCode").textContent = room.id;
-    const amenities = (room.amenities || []).map(item => `<span class="amenity-tag">${escapeHTML(amenityLabels[item] || item)}</span>`).join("");
+    const amenities = (room.amenities || []).map(item => {
+      const imageFile = amenityIconPaths[item];
+      if (!imageFile) return "";
+      const label = amenityLabels[item] || item;
+      return `
+        <div class="amenity-card">
+          <img src="../../assets/images/icons/${imageFile}" alt="${escapeHTML(label)}" loading="lazy">
+          <span>${escapeHTML(label)}</span>
+        </div>
+      `;
+    }).filter(Boolean).join("");
     const actionLabel = room.status === "suspended" ? "Khôi phục hoạt động" : "Tạm ngưng";
+    const actionIcon = room.status === "suspended"
+      ? `<span class="room-action-play">▶</span>`
+      : getIcon("stat-suspended.png", "room-action-icon", "Tạm ngưng");
     const actionClass = room.status === "suspended" ? "toggle-room-button" : "toggle-room-button";
-    const actionIcon = room.status === "suspended" ? "▶" : "Ⅱ";
     const guidance = room.status === "suspended"
       ? "Phòng đang tạm ngưng. Khôi phục phòng để sinh viên có thể tìm kiếm và gửi yêu cầu đặt phòng."
       : room.status === "maintenance"
@@ -208,28 +220,31 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
         </div>
       </div>
       <section class="detail-section">
-        <h3>
-          ${getIcon("building.png")}
-          Thiết bị
-        </h3>
-      <section class="detail-section"><h3>▤ Mô tả</h3><p class="room-description">${escapeHTML(room.description)}</p></section>
+        <h3>Thiết bị</h3>
+        <div class="amenity-list">
+          ${amenities || '<p class="amenity-empty">Chưa có thông tin thiết bị.</p>'}
+        </div>
+      </section>
+      <section class="detail-section description-section">
+        <h3>Mô tả</h3>
+        <p class="room-description">${escapeHTML(room.description)}</p>
+      </section>
       <div class="room-guidance"><strong>${room.status === "suspended" ? "Khôi phục hoạt động (Resume)" : room.status === "maintenance" ? "Trạng thái bảo trì" : "Khả dụng của phòng"}</strong>${guidance}</div>
-      <div class="room-detail-actions">
-        <button class="edit-room-button"
-                type="button"
-                id="editSelectedRoom">
-          <span>Chỉnh sửa</span>
-        </button>
+        
+        <div class="room-detail-actions">
+            <button class="edit-room-button"
+                    type="button"
+                    id="editSelectedRoom">
+                <span>Chỉnh sửa</span>
+            </button>
 
-        <button class="${actionClass}"
-                type="button"
-                id="toggleSelectedRoom">
-          ${getIcon(
-            room.status === "suspended" ? "approved.png" : "cancel.png"
-          )}
-          <span>${actionLabel}</span>
-        </button>
-      </div>`;
+            <button class="${actionClass}"
+                    type="button"
+                    id="toggleSelectedRoom">
+                ${actionIcon}
+                <span>${actionLabel}</span>
+            </button>
+        </div>`; 
     $("#editSelectedRoom").addEventListener("click", () => openRoomForm(room));
     $("#toggleSelectedRoom").addEventListener("click", () => openStatusConfirm(room));
   }
@@ -303,7 +318,17 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
     actionRoomId = room.id;
     actionNextStatus = room.status === "suspended" ? "active" : "suspended";
     const resume = actionNextStatus === "active";
-    $("#roomActionIcon").textContent = resume ? "✓" : "Ⅱ";
+    $("#roomActionIcon").innerHTML = getIcon(
+        resume ? "approved.png" : "stat-suspended-gray.png",
+        "confirm-room-icon",
+        resume ? "Khôi phục hoạt động" : "Tạm ngưng"
+    );
+    const confirmIconImage = $("#roomActionIcon img");
+    if (confirmIconImage) {
+      confirmIconImage.style.width = "24px";
+      confirmIconImage.style.height = "24px";
+      confirmIconImage.style.objectFit = "contain";
+    }
     $("#roomActionTitle").textContent = resume ? "Khôi phục phòng?" : "Tạm ngưng phòng?";
     $("#roomActionMessage").textContent = resume
       ? `Bạn có chắc chắn muốn khôi phục ${room.name}? Phòng sẽ được hiển thị để sinh viên có thể đặt.`

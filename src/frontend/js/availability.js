@@ -467,14 +467,37 @@ import {
     }
     return valid;
   }
+  
   s03Form.addEventListener("submit", event => {
-    event.preventDefault();
-    updateEndTime();
-    if (!validateS03()) return;
-    const summary = `${room.name} · ${s03Date.value} · ${s03Start.value}–${s03End.textContent} · ${$("#s03Participants").value} người · ${purposeLabels[$("#s03Purpose").value]}`;
-    $("#s03ConfirmText").textContent = `Bạn xác nhận gửi yêu cầu: ${summary}?`;
-    confirmDialog.showModal();
+      event.preventDefault();
+
+      updateEndTime();
+
+      if (!validateS03()) return;
+
+      // Hiển thị thông tin phòng
+      $("#s03ConfirmRoom").textContent = room.name;
+
+      // Hiển thị ngày sử dụng
+      $("#s03ConfirmDate").textContent =
+          formatSuccessDate(s03Date.value);
+
+      // Hiển thị thời gian
+      $("#s03ConfirmTime").textContent =
+          `${s03Start.value} – ${s03End.textContent}`;
+
+      // Hiển thị số người
+      $("#s03ConfirmParticipants").textContent =
+          `${$("#s03Participants").value} người`;
+
+      // Hiển thị mục đích sử dụng
+      $("#s03ConfirmPurpose").textContent =
+          purposeLabels[$("#s03Purpose").value];
+
+      // Mở hộp thoại xác nhận
+      confirmDialog.showModal();
   });
+
   $("#s03ReviewAgain").addEventListener("click", () => confirmDialog.close());
   function formatSuccessDate(value) {
     const [year, month, day] = value.split("-");
