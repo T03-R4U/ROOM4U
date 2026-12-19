@@ -10,7 +10,7 @@
 -- Chuỗi thời gian nhận: 'T0', 'T0-1s', 'T0+1m', 'D 14:00', 'D 13:59:59',
 --   'D+1 07:00', '2030-07-08 08:00' (giờ VN), hoặc ISO có múi giờ '...Z'/'+07:00'.
 --
--- Tên cột/giá trị bám PA3 §6. Nếu migration thật khác, sửa tại đây.
+-- Tên cột/giá trị bám PA3 §6, khớp migration 001 + 002 của backend #77. Nếu migration đổi, sửa tại đây.
 
 DROP SCHEMA IF EXISTS fixture CASCADE;
 CREATE SCHEMA fixture;
@@ -408,7 +408,7 @@ BEGIN
 END $$;
 
 -- Reset tại chỗ (phương án dự phòng của PA4: truncate rồi nạp lại theo thứ tự khóa ngoại).
--- Dùng khi không được DROP/CREATE database (ví dụ staging chỉ có một DB test) hoặc khi
+-- Dùng khi không được DROP/CREATE database (chỉ được cấp sẵn một DB test) hoặc khi
 -- cần reset nhanh 100 lần cho TC-16. Giữ nguyên id phòng và id người dùng của F0.
 CREATE FUNCTION fixture.reset_in_place() RETURNS text LANGUAGE plpgsql AS $$
 BEGIN

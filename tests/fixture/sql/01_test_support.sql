@@ -1,14 +1,15 @@
 -- ROOM4U PA5 #69 - Móc kiểm thử (test hooks) dùng chung giữa fixture và backend.
--- ĐỀ XUẤT cần Phúc đồng ý: chỉ tạo trong DS-FUNC (bản test), KHÔNG có trong
--- database release/demo (điều kiện E3 của PA4 §3.6).
+-- Chỉ tạo trong DS-FUNC (bản test), KHÔNG có trong database release/demo
+-- (điều kiện E3 của PA4 §3.6). Backend #77 đọc hai bảng này khi ROOM4U_PROFILE=test.
 --
 -- Đồng hồ test (PA4 §3.5.2): backend ở test profile đọc "now" của Clock bằng
---   SELECT coalesce(fixed_at, now()) FROM test_support.clock;
+--   SELECT coalesce(fixed_at, statement_timestamp()) FROM test_support.clock WHERE singleton;
 -- fixed_at = NULL nghĩa là dùng giờ thật. Firebase, TLS và phiên DB vẫn dùng giờ thật.
 --
 -- Persistence-failure hook (TC-30): backend ở test profile, ngay trước COMMIT của
 -- thao tác <operation>, kiểm tra bảng fault_hook; nếu có dòng thì ném lỗi để rollback.
--- Phúc quyết định tên operation (ví dụ 'approve', 'room_update').
+-- Tên operation theo src/db/decision.ts của #77: submit, approve, reject, cancel, room_create,
+-- room_update, suspend, resume, maintenance, maintenance_remove.
 
 CREATE SCHEMA IF NOT EXISTS test_support;
 
