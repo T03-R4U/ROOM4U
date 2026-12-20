@@ -123,8 +123,113 @@ test('PA5 booking and room API against disposable PostgreSQL', async t => {
     await expect(409, 'sa', '/requests/' + p.id + '/cancel', 'POST');
     await expect(422, 'aa', '/admin/requests/' + p.id + '/reject', 'POST', { reason: 'x'.repeat(251) });
     await expect(200, 'aa', '/admin/requests/' + p.id + '/reject', 'POST', { reason: 'Late' });
+    assert.equal((await expect(200, 'sa', '/requests/' + p.id)).history.at(-1).reason, 'Late');
     assert.equal((await approve(p.id)).data.error.code, 'STALE_STATE');
     await setClock(baseline);
+  });
+
+  await t.test('room detail matches the list and admin status=all preserves the queue contract', async () => {
+    const r = await room('DETAIL', { equipmentCodes: ['WIFI', 'WHITEBOARD'], photoRef: 'fixture-r02.jpg' });
+    const detail = await expect(200, 'sa', '/rooms/' + r.id);
+    const { items } = await expect(200, 'aa', '/admin/rooms?q=DETAIL');
+    assert.deepEqual(detail, items[0]);
+    assert.deepEqual(detail.equipmentCodes, ['WHITEBOARD', 'WIFI']);
+    await expect(200, 'aa', '/rooms/' + r.id);
+    await expect(401, null, '/rooms/' + r.id);
+    await expect(404, 'sa', '/rooms/' + randomUUID());
+    await expect(422, 'sa', '/rooms/DETAIL');
+
+    await submit(booking(r.id));
+    const approvedRequest = await submit(booking(r.id, at('10:00')));
+    assert.equal((await approve(approvedRequest.id)).status, 200);
+    const queue = await expect(200, 'aa', '/admin/requests');
+    assert.ok(queue.total > 0);
+    assert.ok(queue.items.every(item => item.status === 'Pending'));
+    const all = await expect(200, 'aa', '/admin/requests?status=all');
+    assert.deepEqual([...new Set(all.items.map(item => item.status))].sort(),
+      ['Approved', 'Cancelled', 'Pending', 'Rejected']);
+    const page = await expect(200, 'aa', '/admin/requests?status=all&page=2&pageSize=1');
+    assert.equal(page.total, all.total);
+    assert.deepEqual(page.items, all.items.slice(1, 2));
+    const approved = await expect(200, 'aa', '/admin/requests?status=Approved');
+    assert.deepEqual(approved.items, all.items.filter(item => item.status === 'Approved'));
+    await expect(422, 'aa', '/admin/requests?status=unknown');
+    await expect(403, 'sa', '/admin/requests?status=all');
+  });
+
+  await t.test('system maintenance listing filters retained history before paging', async () => {
+    const r = await room('MAINTLIST');
+    const other = await room('MAINTOTHER');
+    assert.equal((await block(other.id, '12:00', '13:00')).status, 201);
+    const m = await block(r.id, '13:00', '14:00');
+    const second = await block(r.id, '14:00', '15:00');
+    assert.equal(m.status, 201);
+    assert.equal(second.status, 201);
+    await expect(200, 'ab', '/admin/maintenance/' + m.data.id + '/remove', 'POST');
+    const all = await expect(200, 'aa', '/admin/maintenance');
+    assert.deepEqual(new Set(all.items.map(item => item.roomId)), new Set([r.id, other.id]));
+    const filter = '/admin/maintenance?roomId=' + r.id;
+    const removed = await expect(200, 'aa', filter + '&state=removed');
+    assert.equal(removed.total, 1);
+    assert.equal(removed.items[0].id, m.data.id);
+    assert.equal(removed.items[0].roomCode, r.code);
+    assert.equal(removed.items[0].roomName, r.name);
+    assert.equal(removed.items[0].reason, m.data.reason);
+    assert.equal(removed.items[0].createdBy, actors.aa);
+    assert.equal(removed.items[0].createdByName, 'aa');
+    assert.equal(removed.items[0].removedBy, actors.ab);
+    assert.equal(removed.items[0].removedByName, 'ab');
+    assert.equal(+new Date(removed.items[0].removedAt), +baseline);
+
+    const page = await expect(200, 'aa', filter + '&page=2&pageSize=1');
+    assert.equal(page.total, 2);
+    assert.equal(page.items[0].id, second.data.id);
+    const window = new URLSearchParams({ from: at('14:00'), to: at('15:00') });
+    const overlapping = await expect(200, 'aa', filter + '&' + window);
+    assert.deepEqual(overlapping.items.map(item => item.id), [second.data.id]);
+    const before = await expect(200, 'aa', filter + '&to=' + encodeURIComponent(at('14:00')));
+    assert.deepEqual(before.items.map(item => item.id), [m.data.id]);
+    await expect(403, 'sa', '/admin/maintenance');
+    await expect(422, 'aa', filter + '&state=inactive');
+    await expect(422, 'aa', filter + '&from=' + encodeURIComponent(at('14:00')) + '&to=' + encodeURIComponent(at('13:00')));
+  });
+
+  await t.test('S08 availability classifies each room at one instant and excludes pending and removed periods', async () => {
+    const route = '/admin/availability/summary?date=2030-07-02';
+    const at14 = route + '&time=14:00';
+    const { summary: before } = await expect(200, 'aa', at14);
+    const pending = await room('STATP');
+    const booked = await room('STATB');
+    const maintained = await room('STATM');
+    const suspended = await room('STATS');
+    await submit(booking(pending.id));
+    const gone = await block(pending.id, '14:00', '15:00');
+    assert.equal(gone.status, 201);
+    await expect(200, 'aa', '/admin/maintenance/' + gone.data.id + '/remove', 'POST');
+    const accepted = await submit(booking(booked.id));
+    assert.equal((await approve(accepted.id)).status, 200);
+    assert.equal((await block(maintained.id, '14:00', '15:00')).status, 201);
+    assert.equal((await block(suspended.id, '14:00', '15:00')).status, 201);
+    await expect(200, 'aa', '/admin/rooms/' + suspended.id + '/suspend', 'POST');
+
+    const result = await expect(200, 'aa', at14);
+    assert.equal(result.asOf, new Date(at('14:00')).toISOString());
+    assert.deepEqual(result.summary, {
+      total: before.total + 4,
+      available: before.available + 1,
+      inUse: before.inUse + 1,
+      underMaintenance: before.underMaintenance + 1,
+      suspended: before.suspended + 1,
+    });
+    const end = await expect(200, 'aa', route + '&time=15:00');
+    assert.equal(end.summary.underMaintenance, 0);
+    assert.equal(end.summary.inUse, 0);
+    assert.equal(end.summary.total, end.summary.available + end.summary.suspended);
+    assert.equal((await expect(200, 'aa', route)).asOf, new Date(at('08:00')).toISOString());
+    assert.equal((await expect(200, 'aa', '/admin/availability/summary')).asOf, baseline.toISOString());
+    await expect(403, 'sa', at14);
+    await expect(422, 'aa', route + '&time=24:00');
+    await expect(422, 'aa', '/admin/availability/summary?date=2030-02-30');
   });
 
   await t.test('maintenance conflict priority, admin status summary and retained removal', async () => {

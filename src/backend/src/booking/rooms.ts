@@ -10,13 +10,30 @@ export type RoomInput = {
   description: string | null; photoRef: string | null;
 };
 type DisplayStatus = 'active' | 'suspended' | 'under_maintenance';
-type ListedRoom = Room & { equipmentCodes: string[]; displayStatus: DisplayStatus; hasAvailability: boolean | null };
+type RoomWithDisplay = Room & { equipmentCodes: string[]; displayStatus: DisplayStatus };
+type ListedRoom = RoomWithDisplay & { hasAvailability: boolean | null };
 type Block = {
   id: string; roomId: string; startAt: Date; endAt: Date; reason: string; state: 'active' | 'removed';
   createdBy: string; createdAt: Date; removedBy: string | null; removedAt: Date | null;
 };
+type MaintenanceFilters = {
+  roomId?: string; state?: Block['state']; from?: Date; to?: Date; page: number; pageSize: number;
+};
+type MaintenanceListItem = Block & {
+  roomCode: string; roomName: string; createdByName: string; removedByName: string | null;
+};
+type AvailabilitySummary = {
+  total: number; available: number; inUse: number; underMaintenance: number; suspended: number;
+};
 const blockColumns = `id, room_id AS "roomId", start_at AS "startAt", end_at AS "endAt", reason, state,
   created_by AS "createdBy", created_at AS "createdAt", removed_by AS "removedBy", removed_at AS "removedAt"`;
+// $1 is the decision clock for the S07 classification, which counts booked rooms as active.
+const roomDisplayColumns = `r.*,
+  CASE WHEN r.state = 'suspended' THEN 'suspended'
+    WHEN EXISTS(SELECT 1 FROM public.room_occupancy o WHERE o.room_id=r.id
+      AND o.maintenance_id IS NOT NULL AND o.start_at <= $1 AND $1 < o.end_at) THEN 'under_maintenance'
+    ELSE 'active' END AS "displayStatus",
+  ARRAY(SELECT e.equipment_code FROM public.room_equipment e WHERE e.room_id=r.id ORDER BY 1) AS "equipmentCodes"`;
 
 function roomDto(room: Room, equipmentCodes: string[]) {
   return {
@@ -41,13 +58,7 @@ export class Rooms {
       items: ListedRoom[]; total: number; summary: { total: number; active: number; underMaintenance: number; suspended: number };
     }>(`
       WITH classified AS (
-        SELECT r.*,
-          CASE WHEN r.state = 'suspended' THEN 'suspended'
-            WHEN EXISTS(SELECT 1 FROM public.room_occupancy o WHERE o.room_id=r.id
-              AND o.maintenance_id IS NOT NULL AND o.start_at <= $1 AND $1 < o.end_at) THEN 'under_maintenance'
-            ELSE 'active' END AS "displayStatus",
-          ARRAY(SELECT e.equipment_code FROM public.room_equipment e WHERE e.room_id=r.id ORDER BY 1) AS "equipmentCodes"
-        FROM public.rooms r
+        SELECT ${roomDisplayColumns} FROM public.rooms r
       ), filtered AS MATERIALIZED (
         SELECT r.* FROM classified r
         WHERE ($2::text IS NULL OR strpos(lower(r.code),lower($2)) > 0 OR strpos(lower(r.name),lower($2)) > 0)
@@ -78,6 +89,29 @@ export class Rooms {
       total: result.total, page: filters.page, pageSize: filters.pageSize, asOf,
       ...(filters.admin ? { summary: result.summary } : {}),
     };
+  }
+
+  async detail(id: string) {
+    const asOf = await this.decision.now(this.pool);
+    const room = await first<RoomWithDisplay>(this.pool, `
+      SELECT ${roomDisplayColumns} FROM public.rooms r WHERE r.id=$2`, [asOf, id]);
+    if (!room) throw notFound();
+    return { ...roomDto(room, room.equipmentCodes), displayStatus: room.displayStatus };
+  }
+
+  async availabilitySummary(asOf?: Date) {
+    const at = asOf ?? await this.decision.now(this.pool);
+    // The exclusion constraint allows at most one occupancy per room at the selected instant.
+    const { rows: [summary] } = await this.pool.query<AvailabilitySummary>(`
+      SELECT count(*)::int AS total,
+        count(*) FILTER (WHERE r.state='active' AND o.id IS NULL)::int AS available,
+        count(*) FILTER (WHERE r.state='active' AND o.booking_id IS NOT NULL)::int AS "inUse",
+        count(*) FILTER (WHERE r.state='active' AND o.maintenance_id IS NOT NULL)::int AS "underMaintenance",
+        count(*) FILTER (WHERE r.state='suspended')::int AS suspended
+      FROM public.rooms r
+      LEFT JOIN public.room_occupancy o ON o.room_id=r.id
+        AND tstzrange(o.start_at,o.end_at,'[)') @> $1::timestamptz`, [at]);
+    return { asOf: at, summary };
   }
 
   async schedule(id: string, date: string, period: { start: Date; end: Date }) {
@@ -146,6 +180,28 @@ export class Rooms {
         COALESCE((SELECT jsonb_agg(to_jsonb(p) ORDER BY p."startAt",p.id) FROM paged p),'[]') AS items
       FROM public.rooms WHERE id=$1`, [id, pageSize, (page - 1) * pageSize]);
     if (!result) throw notFound();
+    return { ...result, page, pageSize };
+  }
+
+  async maintenanceList({ roomId, state, from, to, page, pageSize }: MaintenanceFilters) {
+    const { rows: [result] } = await this.pool.query<{ items: MaintenanceListItem[]; total: number }>(`
+      WITH filtered AS MATERIALIZED (
+        SELECT ${blockColumns} FROM public.maintenance_blocks
+        WHERE ($1::uuid IS NULL OR room_id=$1) AND ($2::text IS NULL OR state=$2)
+          AND ($3::timestamptz IS NULL OR end_at > $3)
+          AND ($4::timestamptz IS NULL OR start_at < $4)
+      ), paged AS (
+        SELECT * FROM filtered ORDER BY "startAt",id LIMIT $5 OFFSET $6
+      ), enriched AS (
+        SELECT p.*, r.code AS "roomCode", r.name AS "roomName",
+          creator.full_name AS "createdByName", remover.full_name AS "removedByName"
+        FROM paged p JOIN public.rooms r ON r.id=p."roomId"
+        JOIN public.users creator ON creator.id=p."createdBy"
+        LEFT JOIN public.users remover ON remover.id=p."removedBy"
+      )
+      SELECT (SELECT count(*)::int FROM filtered) AS total,
+        COALESCE((SELECT jsonb_agg(to_jsonb(e) ORDER BY e."startAt",e.id) FROM enriched e),'[]') AS items`,
+    [roomId ?? null, state ?? null, from ?? null, to ?? null, pageSize, (page - 1) * pageSize]);
     return { ...result, page, pageSize };
   }
 

@@ -83,6 +83,9 @@ export function bookingRoutes(pool: Pool, decision: Decision, photos: ReadonlySe
     const period = onDate(req.query.date);
     res.json(await rooms.schedule(uuid(req.params.id, 'id'), req.query.date as string, period));
   });
+  api.get('/rooms/:id', async (req, res) => {
+    res.json(await rooms.detail(uuid(req.params.id, 'id')));
+  });
   api.post('/requests', async (req, res) => {
     const user = student(res);
     const body = object(req.body);
@@ -118,7 +121,8 @@ export function bookingRoutes(pool: Pool, decision: Decision, photos: ReadonlySe
   });
   admin.get('/requests', async (req, res) => {
     const { page, pageSize } = paging(req);
-    const status = req.query.status === undefined ? 'Pending' : choice(req.query.status, 'status', statuses);
+    const status = req.query.status === undefined ? 'Pending'
+      : req.query.status === 'all' ? null : choice(req.query.status, 'status', statuses);
     res.json(await bookings.list(actor(res), status, page, pageSize));
   });
   admin.post('/requests/:id/approve', async (req, res) => {
@@ -136,6 +140,18 @@ export function bookingRoutes(pool: Pool, decision: Decision, photos: ReadonlySe
       floor: optionalText(req.query.floor, 'floor', 250) ?? undefined,
     }));
   });
+  admin.get('/availability/summary', async (req, res) => {
+    const { date, time } = req.query;
+    if (date === undefined && time === undefined) {
+      res.json(await rooms.availabilitySummary());
+      return;
+    }
+    const period = onDate(date);
+    const localTime = time === undefined ? '08:00' : time;
+    if (typeof localTime !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(localTime)) throw invalid('time');
+    const [hours, minutes] = localTime.split(':').map(Number);
+    res.json(await rooms.availabilitySummary(new Date(+period.start + (hours * 60 + minutes) * minute)));
+  });
   admin.post('/rooms', async (req, res) => {
     command(res, await rooms.create(roomFields(object(req.body), false, photos)), 201);
   });
@@ -151,6 +167,17 @@ export function bookingRoutes(pool: Pool, decision: Decision, photos: ReadonlySe
   admin.get('/rooms/:id/maintenance', async (req, res) => {
     const { page, pageSize } = paging(req);
     res.json(await rooms.maintenance(uuid(req.params.id, 'id'), page, pageSize));
+  });
+  admin.get('/maintenance', async (req, res) => {
+    const { roomId, state, from, to } = req.query;
+    const start = from === undefined ? undefined : instant(from, 'from');
+    const end = to === undefined ? undefined : instant(to, 'to');
+    if (start && end && start >= end) throw invalid('to', 'Giờ kết thúc phải sau giờ bắt đầu.');
+    res.json(await rooms.maintenanceList({
+      ...paging(req), from: start, to: end,
+      roomId: roomId === undefined ? undefined : uuid(roomId, 'roomId'),
+      state: state === undefined ? undefined : choice(state, 'state', ['active', 'removed'] as const),
+    }));
   });
   admin.post('/rooms/:id/maintenance', async (req, res) => {
     const body = object(req.body);
