@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#edf6ff">
+  <title>Room4U | Chi tiết yêu cầu</title>
+  <link rel="stylesheet" href="../../css/student.css">
+  <link rel="stylesheet" href="../../css/my-requests.css">
+  <link rel="stylesheet" href="../../css/logout.css">
+</head>
+<body data-page="request-detail">
+  <div class="student-app">
+    <header class="student-header">
+      <a class="student-brand" href="./my-requests.html" aria-label="Room4U">
+        <img src="../../assets/images/logo-room4u.png" alt="Room4U" class="student-brand-logo">
+      </a>
+      <div class="header-right">
+        <div class="header-timezone"><img src="../../assets/images/timezone-icon.png" alt="" class="s04-icon s04-timezone-icon"><span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span></div>
+        <button class="profile-button" type="button">
+          <span class="profile-avatar">NA</span>
+          <span class="profile-copy"><strong>Nguyễn Văn A</strong><small>Sinh viên</small></span>
+          <span class="chevron">⌄</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="student-layout">
+      <aside class="student-sidebar" aria-label="Điều hướng sinh viên">
+        <nav class="sidebar-nav">
+          <a class="sidebar-link" href="room-search.html"><img src="../../assets/images/icons/home.png" alt="" class="sidebar-icon-img"><span>Tìm phòng</span></a>
+          <a class="sidebar-link is-active" href="my-requests.html" aria-current="page"><img src="../../assets/images/icons/calendar.png" alt="" class="sidebar-icon-img"><span>Yêu cầu của tôi</span></a>
+          <a class="sidebar-link" href="history.html"><img src="../../assets/images/icons/clock.png" alt="" class="sidebar-icon-img"><span>Lịch sử</span></a>
+        </nav>
+        <button class="sidebar-logout" type="button" data-action="logout">
+          <img src="../../assets/images/icons/logout.png" alt="" class="sidebar-icon-img">
+          <span>Đăng xuất</span>
+        </button>
+      </aside>
+
+      <main class="student-main request-detail-main s042-main">
+        <a class="request-back-link" href="my-requests.html"><img src="../../assets/images/icons/chevron-left.png" alt="" class="s04-icon"><span>Quay lại</span></a>
+
+        <section class="s042-detail-shell">
+          <div class="s042-title-row">
+            <div>
+              <h1>Chi tiết yêu cầu</h1>
+              <p id="detailRequestId">Mã yêu cầu: —</p>
+            </div>
+            <span id="detailStatus" class="request-status pending"><img src="../../assets/images/icons/pending.png" alt="" class="s04-status-icon">Đang chờ duyệt</span>
+          </div>
+
+          <section class="s042-room-panel">
+            <img id="detailRoomImage" class="s042-room-image" src="../../assets/images/rooms/room-r01.jpg" alt="Ảnh phòng họp">
+            <div class="s042-room-content">
+              <div class="s042-room-title-row">
+                <h2 id="detailRoomName">Phòng R01</h2>
+                <span class="s042-room-type">Phòng học nhóm</span>
+              </div>
+              <div class="s042-room-details">
+                <div class="s042-room-detail"><img src="../../assets/images/icons/building.png" alt=""><span id="detailBuilding">Tòa nhà: Thư viện</span></div>
+                <div class="s042-room-detail"><img src="../../assets/images/icons/whiteboard.png" alt=""><span id="detailAmenities">Thiết bị: TV, Bảng trắng, Ổ cắm điện</span></div>
+                <div class="s042-room-detail"><img src="../../assets/images/icons/layers.png" alt=""><span id="detailFloor">Tầng: 2</span></div>
+                <div class="s042-room-detail"><img src="../../assets/images/icons/location.png" alt=""><span id="detailRoomLocation">Vị trí: Tầng 2, khu A</span></div>
+                <div class="s042-room-detail"><img src="../../assets/images/icons/users.png" alt=""><span id="detailCapacity">Sức chứa: 6 người</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="s042-summary-grid" aria-label="Thông tin đặt phòng">
+            <article class="s042-summary-item">
+              <img src="../../assets/images/icons/calendar.png" alt="">
+              <div><h3>Thời gian sử dụng</h3><p id="detailDate">—</p><strong id="detailTime">—</strong></div>
+            </article>
+            <article class="s042-summary-item">
+              <img src="../../assets/images/icons/users.png" alt="">
+              <div><h3>Số người đặt</h3><strong id="detailPeople">—</strong></div>
+            </article>
+            <article class="s042-summary-item">
+              <img src="../../assets/images/icons/purpose.png" alt="">
+              <div><h3>Mục đích sử dụng</h3><strong id="detailPurposeShort">—</strong></div>
+            </article>
+            <article class="s042-summary-item">
+              <img src="../../assets/images/icons/course.png" alt="">
+              <div><h3>Môn học liên quan</h3><strong id="detailCourse">Cơ sở dữ liệu</strong></div>
+            </article>
+          </section>
+
+          <section class="s042-description-section">
+            <div class="s042-section-label"><img src="../../assets/images/icons/purpose.png" alt=""><h3>Mô tả chi tiết</h3></div>
+            <p id="detailDescription">—</p>
+          </section>
+
+          <section
+            class="s042-description-section rejection-reason-section"
+            id="rejectionReasonSection"
+            hidden
+          >
+            <div class="s042-section-label">
+              <img src="../../assets/images/icons/rejected.png" alt="">
+              <h3>Lý do từ chối</h3>
+            </div>
+            <p id="rejectionReasonText">—</p>
+          </section>
+
+          <section class="s042-requester-section">
+            <div class="s042-section-label"><img src="../../assets/images/icons/sender.png" alt=""><h3>Thông tin người gửi</h3></div>
+            <div class="s042-requester-grid">
+              <div><small>Họ và tên</small><strong id="detailRequesterName">Nguyễn Văn A</strong></div>
+              <div><small>Mã sinh viên</small><strong id="detailStudentCode">22123456</strong></div>
+              <div><small>Email</small><strong id="detailEmail">nguyenvana@fit.hcmus.edu.vn</strong></div>
+              <div><small>Số điện thoại</small><strong id="detailPhone">0123 456 789</strong></div>
+            </div>
+          </section>
+
+          <div class="s042-footer-actions">
+            <button class="cancel-request-button" id="cancelRequestButton" hidden disabled type="button"><img src="../../assets/images/icons/cancel.png" alt="">Hủy yêu cầu</button>
+            <span class="s042-submitted" id="detailSubmitted">Gửi lúc: —</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="cancel-confirm-dialog" id="cancelConfirmDialog">
+    <form method="dialog">
+      <img class="cancel-dialog-icon" src="../../assets/images/icons/pending.png" alt="">
+      <h2>Xác nhận hủy yêu cầu?</h2>
+      <p>Bạn có chắc chắn muốn hủy yêu cầu đặt phòng này không?</p>
+      <div class="cancel-dialog-actions">
+        <button value="close" class="cancel-dialog-back">Quay lại</button>
+        <button value="confirm" class="cancel-dialog-confirm" id="confirmCancelButton">Xác nhận hủy</button>
+      </div>
+    </form>
+  </dialog>
+  
+  <script type="module" src="../../js/student-guard.js"></script>
+
+
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/logout.js"></script>
+</body>
+</html>

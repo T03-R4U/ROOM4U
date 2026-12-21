@@ -1,0 +1,29 @@
+/* Shared student logout confirmation dialog */
+.student-logout-dialog {
+  width:min(430px, calc(100vw - 28px));
+  max-width:430px;
+  padding:0;
+  border:1px solid rgba(219,231,244,.9);
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 22px 70px rgba(20,48,82,.24);
+}
+.student-logout-dialog::backdrop {
+  background:rgba(29,57,91,.38);
+  backdrop-filter:blur(4px);
+}
+.student-logout-card { padding:27px 28px 24px; text-align:center; }
+.student-logout-icon {
+  display:block; width:48px; height:48px; margin:0 auto 12px; padding:10px;
+  object-fit:contain; border-radius:50%; background:#e8f3ff;
+}
+.student-logout-card h2 { margin:0 0 8px; color:#143c70; font-size:20px; font-weight:800; }
+.student-logout-card p { margin:0; color:#667b95; font-size:13px; line-height:1.55; }
+.student-logout-actions { display:flex; gap:10px; margin-top:21px; }
+.student-logout-actions button {
+  flex:1; min-height:40px; border-radius:8px; font-size:13px; font-weight:700;
+}
+.student-logout-cancel { border:1px solid #9bb9d8; color:#1765b4; background:#fff; }
+.student-logout-cancel:hover { background:#f3f8ff; }
+.student-logout-confirm { border:1px solid #0868d7; color:#fff; background:#0868d7; }
+.student-logout-confirm:hover { background:#0757bd; }

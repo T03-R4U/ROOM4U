@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#edf6ff">
+  <meta name="description" content="Room4U - Tìm phòng học nhóm và xem lịch trống.">
+  <title>Room4U | Tìm phòng học nhóm</title>
+  <link rel="stylesheet" href="../../css/student.css">
+  <link rel="stylesheet" href="../../css/logout.css">
+</head>
+<body data-page="room-search">
+  <div class="student-app">
+    <!-- HEADER -->
+    <header class="student-header">
+      <!-- Logo quay lại trạng thái ban đầu của S02 -->
+      <a class="student-brand" href="./room-search.html" aria-label="Room4U - Tìm phòng">
+        <img src="../../assets/images/logo-room4u.png" alt="Room4U" class="student-brand-logo">
+      </a>
+
+      <div class="header-right">
+        <div class="header-timezone" aria-label="Múi giờ hiện tại">
+          <img src="../../assets/images/timezone-icon.png" alt="" class="timezone-icon"
+               width="20" height="20">
+          <span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span>
+        </div>
+
+        <button class="profile-button" type="button"
+                aria-label="Thông tin tài khoản" data-action="profile-menu">
+          <span class="profile-avatar" aria-hidden="true">NA</span>
+          <span class="profile-copy">
+            <strong data-user-name>Nguyễn Văn A</strong>
+            <small data-user-role>Sinh viên</small>
+          </span>
+          <img src="../../assets/images/icons/chevron-down.png"
+               class="header-chevron-icon" alt="" width="16" height="16">
+        </button>
+      </div>
+    </header>
+
+    <div class="student-layout">
+      <!-- SIDEBAR -->
+      <aside class="student-sidebar" aria-label="Điều hướng sinh viên">
+        <nav class="sidebar-nav">
+          <a class="sidebar-link is-active" href="./room-search.html" aria-current="page">
+            <img src="../../assets/images/icons/home.png" class="sidebar-icon-image"
+                 alt="" width="26" height="26">
+            <span>Tìm phòng</span>
+          </a>
+
+          <a class="sidebar-link" href="my-requests.html">
+            <img src="../../assets/images/icons/calendar.png" class="sidebar-icon-image"
+                 alt="" width="26" height="26">
+            <span>Yêu cầu của tôi</span>
+          </a>
+
+          <a class="sidebar-link" href="history.html">
+            <img src="../../assets/images/icons/clock.png" class="sidebar-icon-image"
+                 alt="" width="26" height="26">
+            <span>Lịch sử</span>
+          </a>
+        </nav>
+
+        <button class="sidebar-logout" type="button" data-action="logout">
+          <img src="../../assets/images/icons/logout.png" class="sidebar-icon-image"
+               alt="" width="26" height="26">
+          <span>Đăng xuất</span>
+        </button>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="student-main">
+        <!-- PAGE BANNER -->
+        <section class="room-page-banner" aria-labelledby="page-title">
+          <div class="banner-copy">
+            <h1 id="page-title">Tìm phòng học nhóm</h1>
+            <p>Xem lịch trống và tìm phòng phù hợp.</p>
+          </div>
+        </section>
+
+        <!-- SEARCH FORM -->
+        <section class="room-search-panel" aria-label="Thông tin tìm kiếm phòng">
+          <form novalidate id="roomSearchForm" class="room-search-form">
+            <div class="search-field date-search-field">
+              <label for="usageDate">Ngày sử dụng</label>
+              <div class="search-input-wrap">
+                <img src="../../assets/images/icons/calendar.png" class="field-icon-image"
+                     alt="" width="22" height="22">
+                <input type="date" id="usageDate" name="usageDate" required>
+              </div>
+            </div>
+
+            <div class="search-field capacity-search-field">
+              <label for="peopleCount">Số người</label>
+              <div class="search-input-wrap">
+                <img src="../../assets/images/icons/users.png" class="field-icon-image"
+                     alt="" width="22" height="22">
+                <input type="number" id="peopleCount" name="peopleCount" min="1" max="50" step="1"
+                       placeholder="Bất kỳ" aria-describedby="groupSizeError">
+              </div>
+            </div>
+
+            <button class="primary-search-button" type="submit">
+              <img src="../../assets/images/icons/search.png" class="button-icon-image"
+                   alt="" width="25" height="22">
+              <span>Tìm phòng</span>
+            </button>
+          </form>
+          <p id="groupSizeError" role="alert" hidden></p>
+        </section>
+
+        <!-- FILTERS + ROOM LIST -->
+        <div class="room-content-layout">
+          <!-- LEFT FILTER PANEL -->
+          <aside class="room-filter-panel" aria-label="Bộ lọc phòng">
+            <section class="calendar-widget" aria-labelledby="calendar-title">
+              <div class="calendar-heading">
+                <h2 id="calendar-title">Lịch</h2>
+                <div class="calendar-controls">
+                  <span class="calendar-month-title" id="calendarMonthLabel" aria-live="polite"></span>
+                  <button type="button" class="calendar-nav-button"
+                          aria-label="Tháng trước" data-calendar-prev>
+                    <img src="../../assets/images/icons/chevron-left.png" alt=""
+                         width="18" height="18">
+                  </button>
+                  <button type="button" class="calendar-nav-button"
+                          aria-label="Tháng sau" data-calendar-next>
+                    <img src="../../assets/images/icons/chevron-right.png" alt=""
+                         width="18" height="18">
+                  </button>
+                </div>
+              </div>
+
+              <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+                <span>T2</span><span>T3</span><span>T4</span><span>T5</span>
+                <span>T6</span><span>T7</span><span>CN</span>
+              </div>
+              <div class="calendar-grid calendar-days" id="calendarDays"
+                   aria-label="Ngày trong tháng"></div>
+            </section>
+
+            <div class="filter-divider"></div>
+
+            <fieldset class="filter-group">
+              <legend>Sức chứa</legend>
+              <label class="filter-option">
+                <input type="checkbox" name="capacity" value="2-4">
+                <span>2–4 người</span>
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" name="capacity" value="5-8">
+                <span>5–8 người</span>
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" name="capacity" value="9-12">
+                <span>9–12 người</span>
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" name="capacity" value="12+">
+                <span>Trên 12 người</span>
+              </label>
+            </fieldset>
+
+            <fieldset class="filter-group amenities-filter">
+              <legend>Tiện ích</legend>
+              <label class="filter-option">
+                <input type="checkbox" name="amenity" value="whiteboard">
+                <span>Bảng trắng</span>
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" name="amenity" value="screen">
+                <span>Màn hình</span>
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" name="amenity" value="power">
+                <span>Ổ cắm điện</span>
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" name="amenity" value="air-conditioning">
+                <span>Điều hòa</span>
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" name="amenity" value="wifi">
+                <span>Wi-Fi</span>
+              </label>
+            </fieldset>
+          </aside>
+
+          <!-- ROOM LIST -->
+          <section class="room-list-section" aria-labelledby="room-list-title">
+            <div class="room-list-heading">
+              <h2 id="room-list-title">Danh sách phòng</h2>
+              <p class="room-result-count" id="roomResultCount" aria-live="polite">8 phòng</p>
+            </div>
+
+            <div class="room-grid" id="roomGrid">
+              <!-- Các thẻ phòng sẽ được tạo động từ room data -->
+            </div>
+
+            <p class="empty-room-message" id="emptyRoomMessage" hidden>
+              Không tìm thấy phòng phù hợp với điều kiện tìm kiếm.
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- AVAILABILITY DIALOG -->
+  <dialog class="availability-dialog" id="availabilityDialog"
+          aria-labelledby="availabilityTitle">
+    <div class="dialog-header">
+      <div>
+        <p class="dialog-eyebrow">LỊCH PHÒNG</p>
+        <h2 id="availabilityTitle">Lịch trống phòng</h2>
+      </div>
+      <button type="button" class="dialog-close" data-dialog-close aria-label="Đóng">×</button>
+    </div>
+    <div class="availability-dialog-content" id="availabilityContent">
+      <p>Chọn phòng để xem thông tin lịch trống.</p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="secondary-button" data-dialog-close>Đóng</button>
+      <button type="button" class="primary-button" id="createBookingButton" disabled>
+        Gửi yêu cầu đặt phòng
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Keep the existing non-module scripts compatible with student.js -->
+  <script type="module" src="../../js/student-guard.js"></script>
+
+
+
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/logout.js"></script>
+
+</body>
+</html>

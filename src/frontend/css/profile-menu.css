@@ -1,0 +1,68 @@
+/* Room4U account details: normal-flow panel directly below the account button. */
+.room4u-account-area {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: flex-start;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(320px, calc(100vw - 24px));
+  overflow: visible;
+  z-index: 30;
+}
+.room4u-account-area > button { flex: 0 0 auto; }
+.room4u-account-details[hidden] { display: none !important; }
+.room4u-account-details {
+  position: static !important;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 13px 15px;
+  border: 1px solid #dce7f2;
+  border-radius: 11px;
+  background: #fff;
+  color: #29435f;
+  box-shadow: 0 5px 16px rgba(31, 65, 100, .12);
+  text-align: left;
+  white-space: normal;
+}
+.room4u-account-details__heading { margin-bottom: 8px; color: #203d5d; font-size: 12px; font-weight: 800; }
+.room4u-account-details__row { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid #edf1f6; }
+.room4u-account-details__row span { color: #8191a5; font-size: 10px; font-weight: 600; }
+.room4u-account-details__row strong { color: #294766; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.room4u-account-header-right { align-items: flex-start !important; overflow: visible !important; }
+.room4u-account-header-expanded { height: auto !important; min-height: 68px; overflow: visible !important; }
+.room4u-account-area [aria-expanded="true"] .header-chevron-icon,
+.room4u-account-area [aria-expanded="true"] .profile-chevron,
+.room4u-account-area [aria-expanded="true"] .s08-profile-chevron { transform: rotate(90deg); }
+.room4u-account-area .header-chevron-icon,
+.room4u-account-area .profile-chevron,
+.room4u-account-area .s08-profile-chevron { transition: transform .18s ease; }
+@media (max-width: 600px) { .room4u-account-area { min-width: 190px; max-width: min(280px, calc(100vw - 20px)); } }
+
+
+
+/* Fix account details dropdown on Admin S08 */
+.s08-topbar .room4u-account-area {
+  position: relative;
+  overflow: visible;
+}
+
+.s08-topbar .room4u-account-details {
+  position: absolute !important;
+  top: 100%;
+  right: 0;
+  left: auto;
+  z-index: 1002;
+  margin-top: 8px;
+  width: 280px;
+  min-width: 280px;
+}
+
+.s08-topbar,
+.s08-topbar .room4u-account-header-right {
+  overflow: visible !important;
+}

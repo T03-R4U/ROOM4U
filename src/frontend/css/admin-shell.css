@@ -1,0 +1,87 @@
+/* Common geometry across the request, room and availability screens. */
+body .admin-app > .admin-header,
+body .s08-app-shell > .s08-topbar {
+  box-sizing: border-box;
+  height: 68px !important;
+  min-height: 68px !important;
+  padding: 0 24px 0 20px !important;
+}
+body :is(.admin-brand, .s08-brand) > img {
+  width: 134px !important;
+  height: 44px !important;
+  object-fit: contain;
+}
+body :is(.admin-timezone, .s08-timezone) {
+  display: inline-flex;
+  align-items: center;
+  height: 32px !important;
+  box-sizing: border-box;
+  align-self: center;
+  gap: 6px !important;
+  padding: 6px 10px !important;
+  color: #425f80;
+}
+body :is(.admin-timezone, .s08-timezone) span {
+  font-family: Arial, sans-serif;
+  font-size: 12px !important;
+  line-height: 18px;
+  font-weight: 500;
+}
+body :is(.admin-timezone, .s08-timezone) img {
+  width: 16px !important;
+  height: 16px !important;
+}
+body :is(.admin-sidebar, .s08-sidebar) :is(.admin-logout, .s08-logout) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  gap: 12px !important;
+  padding: 0 12px !important;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+body :is(.admin-logout, .s08-logout, .admin-nav-link, .s08-nav-link) span {
+  font-family: Arial, sans-serif;
+  font-size: 13px !important;
+  font-weight: 600;
+}
+body :is(.admin-logout, .s08-logout, .admin-nav-link, .s08-nav-link) img {
+  width: 19px !important;
+  height: 19px !important;
+}
+@media (min-width: 761px) {
+  body :is(.admin-app, .s08-app-shell) > :is(.admin-layout, .s08-workspace) {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr) !important;
+    min-height: calc(100vh - 68px);
+  }
+  body :is(.admin-layout, .s08-workspace) > :is(.admin-sidebar, .s08-sidebar) {
+    position: sticky !important;
+    top: 68px !important;
+    align-self: start;
+    width: 224px !important;
+    min-width: 224px !important;
+    height: calc(100vh - 68px) !important;
+    min-height: 0 !important;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 25px 13px 22px !important;
+  }
+  body :is(.admin-nav, .s08-navigation) {
+    display: grid;
+    gap: 8px !important;
+  }
+  body :is(.admin-sidebar, .s08-sidebar) :is(.admin-nav-link, .s08-nav-link) {
+    height: 46px !important;
+    min-height: 46px !important;
+    padding: 0 12px !important;
+    gap: 12px !important;
+  }
+}
+@media (max-width: 760px) {
+  body :is(.admin-timezone, .s08-timezone), .s08-sidebar__illustration { display: none !important; }
+  body .s08-sidebar__bottom { display: block; }
+}

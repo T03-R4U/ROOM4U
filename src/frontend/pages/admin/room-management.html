@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room4U | Quản lý phòng</title>
+  <link rel="stylesheet" href="../../css/admin-room-management.css">
+  <link rel="stylesheet" href="../../css/admin-shell.css">
+</head>
+<body data-page="room-management">
+  <div class="admin-app">
+    <header class="admin-header">
+      <a class="admin-brand" href="./room-management.html" aria-label="Room4U">
+        <img src="../../assets/images/logo-room4u.png" alt="Room4U">
+      </a>
+      <div class="admin-header-right">
+        <div class="admin-timezone">
+          <img src="../../assets/images/timezone-icon.png" alt="">
+          <span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span>
+        </div>
+        <button class="admin-profile" type="button" aria-label="Thông tin quản trị viên">
+          <span class="admin-avatar">QT</span>
+          <span><strong>Quản trị viên</strong><small>Admin</small></span>
+          <img class="profile-chevron" src="../../assets/images/icons/chevron-down.png" alt="">
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <nav class="admin-nav" aria-label="Điều hướng quản trị">
+          <a class="admin-nav-link" href="request-management.html"><img src="../../assets/images/icons/calendar.png" alt=""><span>Quản lý yêu cầu</span></a>
+          <a class="admin-nav-link active" href="room-management.html"><img src="../../assets/images/icons/building.png" alt=""><span>Quản lý phòng</span></a>
+          <a class="admin-nav-link" href="availability-maintenance.html"><img src="../../assets/images/icons/maintenance.png" alt=""><span>Khả dụng & bảo trì</span></a>
+        </nav>
+        <button class="admin-logout" type="button" id="logoutButton" data-logout>
+          <img src="../../assets/images/icons/logout.png" alt="">
+          <span>Đăng xuất</span>
+        </button>
+      </aside>
+
+      <main class="admin-main">
+        <section class="room-hero">
+          <div class="hero-copy">
+            <span class="eyebrow">Quản lý phòng</span>
+            <h1>Quản lý phòng</h1>
+            <p>Quản lý thông tin phòng, sức chứa, thiết bị và trạng thái hoạt động của phòng học nhóm.</p>
+          </div>
+        </section>
+
+        <section class="room-stats" aria-label="Thống kê phòng">
+          <article class="stat-card total"><span class="stat-icon">
+            <img src="../../assets/images/rooms/stat-total.png" >
+          </span><div><small>Tổng số phòng</small><strong id="totalCount">8</strong></div></article>
+          <article class="stat-card active"><span class="stat-icon">
+            <img src="../../assets/images/rooms/stat-active.png" >
+          </span><div><small>Đang hoạt động</small><strong id="activeCount">7</strong></div></article>
+          <article class="stat-card maintenance"><span class="stat-icon">
+            <img src="../../assets/images/rooms/stat-maintenance.png" >
+          </span><div><small>Đang bảo trì</small><strong id="maintenanceCount">0</strong></div></article>
+          <article class="stat-card suspended"><span class="stat-icon">
+            <img src="../../assets/images/rooms/stat-suspended.png" >
+          </span><div><small>Tạm ngưng</small><strong id="suspendedCount">1</strong></div></article>
+        </section>
+
+        <section class="room-workspace">
+          <div class="room-list-panel">
+            <div class="room-toolbar">
+              <label class="room-search">
+                <span>⌕</span>
+                <input id="roomSearch" type="search" placeholder="Tìm theo mã phòng hoặc tên phòng..." autocomplete="off">
+              </label>
+              <label class="room-select">
+                <select id="floorFilter" aria-label="Lọc tầng">
+                  <option value="all">Tất cả tầng</option>
+                  <option value="Tầng 1">Tầng 1</option>
+                  <option value="Tầng 2">Tầng 2</option>
+                  <option value="Tầng 3">Tầng 3</option>
+                </select>
+              </label>
+              <label class="room-select">
+                <select id="statusFilter" aria-label="Lọc trạng thái">
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="active">Đang hoạt động</option>
+                  <option value="maintenance">Đang bảo trì</option>
+                  <option value="suspended">Tạm ngưng</option>
+                </select>
+              </label>
+              <button class="add-room-button" id="addRoomButton" type="button">
+                <span>＋</span> Thêm phòng</button>
+            </div>
+
+            <div class="room-table-scroll">
+              <table class="room-table">
+                <thead>
+                  <tr>
+                    <th>Mã phòng</th>
+                    <th>Tên phòng</th>
+                    <th>Tầng</th>
+                    <th>Sức chứa</th>
+                    <th>Thiết bị</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="roomTableBody"></tbody>
+              </table>
+            </div>
+            <div class="room-table-footer">
+              <span id="roomResult">Hiển thị 1–8 trong 8 phòng</span>
+              <div class="room-pagination">
+                <button id="prevRoomPage" type="button" disabled>‹</button>
+                <span id="roomPage">1</span>
+                <button id="nextRoomPage" type="button" disabled>›</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="room-detail-panel" id="roomDetailPanel">
+            <div class="detail-panel-heading">
+              <h2>Chi tiết phòng 
+                <span id="detailRoomCode">R01</span>
+              </h2>
+              <button id="closeRoomDetail" type="button" aria-label="Đóng chi tiết">×</button>
+            </div>
+            <div id="roomDetailContent"></div>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="room-dialog" id="roomFormDialog">
+    <form id="roomForm" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <span class="eyebrow">Thông tin phòng</span>
+          <h2 id="roomFormTitle">Chỉnh sửa phòng</h2>
+        </div>
+        <button class="dialog-x" type="button" data-close-dialog>×</button>
+      </div>
+      <input type="hidden" id="formRoomId">
+      <label class="form-field">
+        <span>Mã phòng</span>
+        <input id="formRoomCode" required maxlength="12" placeholder="VD: R09">
+      </label>
+      <label class="form-field">
+        <span>Tên phòng</span>
+        <input id="formRoomName" required maxlength="60" placeholder="Tên phòng">
+      </label>
+      <div class="form-two-col">
+        <label class="form-field">
+          <span>Tầng</span>
+          <input id="formFloor" maxlength="250" placeholder="VD: Tầng 2">
+        </label>
+        <label class="form-field">
+          <span>Sức chứa</span>
+          <input id="formCapacity" type="number" min="1" max="50" required>
+        </label>
+      </div>
+
+      <label class="form-field">
+        <span>Mô tả phòng (tùy chọn)</span>
+        <textarea id="formDescription" maxlength="250" rows="2" placeholder="Tối đa 250 ký tự"></textarea>
+      </label>
+      <fieldset class="amenity-field">
+        <legend>Thiết bị</legend>
+        <label>
+          <input type="checkbox" value="whiteboard"> Bảng trắng
+        </label>
+        <label>
+          <input type="checkbox" value="screen"> Màn hình
+        </label>
+        <label>
+          <input type="checkbox" value="air-conditioning"> Điều hòa
+        </label>
+        <label>
+          <input type="checkbox" value="power"> Ổ cắm điện
+        </label>
+        <label>
+            <input type="checkbox" name="amenities" value="wifi">
+            Wi-Fi
+        </label>
+      </fieldset>
+       
+      <p class="form-error" id="roomFormError" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close-dialog>Hủy</button><button class="primary-button" type="submit">Lưu thông tin</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="roomActionDialog">
+    <div class="confirm-symbol" id="roomActionIcon">Ⅱ</div>
+    <h2 id="roomActionTitle">Tạm ngưng phòng?</h2>
+    <p id="roomActionMessage">Bạn có chắc chắn muốn thay đổi trạng thái phòng này?</p>
+    <p id="roomActionStatus" role="status"></p>
+    <div class="dialog-actions"><button class="secondary-button" type="button" id="cancelRoomAction">Hủy</button><button class="primary-button" type="button" id="confirmRoomAction">Xác nhận</button></div>
+  </dialog>
+
+  <dialog
+    class="confirm-dialog"
+    id="logoutDialog"
+    data-logout-dialog
+  >
+    <div class="confirm-symbol">
+        <img
+            src="../../assets/images/icons/logout.png"
+            alt=""
+            class="logout-confirm-image"
+        >
+    </div>
+    <h2>Xác nhận đăng xuất</h2>
+    <p>Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
+    <div class="dialog-actions">
+      <button class="secondary-button" type="button" id="cancelLogout" data-logout-cancel>Hủy</button>
+      <button class="primary-button" type="button" id="confirmLogout" data-logout-confirm>Đăng xuất</button>
+    </div>
+  </dialog>
+
+  
+  <script type="module" src="../../js/admin-guard.js"></script>
+  <script type="module" src="../../js/logout.js"></script>
+  
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room4U | Khả dụng &amp; bảo trì</title>
+  <link rel="stylesheet" href="../../css/admin-availability-maintenance.css">
+  <link rel="stylesheet" href="../../css/logout.css">
+  <link rel="stylesheet" href="../../css/admin-shell.css">
+</head>
+<body data-page="availability-maintenance" class="s08-body">
+  <div class="s08-app-shell">
+    <!-- Header dùng cùng cấu trúc với các màn hình quản trị S05–S07 -->
+    <header class="s08-topbar">
+      <a class="s08-brand" href="./availability-maintenance.html" aria-label="Room4U">
+        <img src="../../assets/images/logo-room4u.png" alt="Room4U">
+      </a>
+      <div class="s08-topbar-right">
+        <div class="s08-timezone"><img src="../../assets/images/timezone-icon.png" alt=""><span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span></div>
+        <button class="s08-admin-profile" type="button" aria-label="Thông tin quản trị viên">
+          <span class="s08-admin-avatar">QT</span>
+          <span><strong>Quản trị viên</strong><small>Admin</small></span>
+          <img class="s08-profile-chevron" src="../../assets/images/icons/chevron-down.png" alt="">
+        </button>
+      </div>
+    </header>
+
+    <div class="s08-workspace">
+      <aside class="s08-sidebar" aria-label="Điều hướng quản trị">
+        <nav class="s08-navigation">
+          <a class="s08-nav-link" href="request-management.html"><img src="../../assets/images/icons/calendar.png" alt=""><span>Quản lý yêu cầu</span></a>
+          <a class="s08-nav-link" href="room-management.html"><img src="../../assets/images/icons/building.png" alt=""><span>Quản lý phòng</span></a>
+          <a class="s08-nav-link active" href="availability-maintenance.html" aria-current="page"><img src="../../assets/images/icons/maintenance.png" alt=""><span>Khả dụng & bảo trì</span></a>
+        </nav>
+        <div class="s08-sidebar__bottom">
+          <div class="s08-sidebar__illustration" aria-hidden="true">
+            <img src="../../assets/images/student-sidebar-bg.png" alt=""></div>
+          <a
+              class="s08-logout"
+              href="../../index.html"
+              data-action="logout"
+          >
+              <img src="../../assets/images/icons/logout.png" alt="">
+              <span>Đăng xuất</span>
+          </a>
+        </div>
+      </aside> 
+
+      
+      <main class="s08-main availability-page">  
+
+        
+        <section class="availability-banner" aria-labelledby="pageTitle">
+            <div class="availability-banner__content">
+                <h1 id="pageTitle">Khả dụng &amp; bảo trì</h1>
+                <p>
+                    Quản lý lịch sử sử dụng, tình trạng khả dụng
+                    và lịch bảo trì của các phòng học nhóm.
+                </p>
+            </div>
+
+            <div class="availability-banner__photo"
+                role="img"
+                aria-label="Không gian phòng họp Room4U">
+            </div>
+        </section>
+
+
+        <section class="availability-stats" aria-label="Thống kê trạng thái phòng">
+          <article class="stat-card available"><span class="stat-card__icon"><img src="../../assets/images/rooms/stat-total.png" alt=""></span><div><span class="stat-card__label">Phòng khả dụng</span><strong id="availableCount">0</strong></div></article>
+          <article class="stat-card in-use"><span class="stat-card__icon"><img src="../../assets/images/icons/calendar.png" alt=""></span><div><span class="stat-card__label">Đang sử dụng</span><strong id="inUseCount">0</strong></div></article>
+          <article class="stat-card maintenance"><span class="stat-card__icon"><img src="../../assets/images/rooms/stat-maintenance.png" alt=""></span><div><span class="stat-card__label">Đang bảo trì</span><strong id="maintenanceCount">0</strong></div></article>
+          <article class="stat-card suspended"><span class="stat-card__icon"><img src="../../assets/images/rooms/stat-suspended.png" alt=""></span><div><span class="stat-card__label">Tạm ngưng</span><strong id="suspendedCount">0</strong></div></article>
+        </section>
+
+        <section class="availability-tabs" role="tablist" aria-label="Nội dung quản lý">
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="usagePanel" data-tab="usage"><img src="../../assets/images/icons/calendar.png" alt="">Lịch sử sử dụng phòng</button>
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="maintenancePanel" data-tab="maintenance"><img src="../../assets/images/icons/maintenance.png" alt="">Lịch bảo trì</button>
+        </section>
+
+        <section id="usagePanel" class="tab-panel s08-content-panel hidden" role="tabpanel" aria-label="Lịch sử sử dụng phòng" data-calendar-view="week">
+          <div class="s08-calendar-toolbar">
+            <div class="view-options" aria-label="Chế độ xem lịch">
+              <button type="button" data-view="day" aria-pressed="false">Ngày</button>
+              <button class="active" type="button" data-view="week" aria-pressed="true">Tuần</button>
+              <button type="button" data-view="month" aria-pressed="false">Tháng</button>
+            </div>
+            <div class="date-navigation" aria-label="Điều hướng ngày">
+              <button id="prevDate" type="button" aria-label="Khoảng thời gian trước">‹</button>
+              <span class="date-range-wrap"><img src="../../assets/images/icons/calendar.png" alt=""><strong id="dateRange" aria-live="polite"></strong></span>
+              <button id="nextDate" type="button" aria-label="Khoảng thời gian tiếp theo">›</button>
+              <button id="todayDate" class="today-btn" type="button">Hôm nay</button>
+            </div>
+            <div class="calendar-legend" aria-label="Chú thích lịch">
+              <span><i class="legend-dot booked"></i>Đã đặt (được duyệt)</span>
+              <span><i class="legend-dot maintenance-dot"></i>Bảo trì</span>
+              <span><i class="legend-dot suspended-dot"></i>Tạm ngưng</span>
+              <span><i class="legend-dot available-dot"></i>Trống</span>
+            </div>
+          </div>
+
+          <div class="usage-feedback">
+            <p id="usageStatus" role="status" hidden></p>
+            <button id="retryUsage" type="button" hidden>Thử lại</button>
+          </div>
+          <div class="calendar-layout s08-calendar-layout">
+            <div class="room-calendar"><div id="calendarGrid" class="calendar-grid" aria-live="polite"></div></div>
+            <aside class="maintenance-sidebar s08-maintenance-sidebar" aria-label="Lịch bảo trì sắp tới">
+              <div class="sidebar-heading">
+                <h2><img src="../../assets/images/icons/maintenance.png" alt="">Lịch bảo trì sắp tới</h2>
+                <button id="createMaintenance" class="primary-btn" type="button">＋ Tạo lịch bảo trì</button>
+              </div>
+              <div id="upcomingMaintenance" class="upcoming-list"></div>
+              <section class="s08-notice" aria-label="Lưu ý">
+                <h3><img src="../../assets/images/icon-info.png" alt="">Lưu ý</h3>
+                <ul>
+                  <li>Lịch bảo trì không tự động hủy các lượt đặt đã duyệt.</li>
+                  <li>Chỉ có thể gỡ lịch bảo trì trong tương lai và cần xác nhận.</li>
+                </ul>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section id="maintenancePanel" class="tab-panel s08-content-panel maintenance-panel" role="tabpanel" aria-label="Quản lý lịch bảo trì">
+          <div class="maintenance-panel__heading">
+            <h2><img src="../../assets/images/icons/maintenance.png" alt="">Danh sách lịch bảo trì</h2>
+            <button id="createMaintenanceFromList" class="primary-btn" type="button">＋ Tạo block bảo trì</button>
+          </div>
+          <div class="maintenance-filters">
+            <label class="maintenance-search" aria-label="Tìm kiếm phòng">
+              <span aria-hidden="true">⌕</span>
+              <input id="maintenanceSearch" type="search" placeholder="Tìm theo mã phòng hoặc tên phòng...">
+            </label>
+            <label class="maintenance-filter">
+              <span aria-hidden="true">▤</span>
+              <select id="maintenanceRoomFilter" aria-label="Lọc theo phòng">
+                <option value="all">Tất cả phòng</option>
+              </select>
+            </label>
+            <label class="maintenance-filter">
+              <span aria-hidden="true">
+                <!-- <img src="../" alt=""> -->
+              </span>
+              <select id="maintenanceStatusFilter" aria-label="Lọc theo trạng thái">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="scheduled">Sắp diễn ra</option>
+                <option value="active">Đang bảo trì</option>
+                <option value="completed">Đã kết thúc</option>
+                <option value="removed">Đã gỡ</option>
+              </select>
+            </label>
+          </div>
+          <div id="maintenanceList" class="maintenance-list"></div>
+          <div id="maintenancePagination" class="maintenance-pagination"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="maintenanceModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="maintenanceModalTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog">
+      <div class="modal-header"><div><span class="eyebrow">ROOM4U · LỊCH BẢO TRÌ</span><h2 id="maintenanceModalTitle">Tạo lịch bảo trì</h2></div><button class="icon-btn" type="button" data-close-modal aria-label="Đóng">×</button></div>
+      <form id="maintenanceForm" novalidate>
+        <label>Phòng<select id="maintenanceRoom" name="roomId" required></select></label>
+        <div class="form-row"><label>Ngày bắt đầu<input id="maintenanceStartDate" name="startDate" type="date" required></label><label>Ngày kết thúc<input id="maintenanceEndDate" name="endDate" type="date" required></label></div>
+        <div class="form-row"><label>Giờ bắt đầu<input id="maintenanceStartTime" name="startTime" type="time" required></label><label>Giờ kết thúc<input id="maintenanceEndTime" name="endTime" type="time" required></label></div>
+        <label>Lý do bảo trì<textarea id="maintenanceReason" name="reason" rows="3" maxlength="250" placeholder="Nhập nội dung bảo trì..." required></textarea></label>
+        <p id="maintenanceFormError" class="form-error" role="alert"></p>
+        <div class="modal-actions"><button type="button" class="secondary-btn" data-close-modal>Hủy</button><button type="submit" class="primary-btn">Lưu lịch bảo trì</button></div>
+      </form>
+    </div>
+  </div>
+  <div id="availabilityToast" class="toast" role="status" aria-live="polite"></div>
+  
+
+  
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  
+  <script type="module" src="../../js/admin-guard.js"></script> 
+
+  <script type="module" src="../../js/logout.js"></script>
+</body>
+</html>

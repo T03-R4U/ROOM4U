@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#edf6ff">
+  <meta name="description" content="Room4U - Lịch sử yêu cầu đặt phòng của sinh viên.">
+  <title>Room4U | Lịch sử</title>
+  <link rel="stylesheet" href="../../css/student.css">
+  <link rel="stylesheet" href="../../css/my-requests.css">
+  <link rel="stylesheet" href="../../css/history.css">
+  <link rel="stylesheet" href="../../css/logout.css">
+</head>
+<body data-page="history">
+  <div class="student-app">
+    <header class="student-header">
+      <a class="student-brand" href="./history.html" aria-label="Room4U">
+        <img src="../../assets/images/logo-room4u.png" alt="Room4U" class="student-brand-logo">
+      </a>
+      <div class="header-right">
+        <div class="header-timezone"><img src="../../assets/images/timezone-icon.png" alt="" class="timezone-icon"><span>Múi giờ: Asia/Ho_Chi_Minh (UTC+07:00)</span></div>
+        <button class="profile-button" type="button" data-action="profile-menu">
+          <span class="profile-avatar">NA</span>
+          <span class="profile-copy"><strong data-user-name>Nguyễn Văn A</strong><small data-user-role>Sinh viên</small></span>
+          <img class="header-chevron-icon" src="../../assets/images/icons/chevron-down.png" alt="">
+        </button>
+      </div>
+    </header>
+
+    <div class="student-layout">
+      <aside class="student-sidebar" aria-label="Điều hướng sinh viên">
+        <nav class="sidebar-nav">
+          <a class="sidebar-link" href="room-search.html"><img src="../../assets/images/icons/home.png" alt="" class="sidebar-icon-image"><span>Tìm phòng</span></a>
+          <a class="sidebar-link" href="my-requests.html"><img src="../../assets/images/icons/calendar.png" alt="" class="sidebar-icon-image"><span>Yêu cầu của tôi</span></a>
+          <a class="sidebar-link is-active" href="history.html" aria-current="page"><img src="../../assets/images/icons/clock.png" alt="" class="sidebar-icon-image"><span>Lịch sử</span></a>
+        </nav>
+        <button class="sidebar-logout" type="button" data-action="logout">
+          <img src="../../assets/images/icons/logout.png" alt="" class="sidebar-icon-image">
+          <span>Đăng xuất</span>
+        </button>
+      </aside>
+
+      <main class="student-main history-main">
+        <section class="history-banner room-page-banner">
+          <div class="banner-copy">
+            <h1>Lịch sử</h1>
+            <p>Xem lại các yêu cầu đặt phòng đã được xử lý trước đây.</p>
+          </div>
+        </section>
+
+        <section class="history-toolbar" aria-label="Tìm kiếm lịch sử">
+          <label class="history-search">
+            <img src="../../assets/images/icons/search.png" alt="">
+            <input id="historySearch" type="search" placeholder="Tìm theo mã yêu cầu, tên phòng, mục đích..." autocomplete="off">
+            <button id="historyClear" type="button" aria-label="Xóa nội dung tìm kiếm" hidden>×</button>
+          </label>
+          <button class="history-search-button" id="historySearchButton" type="button">
+            <img src="../../assets/images/icons/search.png" alt="">Tìm kiếm
+          </button>
+        </section>
+
+        <section class="request-table-card history-table-card" aria-label="Lịch sử yêu cầu đặt phòng">
+          <div class="request-table-scroll">
+            <table class="request-table history-table">
+              <thead><tr>
+                <th>Mã yêu cầu</th><th>Phòng</th><th>Ngày sử dụng</th>
+                <th>Mục đích</th><th>Trạng thái</th><th>Thao tác</th>
+              </tr></thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+          <div class="request-empty" id="historyEmpty" hidden>
+            <img class="request-empty-icon" src="../../assets/images/icons/search.png" alt="">
+            <strong>Không tìm thấy lịch sử phù hợp</strong>
+            <p>Thử thay đổi từ khóa tìm kiếm.</p>
+            <button type="button" id="historyReset">Xóa tìm kiếm</button>
+          </div>
+          <footer class="request-table-footer">
+            <span id="historyResultCount">Hiển thị 1–5 trong 12 kết quả</span>
+            <nav class="request-pagination" aria-label="Phân trang lịch sử">
+              <button type="button" id="historyPrev" aria-label="Trang trước" disabled><img src="../../assets/images/icons/chevron-left.png" alt=""></button>
+              <span id="historyPageNumber" aria-current="page">1</span>
+              <button type="button" id="historyNext" aria-label="Trang sau"><img src="../../assets/images/icons/chevron-right.png" alt=""></button>
+            </nav>
+          </footer>
+        </section>
+      </main>
+    </div>
+  </div> 
+
+<!-- LOGOUT CONFIRMATION DIALOG -->
+  <dialog
+    class="student-logout-dialog"
+    id="studentLogoutDialog"
+    data-logout-dialog
+  >
+    <div class="student-logout-card">
+      <img
+        src="../../assets/images/icons/logout.png"
+        alt=""
+        class="student-logout-icon"
+      >
+
+      <h2>Xác nhận đăng xuất</h2>
+
+      <p>
+        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
+      </p>
+
+      <div class="student-logout-actions">
+        <button
+          type="button"
+          class="student-logout-cancel"
+          data-logout-cancel
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="student-logout-confirm"
+          data-logout-confirm
+        >
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/student-guard.js"></script>
+  <script type="module" src="../../js/logout.js"></script>
+  
+</body>
+</html>
