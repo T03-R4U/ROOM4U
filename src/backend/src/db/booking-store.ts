@@ -32,18 +32,35 @@ export async function lockRoom(client: PoolClient, id: string) {
   return room;
 }
 
-type Occupancy = { room_id: string; booking_id: string | null; maintenance_id: string | null; start_at: Date; end_at: Date };
+type Occupancy = {
+  booking_id: string | null; maintenance_id: string | null; start_at: Date; end_at: Date;
+  group_size: number | null; purpose: string | null; status: string | null; reason: string | null;
+};
 
 export async function occupied(db: DB, roomId: string, start: Date, end: Date) {
   return (await db.query<Occupancy>(`
-    SELECT room_id, booking_id, maintenance_id, start_at, end_at
-    FROM public.room_occupancy
-    WHERE room_id = $1 AND tstzrange(start_at,end_at,'[)') && tstzrange($2,$3,'[)')
-    ORDER BY start_at, id`, [roomId, start, end])).rows;
+    SELECT o.booking_id, o.maintenance_id, o.start_at, o.end_at,
+      b.group_size, b.purpose, b.status, m.reason
+    FROM public.room_occupancy o
+    LEFT JOIN public.booking_requests b ON b.id = o.booking_id
+    LEFT JOIN public.maintenance_blocks m ON m.id = o.maintenance_id
+    WHERE o.room_id = $1 AND tstzrange(o.start_at,o.end_at,'[)') && tstzrange($2,$3,'[)')
+    ORDER BY o.start_at, o.id`, [roomId, start, end])).rows;
 }
 
-export function overlapError() {
-  return conflict('SCHEDULE_CONFLICT', 'Khoảng thời gian không còn phù hợp.');
+export function overlapError(hits: Occupancy[] = [], approval = false) {
+  const conflicts = hits.map(hit => {
+    const interval = {
+      kind: hit.booking_id ? 'approved_booking' : 'maintenance_block',
+      startAt: hit.start_at, endAt: hit.end_at,
+    };
+    // Student submissions expose only the same occupancy information as the room schedule.
+    if (!approval) return interval;
+    return hit.booking_id
+      ? { ...interval, bookingRequestId: hit.booking_id, groupSize: hit.group_size, purpose: hit.purpose, status: hit.status }
+      : { ...interval, maintenanceBlockId: hit.maintenance_id, reason: hit.reason };
+  });
+  return conflict('SCHEDULE_CONFLICT', 'Khoảng thời gian không còn phù hợp.', conflicts);
 }
 
 export function postgresFailure(error: unknown) {

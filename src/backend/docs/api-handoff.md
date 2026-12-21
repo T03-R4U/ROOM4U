@@ -116,6 +116,34 @@ The Admin queue and Student list already include `roomId`, `roomCode`, `roomName
 
 Use field feedback for `422`, including TC-04 search with `groupSize=1.5`. `401` requests sign-in, `403` denies role/ownership, `404` is an unknown resource, and `503` is a dependency/lock failure. For `409`, refresh state; codes include `STALE_STATE`, `ROOM_SUSPENDED`, `BOOKING_INELIGIBLE`, `SCHEDULE_CONFLICT`, `CAPACITY_CONFLICT`, `ROOM_CODE_CONFLICT` and `SUBMISSION_KEY_CONFLICT`. S08 maintenance creation uses `error.conflicts` with `{kind:"approved_booking",bookingRequestId,startAt,endAt}` for overlapping Approved bookings; if none overlap, it returns the first overlapping maintenance block as `{kind:"maintenance_block",maintenanceBlockId,startAt,endAt}`. Open the booking detail to cancel separately if eligible.
 
+### S03 and S06 schedule conflicts
+
+`POST /requests` and `POST /admin/requests/:id/approve` return HTTP 409 with `error.code = SCHEDULE_CONFLICT` for overlapping occupied periods. Intervals are ordered by start time. Adjacent periods do not overlap. The following example shows the Admin response for two intervals.
+
+```json
+{
+  "error": {
+    "code": "SCHEDULE_CONFLICT",
+    "message": "Khoảng thời gian không còn phù hợp.",
+    "conflicts": [
+      {
+        "kind": "approved_booking", "bookingRequestId": "11111111-1111-4111-8111-111111111111",
+        "startAt": "2030-07-02T07:00:00.000Z", "endAt": "2030-07-02T07:30:00.000Z",
+        "groupSize": 4, "purpose": "GROUP_STUDY", "status": "Approved"
+      },
+      {
+        "kind": "maintenance_block", "maintenanceBlockId": "22222222-2222-4222-8222-222222222222",
+        "startAt": "2030-07-02T07:30:00.000Z", "endAt": "2030-07-02T08:00:00.000Z",
+        "reason": "AC maintenance"
+      }
+    ],
+    "requestId": "33333333-3333-4333-8333-333333333333"
+  }
+}
+```
+
+Student submissions return only `kind`, `startAt` and `endAt` per interval. Preserve the form and prompt for another time. If the database exclusion constraint catches a concurrent write, the array can be empty. Show the message and refresh the schedule. A failed approval leaves the request Pending.
+
 ## Thông — fixture #69
 
 Use the [fixture branch](https://github.com/T03-R4U/ROOM4U/tree/test/69-pa4-fixture/tests/fixture) in a separate checkout, with `BACKEND_DIR` pointing to this backend. Create the PostgreSQL migrator and runtime logins first, then run `node scripts/fixture.mjs build` with the real migrations. The updated fixture at `d6909f1` applies the backend runtime grant script before cloning F0 and grants separate read access to `test_support`.

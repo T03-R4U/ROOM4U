@@ -254,6 +254,30 @@ test('PA5 booking and room API against disposable PostgreSQL', async t => {
     assert.equal((await schedule(r.id)).intervals.length, 1);
   });
 
+  await t.test('booking conflicts disclose details only to the approving admin and respect adjacent slots', async () => {
+    const r = await room('R98');
+    const pending = await submit(booking(r.id), 'sb');
+    const winner = await submit({ ...booking(r.id), durationMinutes: 30 });
+    assert.equal((await approve(winner.id)).status, 200);
+    const maintenance = await block(r.id, '14:30', '15:00');
+    assert.equal(maintenance.status, 201);
+    const intervals = [
+      { kind: 'approved_booking', startAt: '2030-07-02T07:00:00.000Z', endAt: '2030-07-02T07:30:00.000Z' },
+      { kind: 'maintenance_block', startAt: '2030-07-02T07:30:00.000Z', endAt: '2030-07-02T08:00:00.000Z' },
+    ];
+    const student = await expect(409, 'sb', '/requests', 'POST', booking(r.id));
+    assert.equal(student.error.code, 'SCHEDULE_CONFLICT');
+    assert.deepEqual(student.error.conflicts, intervals);
+    const admin = await expect(409, 'aa', '/admin/requests/' + pending.id + '/approve', 'POST');
+    assert.equal(admin.error.code, 'SCHEDULE_CONFLICT');
+    assert.deepEqual(admin.error.conflicts, [
+      { ...intervals[0], bookingRequestId: winner.id, groupSize: 4, purpose: 'GROUP_STUDY', status: 'Approved' },
+      { ...intervals[1], maintenanceBlockId: maintenance.data.id, reason: 'AC maintenance' },
+    ]);
+    assert.equal((await expect(200, 'sb', '/requests/' + pending.id)).status, 'Pending');
+    await submit(booking(r.id, at('15:00')));
+  });
+
   await t.test('competing approvals, maintenance, suspension, cancellation and capacity updates', async () => {
     const r = await room('RACE');
     for (let i = 0; i < 100; i++) {

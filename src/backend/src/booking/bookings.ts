@@ -63,7 +63,8 @@ async function eligibility(db: DB, room: Room, start: Date, end: Date, groupSize
     if (approval) throw conflict('BOOKING_INELIGIBLE', message);
     throw invalid(field, message);
   }
-  if ((await occupied(db, room.id, start, end)).length) throw overlapError();
+  const hits = await occupied(db, room.id, start, end);
+  if (hits.length) throw overlapError(hits, approval);
 }
 
 export class Bookings {
