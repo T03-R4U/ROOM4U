@@ -1,5 +1,5 @@
 import type { Pool, PoolClient, QueryResultRow } from 'pg';
-import { conflict, dependencyUnavailable, notFound } from '../http/api-error.js';
+import { ApiError, conflict, dependencyUnavailable, notFound } from '../http/api-error.js';
 
 export type DB = Pool | PoolClient;
 export type Room = { id: string; code: string; name: string; floor: string | null; capacity: number;
@@ -63,8 +63,19 @@ export function overlapError(hits: Occupancy[] = [], approval = false) {
   return conflict('SCHEDULE_CONFLICT', 'Khoảng thời gian không còn phù hợp.', conflicts);
 }
 
+export async function assertSuspensionStorage(db: DB) {
+  const ready = await first<{ permitted: boolean }>(db, `
+    SELECT has_table_privilege('public.room_suspensions', 'SELECT')
+       AND has_table_privilege('public.room_suspensions', 'INSERT')
+       AND has_column_privilege('public.room_suspensions', 'end_at', 'UPDATE') AS permitted`, []);
+  if (!ready?.permitted) throw new Error('Missing runtime grants for migration 003.');
+}
+
 export function postgresFailure(error: unknown) {
   const { code, constraint } = (error ?? {}) as { code?: string; constraint?: string };
+  if (code === '42501' || code === '42P01') {
+    return new ApiError(503, 'DATABASE_SETUP_REQUIRED', 'Cơ sở dữ liệu chưa sẵn sàng. Báo quản trị viên kiểm tra migration và quyền truy cập.');
+  }
   if (code === '23P01' && constraint === 'occupancy_no_overlap') return overlapError();
   if (code === '23505' && constraint === 'rooms_normalized_code') {
     return conflict('ROOM_CODE_CONFLICT', 'Mã phòng đã được sử dụng.');

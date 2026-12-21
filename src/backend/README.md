@@ -31,7 +31,7 @@ Ask the Firebase test project owner to enable Email/Password, provision or autho
 
 Sign in using the Firebase browser SDK, call `getIdToken()` for the signed-in user, then send `Authorization: Bearer <ID_TOKEN>` to `GET /api/v1/me`. Set `WEB_ORIGIN` to the exact origin of the UI when running the UI on a separate local server. The local example uses `WEB_ORIGIN=http://127.0.0.1:5000` for the frontend and `PORT=3000` for Express. If your browser shows localhost, use `http://localhost:5000` instead. Restart the API after changing the environment. Use the actual HTTPS frontend origin on staging. Leave it unset for a same-origin setup or an API proxy.
 
-For existing databases run `npm run build`, `npm run migrate`, then reapply `scripts/grant-runtime.sql` as owner before restarting. Migration 003 records intake suspensions from this point forward. It cannot reconstruct earlier periods.
+For existing databases run `npm run build`, `npm run migrate`, then reapply `scripts/grant-runtime.sql` as owner before restarting. Startup checks migration 003 and the runtime privileges for reading, opening and closing suspension intervals. A running instance returns `503 DATABASE_SETUP_REQUIRED` when its runtime role lacks a required grant or schema table. Migration 003 records intake suspensions from this point forward. It cannot reconstruct earlier periods.
 
 **200** — use `role` to choose the Student or Administrator view. `studentCode` and `phone` may be null.
 

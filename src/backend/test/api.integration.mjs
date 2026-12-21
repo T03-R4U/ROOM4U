@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { createApp } from '../dist/app.js';
 import { createFindProfile } from '../dist/auth/users.js';
 import { createPool } from '../dist/db/pool.js';
+import { assertSuspensionStorage } from '../dist/db/booking-store.js';
 import { Decision } from '../dist/db/decision.js';
 
 test('PA5 booking and room API against disposable PostgreSQL', async t => {
@@ -397,4 +398,30 @@ test('PA5 booking and room API against disposable PostgreSQL', async t => {
     }
     assert.equal((await approve(p.id)).status, 200);
   });
+  await t.test('an upgraded database with missing runtime grants cannot partially change room state', async t => {
+    if (!process.env.TEST_RUNTIME_DATABASE_URL) return t.skip('Requires a distinct runtime role');
+    const r = await room('RGRANT');
+    const path = '/admin/rooms/' + r.id;
+    const usage = '/admin/availability/usage?from=2030-07-01&to=2030-07-01';
+    await expect(422, 'aa', usage + 'x');
+    await expect(404, 'aa', '/admin/rooms/' + randomUUID() + '/suspend', 'POST');
+    await expect(409, 'aa', path + '/resume', 'POST');
+    await owner.query(`REVOKE SELECT, INSERT ON public.room_suspensions FROM ${identifier}`);
+    try {
+      await assert.rejects(assertSuspensionStorage(pool), /runtime grants/);
+      const result = await request('aa', usage);
+      assert.equal(result.status, 503, JSON.stringify(result.data));
+      assert.equal(result.data.error.code, 'DATABASE_SETUP_REQUIRED');
+      const suspended = await request('aa', path + '/suspend', 'POST');
+      assert.equal(suspended.status, 503, JSON.stringify(suspended.data));
+      assert.equal((await expect(200, 'aa', '/rooms/' + r.id)).state, 'active');
+    } finally {
+      await owner.query(`GRANT SELECT, INSERT ON public.room_suspensions TO ${identifier}`);
+    }
+    await assertSuspensionStorage(pool);
+    await expect(200, 'aa', path + '/suspend', 'POST');
+    await expect(200, 'aa', path + '/resume', 'POST');
+    assert.equal((await expect(200, 'aa', '/rooms/' + r.id)).state, 'active');
+  });
+
 });

@@ -2,6 +2,7 @@ import { createApp } from './app.js';
 import { createVerifyUid } from './auth/firebase.js';
 import { createFindProfile } from './auth/users.js';
 import { readServerConfig } from './config.js';
+import { assertSuspensionStorage } from './db/booking-store.js';
 import { createPool } from './db/pool.js';
 import { Decision, fixtureProfile } from './db/decision.js';
 
@@ -17,6 +18,11 @@ async function start() {
     // Detect missing migrations and read grants before serving requests.
     await pool.query(`SELECT 1 FROM public.users, public.rooms, public.room_equipment,
       public.booking_requests, public.booking_events, public.maintenance_blocks, public.room_occupancy WHERE false`);
+    try {
+      await assertSuspensionStorage(pool);
+    } catch (error) {
+      throw new Error('Room suspension storage is not ready. Apply migration 003 and rerun scripts/grant-runtime.sql.', { cause: error });
+    }
     if (useFixture) {
       await decision.now(pool);
       await pool.query('SELECT operation FROM test_support.fault_hook WHERE false');
@@ -37,7 +43,9 @@ async function start() {
     process.once('SIGTERM', shutdown);
   } catch (error) {
     await pool.end();
-    throw new Error('Cannot read the Room4U schema. Check migrations, runtime grants, and fixture SQL for the test profile.', { cause: error });
+    const message = error instanceof Error && error.message.startsWith('Room suspension storage')
+      ? error.message : 'Cannot read the Room4U schema. Check migrations, runtime grants, and fixture SQL for the test profile.';
+    throw new Error(message, { cause: error });
   }
 }
 
