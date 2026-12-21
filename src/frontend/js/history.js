@@ -1,3 +1,4 @@
+import { allPages } from "./booking-utils.js";
 
 import { getMyRequests } from "./api.js";
 
@@ -99,22 +100,7 @@ import { getMyRequests } from "./api.js";
     `;
 
     try {
-      const pageSizeApi = 100;
-      let apiPage = 1;
-      let allItems = [];
-      let total = 0;
-
-      do {
-        const result = await getMyRequests({
-          page: apiPage,
-          pageSize: pageSizeApi
-        });
-
-        allItems.push(...(result.items || []));
-        total = result.total ?? allItems.length;
-        apiPage++;
-      } while (allItems.length < total);
-
+      const allItems = await allPages(getMyRequests);
       requests = allItems
         .map(mapRequest)
         .filter(Boolean);

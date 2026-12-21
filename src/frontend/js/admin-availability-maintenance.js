@@ -1,3 +1,4 @@
+import { allPages } from "./booking-utils.js";
 import {
   getAdminRooms,
   getRoomSchedule,
@@ -70,13 +71,13 @@ function mapMaintenanceFromApi(item) {
 async function loadAvailabilityData() {
   const [roomResult, maintenanceResult, summaryResult] =
     await Promise.all([
-      getAdminRooms({ page: 1, pageSize: 100 }),
-      getMaintenanceList({ page: 1, pageSize: 100 }),
+      allPages(getAdminRooms),
+      allPages(getMaintenanceList),
       getAvailabilitySummary()
     ]);
 
-  rooms = roomResult.items || [];
-  maintenanceSchedules = (maintenanceResult.items || [])
+  rooms = roomResult;
+  maintenanceSchedules = maintenanceResult
     .map(mapMaintenanceFromApi);
 
   availabilitySummary = summaryResult.summary || null;
@@ -116,7 +117,7 @@ function escapeHTML(value="") {
   [char]));
 }
 async function initAvailabilityPage() {
-  if (!document.querySelector(".availability-page")) return;
+  if (!document.querySelector("#calendarGrid")) return;
 
   setupTabs();
   setupEvents();
@@ -126,7 +127,7 @@ async function initAvailabilityPage() {
 
     populateRoomOptions();
     renderStatistics();
-    renderCalendar();
+    if (calendarVisible()) renderCalendar();
     renderUpcomingMaintenance();
     populateMaintenanceFilters();
     renderMaintenanceList();
@@ -211,6 +212,10 @@ function eventsForRoomDate(room, date) {
   }
 
   return events;
+}
+
+function calendarVisible() {
+  return !document.getElementById("usagePanel").classList.contains("hidden");
 }
 
 async function loadCalendarSchedules() {
@@ -628,8 +633,6 @@ async function createMaintenanceSchedule(data) {
     await loadAvailabilityData();
 
     clearScheduleCache();
-    await loadCalendarSchedules();
-
     renderAll();
 
     return {
@@ -642,7 +645,8 @@ async function createMaintenanceSchedule(data) {
 
     return {
       ok: false,
-      message: error.message || "Không thể tạo lịch bảo trì."
+      message: error.message || "Không thể tạo lịch bảo trì.",
+      conflicts: error.conflicts
     };
   }
 }
@@ -754,8 +758,6 @@ async function removeMaintenanceSchedule(id) {
     await loadAvailabilityData();
 
     clearScheduleCache();
-    await loadCalendarSchedules();
-
     renderAll();
 
     return {
@@ -774,7 +776,7 @@ async function removeMaintenanceSchedule(id) {
 
 function renderAll() {
   renderStatistics();
-  renderCalendar();
+  if (calendarVisible()) renderCalendar();
   renderUpcomingMaintenance();
   renderMaintenanceList();
 }
@@ -963,6 +965,7 @@ function setupTabs() {
     });
     document.getElementById("usagePanel").classList.toggle("hidden", target!=="usage");
     document.getElementById("maintenancePanel").classList.toggle("hidden", target!=="maintenance");
+    if (target === "usage") renderCalendar();
   }));
 }
 
@@ -996,7 +999,22 @@ function setupEvents() {
     const data = Object.fromEntries(formData.entries());
     const result = await createMaintenanceSchedule(data);
     if (!result.ok) {
-      document.getElementById("maintenanceFormError").textContent = result.message;
+      const feedback = document.getElementById("maintenanceFormError");
+      feedback.textContent = result.message;
+      for (const conflict of result.conflicts || []) {
+        const line = document.createElement("div");
+        const format = value => new Date(value).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+        line.textContent = format(conflict.startAt) + " – " + format(conflict.endAt) + " ";
+        if (conflict.bookingRequestId) {
+          const link = document.createElement("a");
+          link.href = "request-detail.html?id=" + encodeURIComponent(conflict.bookingRequestId);
+          link.textContent = "Xem yêu cầu đã duyệt";
+          line.append(link);
+        } else {
+          line.append("Lịch bảo trì");
+        }
+        feedback.append(line);
+      }
       return;
     }
     closeMaintenanceModal();

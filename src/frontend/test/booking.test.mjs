@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { allPages, canCancel, minutesOnDay, validGroupSize } from "../js/booking-utils.js";
+
+test("Admin cancels Approved and Student cancels Pending or Approved only before start", () => {
+  const start = "2030-07-02T14:00:00+07:00";
+  const at = Date.parse(start);
+  for (const role of ["Student", "Administrator"]) {
+    assert.equal(canCancel("approved", start, role, at - 1), true);
+    assert.equal(canCancel("approved", start, role, at), false);
+    assert.equal(canCancel("pending", start, role, at - 1), role === "Student");
+    for (const status of ["cancelled", "rejected"]) {
+      assert.equal(canCancel(status, start, role, at - 1), false);
+    }
+  }
+});
+
+test("lists keep filters and include records beyond 20 and 100", async () => {
+  const records = Array.from({ length: 201 }, (_, index) => index + 1);
+  const items = await allPages(async ({ page, pageSize, status }) => {
+    assert.equal(status, "all");
+    return { items: records.slice((page - 1) * pageSize, page * pageSize), total: records.length };
+  }, { status: "all" });
+  assert.deepEqual(items, records);
+  assert.deepEqual(await allPages(async () => ({ items: [], total: 0 })), []);
+  await assert.rejects(allPages(async () => ({ items: [], total: 1 })));
+});
+
+test("cross-midnight occupancy is relative to the selected Vietnam date", () => {
+  const date = "2030-07-02";
+  assert.equal(minutesOnDay("2030-07-01T16:00:00Z", date), -60);
+  assert.equal(minutesOnDay("2030-07-02T07:00:00Z", date), 840);
+  assert.equal(minutesOnDay("2030-07-02T17:00:00Z", date), 1440);
+});
+
+test("TC-04 accepts blank or a whole group size from 1 to 50", () => {
+  for (const value of ["", "1", "4", "50"]) assert.ok(validGroupSize(value));
+  for (const value of ["0", "1.5", "51", "abc"]) assert.equal(validGroupSize(value), false);
+});

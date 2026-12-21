@@ -26,9 +26,6 @@ export async function requireAuth(
     // 2. Xác nhận tài khoản và lấy role từ backend
     const profile = await getMyProfile();
 
-    // 3. Chỉ cho phép hiển thị giao diện sau khi backend xác nhận
-    document.documentElement.classList.add("auth-ready");
-
     // Giữ nguyên Firebase user, đồng thời trả thêm profile
     return {
       ...user,

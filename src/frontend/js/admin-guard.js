@@ -27,6 +27,7 @@ async function initAdminPage() {
   }
 
   // Chỉ khởi tạo giao diện sau khi xác nhận đúng role.
+  document.documentElement.classList.add("auth-ready");
   initProfileMenu(user, "admin");
 
   const pageName = document.body.dataset.page;

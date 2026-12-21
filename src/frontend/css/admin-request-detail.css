@@ -189,3 +189,5 @@
     z-index: 10;
   }
 }
+
+#processPanel[hidden] { display: none; }

@@ -1,8 +1,10 @@
+import { floorLabel, canCancel, minutesOnDay } from "./booking-utils.js";
 import {
   getRequestDetail,
   getRoomDetail,
   getRoomSchedule,
   approveRequest,
+  cancelRequest,
   rejectRequest
 } from "./api.js";
 
@@ -83,9 +85,6 @@ import {
         studentCode: data.requester?.studentCode || "—",
         phone: data.requester?.phone || "—",
         purpose: purposeLabels[data.purpose] || data.purpose,
-        rejectionReason: (data.history || []).find(
-          event => String(event.newStatus).toLowerCase() === "rejected"
-        )?.reason || ""
       };
     }
 
@@ -107,9 +106,6 @@ import {
     const [hour, minute] = String(time).split(":").map(Number);
     return hour * 60 + minute;
   }
-  function sameRoom(a, b) {
-    return String(a.roomId) === String(b.roomId);
-  }
 
    
 
@@ -124,7 +120,7 @@ import {
   set("studentPhone", request.phone || "—");
   set("studentEmail", request.email); 
   set("roomName", room.name || request.roomName);
-  set("roomFloor", `Tầng ${room.floor ?? "Chưa cập nhật"}`);
+  set("roomFloor", floorLabel(room.floor));
   set("roomCapacity", `Sức chứa: ${room.capacity ?? "—"} người`);
   set("roomAmenities", `Trang bị: ${room.equipmentDescription || "Chưa cập nhật"}`);
   set("scheduleDate", request.dateLabel);
@@ -206,12 +202,75 @@ import {
 
   function renderProcessPanel() {
     const panel = $("#processPanel");
-    if (!panel || request.status === "pending") return;
-    const rejected = request.status === "rejected";
-    panel.innerHTML = `<h2><img src="../../assets/images/icons/${rejected ? "rejected" : "approved"}.png" alt="">Thông tin xử lý</h2>
-      <div class="process-feedback ${rejected ? "error" : ""}"><strong>Yêu cầu đã được ${rejected ? "từ chối" : "duyệt"}.</strong>
-      ${rejected ? `Lý do: ${safe(request.rejectionReason || "Không có")}` : "Không thể thay đổi trạng thái này tại màn hình chi tiết."}</div>`;
+    panel.hidden = false;
+    if (request.status === "pending") return;
+    const message = document.createElement("p");
+    message.className = "process-feedback";
+    message.textContent = statusText[request.status];
+    panel.replaceChildren(message);
+    if (canCancel(request.status, request.startAt, "Administrator")) {
+      const button = document.createElement("button");
+      button.id = "cancelBooking";
+      button.type = "button";
+      button.className = "btn-danger";
+      button.textContent = "Hủy lịch đặt phòng";
+      button.addEventListener("click", () => {
+        $("#cancelBookingForm").reset();
+        set("cancelBookingError", "");
+        set("cancelBookingInfo", room.name + " · " + readableTime);
+        $("#cancelBookingDialog").showModal();
+      });
+      panel.append(button);
+    }
   }
+
+  async function refreshRequest() {
+    const updated = await getRequestDetail(request.id);
+    history = updated.history || [];
+    request = normalizeRequest(updated);
+    renderStatus();
+    renderTimeline();
+    renderProcessPanel();
+    await renderRoomSchedule();
+  }
+
+  async function refreshIfStale(error) {
+    if (error.code !== "STALE_STATE") return false;
+    $("#rejectDialog").close();
+    $("#cancelBookingDialog").close();
+    try {
+      await refreshRequest();
+      alert("Yêu cầu đã thay đổi. Trạng thái hiện tại: " + statusText[request.status]);
+    } catch {
+      location.reload();
+    }
+    return true;
+  }
+
+  $("#keepBooking").addEventListener("click", () => $("#cancelBookingDialog").close());
+  $("#cancelBookingReason").addEventListener("input", () => set("cancelBookingError", ""));
+
+  $("#cancelBookingForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const reason = $("#cancelBookingReason").value.trim();
+    if (!reason || reason.length > 250) {
+      set("cancelBookingError", "Nhập lý do hủy từ 1 đến 250 ký tự.");
+      return;
+    }
+    const confirm = $("#confirmCancelBooking");
+    confirm.disabled = true;
+    try {
+      await cancelRequest(request.id, reason);
+      $("#cancelBookingDialog").close();
+      await refreshRequest();
+    } catch (error) {
+      if (await refreshIfStale(error)) return;
+      if ($("#cancelBookingDialog").open) set("cancelBookingError", error.message);
+      else location.reload();
+    } finally {
+      confirm.disabled = false;
+    }
+  });
 
   renderStatus();
   renderTimeline();
@@ -222,8 +281,8 @@ import {
 
       if (!track || !labels) return;
 
-      const DAY_START = 7 * 60;
-      const DAY_END = 18 * 60;
+      const DAY_START = 8 * 60;
+      const DAY_END = 20 * 60;
       const TOTAL_MINUTES = DAY_END - DAY_START;
 
       track.replaceChildren();
@@ -236,19 +295,8 @@ import {
           throw new Error("Dữ liệu lịch phòng không hợp lệ.");
         }
 
-        const getMinutes = value => {
-          const parts = new Intl.DateTimeFormat("en-GB", {
-            timeZone: "Asia/Ho_Chi_Minh",
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23"
-          }).formatToParts(new Date(value));
-
-          const hour = Number(parts.find(p => p.type === "hour").value);
-          const minute = Number(parts.find(p => p.type === "minute").value);
-
-          return hour * 60 + minute;
-        };
+        const getMinutes = value =>
+          Math.max(DAY_START, Math.min(DAY_END, minutesOnDay(value, request.date)));
 
         const formatTime = value => {
           const minutes = getMinutes(value);
@@ -336,13 +384,13 @@ import {
       if ($("#scheduleHours")) {
         $("#scheduleHours").innerHTML = Array.from(
           { length: 12 },
-          (_, i) => `<span>${String(i + 7).padStart(2, "0")}:00</span>`
+          (_, i) => `<span>${String(i + 8).padStart(2, "0")}:00</span>`
         ).join("");
       }
     }
 
-  await renderRoomSchedule();
   renderProcessPanel();
+  renderRoomSchedule();
 
   // Approval confirmation and result flow.
   const approvalDialog = $("#approvalDialog");
@@ -422,7 +470,7 @@ import {
       return;
     }
 
-    const isMaintenance = conflict.type === "maintenance";
+    const isMaintenance = conflict.kind === "maintenance_block";
 
     const sectionTitle = conflictDialog?.querySelector(
       ".conflict-section-title"
@@ -444,14 +492,14 @@ import {
         : "Thông tin booking gây xung đột";
     }
 
-    set("conflictBookingCode", conflict.id);
+    set("conflictBookingCode", conflict.bookingRequestId || conflict.maintenanceBlockId);
     set(
       "conflictParticipants",
       isMaintenance ? "Không áp dụng" : `${conflict.groupSize ?? "—"} người`
     );
     set(
       "conflictBookingTime",
-      `${formatConflictTime(conflict.start_at)} – ${formatConflictTime(conflict.end_at)}`
+      `${formatConflictTime(conflict.startAt)} – ${formatConflictTime(conflict.endAt)}`
     );
     set(
       "conflictPurpose",
@@ -496,24 +544,16 @@ import {
 
         await approveRequest(request.id);
 
-        const updated = await getRequestDetail(request.id);
-
-        history = updated.history || [];
-        request = normalizeRequest(updated);
-
-        renderStatus();
-        renderTimeline();
-        renderProcessPanel();
-        await renderRoomSchedule();
-
+        await refreshRequest();
         set("approvedRequestCode", request.id);
         fillCommonSummary("successApproval");
         $("#approvalSuccessDialog")?.showModal();
 
       } catch (error) {
-        console.error("Không thể duyệt yêu cầu:", error);
+        if (await refreshIfStale(error)) return;
 
-        if (error.status === 409 && error.code === "SCHEDULE_CONFLICT") {
+        if (error.status === 409) await renderRoomSchedule();
+        if (error.code === "SCHEDULE_CONFLICT") {
           showConflictDialog(error);
         } else {
           alert(error.message || "Không thể duyệt yêu cầu. Vui lòng thử lại.");
@@ -571,24 +611,15 @@ import {
     try {
       await rejectRequest(request.id, rejectionReason);
 
-      const updated = await getRequestDetail(request.id);
-
-      history = updated.history || [];
-      request = normalizeRequest(updated);
-
       closeRejectDialog();
-      renderStatus();
-      renderTimeline();
-      renderProcessPanel();
-      await renderRoomSchedule();
-
+      await refreshRequest();
       set("rejectedRequestCode", request.id);
       fillCommonSummary("successReject");
       set("successRejectReason", rejectionReason);
       $("#rejectionSuccessDialog")?.showModal();
 
     } catch (error) {
-      console.error("Không thể từ chối yêu cầu:", error);
+      if (await refreshIfStale(error)) return;
       alert(error.message || "Không thể từ chối yêu cầu. Vui lòng thử lại.");
     } finally {
       if (button) button.disabled = false;

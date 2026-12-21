@@ -80,7 +80,7 @@
             <div class="schedule-track" id="scheduleTrack"><div class="schedule-booking" id="currentBooking"></div></div>
             <div class="schedule-booking-label" id="bookingLabel"></div>
           </section>
-          <section class="detail-panel process-panel" id="processPanel">
+          <section class="detail-panel process-panel" id="processPanel" hidden>
             <h2><img src="../../assets/images/icons/approved.png" alt="">Xử lý yêu cầu</h2>
             <div class="process-actions"><button class="approve-action" id="approveRequest" type="button"><span>✓</span> Duyệt yêu cầu</button><button class="reject-action" id="toggleReject" type="button"><span>×</span> Từ chối</button></div>
             <div class="review-guidance"><img src="../../assets/images/icon-info.png" alt=""><div><strong>Lưu ý kiểm tra trước khi duyệt</strong><p>Đảm bảo khung thời gian còn trống và không xung đột với booking đã duyệt. Sau khi duyệt, phòng sẽ được giữ chỗ cho yêu cầu này.</p></div></div>
@@ -108,6 +108,19 @@
     <button class="btn-secondary" id="cancelApproval" type="button">Hủy</button>
     <button class="btn-primary" id="confirmApproval" type="button"><span aria-hidden="true">✓</span> Xác nhận duyệt</button>
   </div>
+</dialog>
+<dialog class="workflow-dialog reject-dialog" id="cancelBookingDialog" aria-labelledby="cancelBookingTitle">
+  <form id="cancelBookingForm">
+    <h2 id="cancelBookingTitle">Hủy lịch đặt phòng</h2>
+    <p id="cancelBookingInfo"></p>
+    <label class="reject-modal-label" for="cancelBookingReason">Lý do hủy (bắt buộc)</label>
+    <textarea class="reject-modal-textarea" id="cancelBookingReason" required maxlength="250"></textarea>
+    <p id="cancelBookingError" role="alert"></p>
+    <div class="workflow-dialog-actions">
+      <button class="btn-secondary" id="keepBooking" type="button">Giữ lịch</button>
+      <button class="btn-danger" id="confirmCancelBooking" type="submit">Xác nhận hủy</button>
+    </div>
+  </form>
 </dialog>
 <dialog class="workflow-dialog reject-dialog" id="rejectDialog" aria-labelledby="rejectDialogTitle">
   <div class="workflow-dialog-head reject-head">
@@ -203,7 +216,5 @@
   <script type="module" src="../../js/admin-guard.js"></script>
  
   <script type="module" src="../../js/logout.js"></script>
-  <script type="module" src="../../js/admin-request-detail.js"></script>
-
 </body>
 </html>

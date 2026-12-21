@@ -2,7 +2,7 @@
 
 **Mục đích:** Bàn giao đường dẫn màn hình (routes) và bộ chọn phần tử giao diện (locators) cho thành viên phụ trách viết Playwright test.
 
-**Nguồn đối chiếu:** `frontend(5).zip`. Các route và ID dưới đây được đối chiếu với HTML/JavaScript trong ZIP. Đây là tài liệu bàn giao frontend mock, không phải cam kết rằng các luồng nghiệp vụ đã kết nối API thật.
+Dùng cùng [hướng dẫn chạy local](README.md), backend #77 và fixture #79.
 
 ---
 
@@ -33,12 +33,12 @@ Không cố định port nếu Live Server của máy đang dùng port khác. Tr
 |---|---|---|
 | S01 – Login | `/index.html` | Trang đăng nhập chung |
 | S02 – Student Room Search | `/pages/student/room-search.html` | Tìm/lọc phòng |
-| S02 – Room Availability | `/pages/student/room-availability.html?room=R01&date=YYYY-MM-DD` | Lịch khả dụng theo phòng và ngày |
+| S02 – Room Availability | `/pages/student/room-availability.html?room=<uuid>&date=YYYY-MM-DD` | Lịch khả dụng theo phòng và ngày |
 | S04 – Student My Requests | `/pages/student/my-requests.html` | Danh sách yêu cầu của Student |
 | S04 – Student Request Detail | `/pages/student/request-detail.html?id=<request-id>` | Chi tiết yêu cầu; cần ID hợp lệ trong dữ liệu |
 | Student History | `/pages/student/history.html` | Lịch sử yêu cầu |
 | S05 – Admin Request Queue | `/pages/admin/request-management.html` | Hàng đợi yêu cầu |
-| S06 – Admin Request Detail | `/pages/admin/request-detail.html?id=<request-id>` | Chi tiết yêu cầu; cần ID hợp lệ trong mock data |
+| S06 – Admin Request Detail | `/pages/admin/request-detail.html?id=<request-id>` | Chi tiết yêu cầu; cần ID hợp lệ trong API |
 | S07 – Admin Room Management | `/pages/admin/room-management.html` | Quản lý phòng |
 | S08 – Admin Availability & Maintenance | `/pages/admin/availability-maintenance.html` | Khả dụng và bảo trì |
 
@@ -47,7 +47,7 @@ Không cố định port nếu Live Server của máy đang dùng port khác. Tr
 ```text
 {BASE_URL}/index.html
 {BASE_URL}/pages/student/room-search.html
-{BASE_URL}/pages/student/room-availability.html?room=R01&date=2026-12-15
+{BASE_URL}/pages/student/room-availability.html?room=<uuid>&date=2030-07-02
 {BASE_URL}/pages/student/my-requests.html
 {BASE_URL}/pages/admin/request-management.html
 {BASE_URL}/pages/admin/request-detail.html?id=RQ-1024
@@ -55,7 +55,7 @@ Không cố định port nếu Live Server của máy đang dùng port khác. Tr
 
 **Lưu ý về query parameters:**
 
-- Trang lịch phòng nhận `room` và `date`. Dùng mã phòng có trong mock data; `R01` là ví dụ.
+- Trang lịch phòng nhận `room` và `date`. Dùng UUID phòng do API trả về.
 - Trang chi tiết yêu cầu nhận `id`. Không mặc định `RQ-1024` luôn tồn tại; hãy lấy ID thực tế từ fixture/danh sách đang hiển thị.
 - Nếu test bắt đầu từ trang trước và click vào một dòng/phòng, ưu tiên đi theo thao tác giao diện thay vì tự ghép URL chi tiết.
 
@@ -116,7 +116,7 @@ Các ID `#R01`, `#R02`, ... có xuất hiện trong HTML cho các phòng demo. T
 
 ### 4.2. S02/S03 – Room Availability và Booking Request
 
-Trang: `pages/student/room-availability.html?room=R01&date=YYYY-MM-DD`
+Trang: `pages/student/room-availability.html?room=<uuid>&date=YYYY-MM-DD`
 
 | Thành phần | Locator |
 |---|---|
@@ -176,7 +176,7 @@ Nếu cần chọn một slot cụ thể, nên dùng accessible name/text hiển
 | Nút quay lại chỉnh sửa | `#s03ReviewAgain` |
 | Nút xác nhận gửi | `#s03ConfirmSubmit` |
 | Dialog thành công | `#s03SuccessDialog` |
-| Mã yêu cầu demo | `#s03SuccessRequestId` |
+| UUID yêu cầu | `#s03SuccessRequestId` |
 | Nút đến My Requests | `#s03GoToRequests` |
 | Nút đóng thông báo thành công | `#s03SuccessClose` |
 
@@ -367,6 +367,16 @@ Trang: `pages/admin/request-detail.html?id=<request-id>`
 | Hủy thao tác | `#cancelReject` |
 | Xác nhận từ chối | `#confirmReject` |
 
+#### Hủy lịch đã duyệt trước giờ bắt đầu
+
+| Thao tác | Locator |
+|---|---|
+| Mở hộp thoại | `#cancelBooking` |
+| Lý do bắt buộc | `#cancelBookingReason` |
+| Xác nhận | `#confirmCancelBooking` |
+| Lỗi | `#cancelBookingError` |
+| Trạng thái sau hủy | `#requestStatus.cancelled` |
+
 #### Kết quả và xung đột
 
 | Thành phần | Locator |
@@ -466,110 +476,38 @@ Trang: `pages/admin/availability-maintenance.html`
 
 ---
 
-## 8. Ví dụ Playwright
+## 8. Kiểm tra với DS-FUNC
 
-### 8.1. Mở trang Student Room Search
-
-```js
-await page.goto(`${BASE_URL}/pages/student/room-search.html`);
-await expect(page.locator("#roomSearchForm")).toBeVisible();
-await expect(page.locator("#roomGrid")).toBeVisible();
-```
-
-### 8.2. Điền form booking
+Đặt `baseURL` của Playwright theo origin frontend và `timezoneId` là `Asia/Ho_Chi_Minh`. Dùng phiên riêng cho S-A, A-A và A-B. Trước lần điều hướng đầu tiên của mỗi phiên, đặt đồng hồ cùng thời điểm với `test_support.clock.fixed_at`. Ví dụ cho T0 lúc 08 giờ ngày 01/07/2030 tại Việt Nam.
 
 ```js
-await page.goto(
-  `${BASE_URL}/pages/student/room-availability.html?room=R01&date=2026-12-15`
-);
-
-await page.locator("#sendBookingRequest").click();
-await expect(page.locator("#s03BookingDialog")).toBeVisible();
-
-await page.locator("#s03Participants").fill("2");
-await page.locator("#s03Start").fill("10:00");
-await page.locator("#s03Duration").selectOption("60");
-await page.locator("#s03Purpose").fill("Group study");
+await page.clock.setFixedTime(new Date("2030-07-01T01:00:00Z"));
 ```
 
-Lưu ý: Giá trị option thực tế của `#s03Duration` phải được xác nhận trong HTML; ví dụ `"60"` chỉ dùng nếu option có `value="60"`.
-
-### 8.3. Mở Admin Request Queue
+Sau khi đăng nhập Student, dùng UUID phòng còn trống từ fixture cho `roomId`.
 
 ```js
-await page.goto(`${BASE_URL}/pages/admin/request-management.html`);
-await expect(page.locator("#requestTableBody")).toBeVisible();
+await page.goto("/pages/student/room-search.html");
+await page.fill("#peopleCount", "4");
+await page.fill("#usageDate", "2030-07-02");
+await page.locator("#usageDate").dispatchEvent("change");
+await page.locator('.room-calendar-button[data-room-id="' + roomId + '"]').click();
+await page.locator(".schedule-slot.is-free").first().click();
+await page.click("#sendBookingRequest");
+await page.selectOption("#s03Start", "14:00");
+await page.selectOption("#s03Purpose", "GROUP_STUDY");
+await page.fill("#s03Participants", "4");
+await page.click("#s03Form [type=submit]");
+await page.click("#s03ConfirmSubmit");
+await page.waitForSelector("#s03SuccessDialog[open]");
+const requestId = await page.textContent("#s03SuccessRequestId");
 ```
 
-### 8.4. Mở trang chi tiết Admin
+## 9. Đối chiếu giữa các phiên
 
-```js
-await page.goto(
-  `${BASE_URL}/pages/admin/request-detail.html?id=${encodeURIComponent(requestId)}`
-);
-await expect(page.locator("#requestStatus")).toBeVisible();
-```
-
-`requestId` phải là ID thực tế có trong mock data.
-
----
-
-## 9. Luồng mock đề xuất để kiểm thử
-
-### Student
-
-1. Mở S01 Login.
-2. Đăng nhập bằng tài khoản test theo cấu hình môi trường.
-3. Mở S02 Room Search.
-4. Tìm phòng theo ngày/số người.
-5. Chọn phòng và mở S02 Room Availability.
-6. Chọn khung giờ còn trống.
-7. Điền form S03.
-8. Kiểm tra xác nhận và kết quả gửi yêu cầu demo.
-
-### Admin
-
-1. Mở S05 Admin Request Queue.
-2. Chọn một yêu cầu Pending trong mock data.
-3. Mở S06 Request Detail.
-4. Kiểm tra thông tin yêu cầu và lịch phòng.
-5. Thử approve với yêu cầu không xung đột.
-6. Thử trường hợp xung đột nếu fixture có dữ liệu tương ứng.
-7. Thử reject và kiểm tra validation lý do.
-
-**Quan trọng:** Trong source ZIP được kiểm tra, các thao tác booking và xử lý yêu cầu Student/Admin đang dựa trên mock data ở frontend. Không được diễn giải kết quả mock thành dữ liệu đã lưu trong PostgreSQL hoặc API backend.
-
----
-
-## 10. Locator cần xác nhận/bổ sung trước khi viết test ổn định
-
-1. **Nút Login:** source có class `.login-button`; nếu có thể, thêm ID ổn định như `#loginButton` hoặc `data-testid="login-submit"`.
-2. **Room cards và nút mở lịch:** một số ID phòng như `R01` xuất hiện lặp. Nên thêm `data-testid="room-card-R01"` và `data-testid="room-availability-R01"` cho phần tử tương ứng.
-3. **Các slot lịch:** bổ sung `data-testid="time-slot"` và `data-start-time="10:00"` (hoặc một quy ước thống nhất) để chọn slot chính xác.
-4. **Nút thao tác trong từng dòng Admin:** bổ sung `data-testid` gắn với request ID, ví dụ `data-testid="open-request-RQ-1024"`.
-5. **Thông báo trạng thái:** cân nhắc thêm `role="status"` cho thông báo thành công và `role="alert"` cho lỗi để Playwright có thể kiểm tra theo accessibility role.
-6. **Tab trạng thái:** xác nhận giá trị `data-status-filter` trong HTML trước khi dùng selector theo trạng thái cụ thể.
-
-Không thay đổi ID/class chỉ để khớp tài liệu nếu điều đó làm ảnh hưởng code hiện tại; cập nhật tài liệu sau khi selector thực tế thay đổi.
-
----
-
-## 11. Quy tắc bàn giao cho người viết Playwright
-
-- Dùng đúng branch/commit frontend mới nhất.
-- Dùng base URL của môi trường test, không hard-code port Live Server nếu có thể cấu hình bằng biến môi trường.
-- Dùng ID, `data-testid`, accessible role/name; tránh selector theo vị trí CSS.
-- Dùng request ID/room ID có thật trong mock fixture.
-- Không phụ thuộc thứ tự dòng trong bảng nếu có thể định danh theo mã yêu cầu.
-- Không ghi mật khẩu, Firebase ID token hoặc thông tin xác thực vào test source/PR.
-- Khi đổi HTML làm thay đổi ID/class/data attribute, cập nhật file này và báo cho người phụ trách test.
-- Đính kèm ảnh/video luồng mock vào PR theo tiêu chí bàn giao.
-
----
-
-## 12. Trạng thái và giới hạn
-
-- Routes và các ID được liệt kê dựa trên source HTML trong `frontend`.
-- Một số selector động/class/data attribute cần được xác nhận trên DOM khi chạy thật.
-- File này là tài liệu hỗ trợ bàn giao và viết test; không thay thế việc chạy Playwright để xác nhận locator hoạt động.
-- Các luồng mock không chứng minh API nghiệp vụ đã tích hợp. 
+1. Nhập 1.5 vào `#peopleCount` và kiểm tra `#groupSizeError` trước khi thử số nguyên hợp lệ.
+2. Hai Admin cùng mở yêu cầu qua `.view-detail[data-request-id="<uuid>"]`. Cả hai bấm `#approveRequest`. A-A xác nhận ở `#confirmApproval`, sau đó A-B xác nhận. Kiểm tra HTTP 409 ở phiên sau và trạng thái đã duyệt sau khi đóng thông báo.
+3. Tạo bảo trì trùng lịch đã duyệt. Kiểm tra liên kết `#maintenanceFormError a` mở đúng yêu cầu.
+4. Admin hủy lịch và nhập lý do. Student tải lại lịch, kiểm tra khung giờ trống, lịch sử và lý do tại `#rejectionReasonText`.
+5. Tạo rồi gỡ bảo trì trong cùng khoảng giờ. Sau mỗi thao tác tải lại lịch Student để đối chiếu `.schedule-slot.is-maintenance`.
+6. Ghi lại UUID yêu cầu, thời điểm fixture, kết quả API và ảnh trạng thái UI. Che thông tin đăng nhập và token khi chia sẻ bằng chứng.

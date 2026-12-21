@@ -1,3 +1,5 @@
+import { mapRoom } from "./room-mapper.js";
+import { floorLabel } from "./booking-utils.js";
 import { amenityLabels } from "./mock-data.js";
 import {
   getAdminRooms,
@@ -22,7 +24,7 @@ import {
 
   let roomLoadRequestId = 0;
 
-  function normalizeRoom(room, index) {
+  function normalizeRoom(room) {
     const equipmentMap = {
       WHITEBOARD: "whiteboard",
       DISPLAY_SCREEN: "screen",
@@ -48,7 +50,7 @@ import {
         .map(code => equipmentMap[code])
         .filter(Boolean),
       description: room.description || "Chưa có mô tả.",
-      image: `../../assets/images/rooms/room-r0${(index % 8) + 1}.jpg`,
+      image: mapRoom(room).image,
       imageAlt: `Không gian ${room.name || room.code}`
     };
   }
@@ -257,7 +259,7 @@ import {
         <td>
           <span class="room-table-meta">
             ${getIcon("stairs.png")}
-            Tầng ${room.floor}
+            ${escapeHTML(floorLabel(room.floor))}
           </span>
         </td>
 
@@ -337,7 +339,7 @@ import {
           <div class="room-detail-meta">
             <span>
               ${getIcon("stairs.png")}
-              Tầng ${room.floor}
+              ${escapeHTML(floorLabel(room.floor))}
             </span>
 
             <span>
@@ -401,7 +403,7 @@ import {
     $("#formRoomCode").value = room?.code || "";
     $("#formRoomCode").disabled = Boolean(room);
     $("#formRoomName").value = room?.name || "";
-    $("#formFloor").value = String(room?.floor || 1);
+    $("#formFloor").value = room ? room.floor : "Tầng 1";
     $("#formCapacity").value = room?.capacity || 6; 
     document.querySelectorAll(".amenity-field input").forEach(input => {
       input.checked = Boolean(room?.amenities?.includes(input.value));
@@ -432,11 +434,7 @@ import {
       name,
       floor: $("#formFloor").value || null,
       capacity,
-      equipmentCodes,
-      description: id
-        ? rooms.find(room => room.backendId === id)?.description || null
-        : "Phòng học nhóm mới được thêm vào hệ thống.",
-      photoRef: null
+      equipmentCodes
     };
     try {
       if (id) {

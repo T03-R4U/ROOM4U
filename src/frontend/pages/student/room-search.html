@@ -80,7 +80,7 @@
 
         <!-- SEARCH FORM -->
         <section class="room-search-panel" aria-label="Thông tin tìm kiếm phòng">
-          <form id="roomSearchForm" class="room-search-form">
+          <form novalidate id="roomSearchForm" class="room-search-form">
             <div class="search-field date-search-field">
               <label for="usageDate">Ngày sử dụng</label>
               <div class="search-input-wrap">
@@ -95,15 +95,8 @@
               <div class="search-input-wrap">
                 <img src="../../assets/images/icons/users.png" class="field-icon-image"
                      alt="" width="22" height="22">
-                <select id="peopleCount" name="peopleCount">
-                  <option value="">Bất kỳ</option>
-                  <option value="2">2 người</option>
-                  <option value="4">4 người</option>
-                  <option value="6">6 người</option>
-                  <option value="8">8 người</option>
-                  <option value="12">12 người</option>
-                  <option value="13">Trên 12 người</option>
-                </select>
+                <input type="number" id="peopleCount" name="peopleCount" min="1" max="50" step="1"
+                       placeholder="Bất kỳ" aria-describedby="groupSizeError">
               </div>
             </div>
 
@@ -113,6 +106,7 @@
               <span>Tìm phòng</span>
             </button>
           </form>
+          <p id="groupSizeError" role="alert" hidden></p>
         </section>
 
         <!-- FILTERS + ROOM LIST -->
@@ -184,6 +178,10 @@
               <label class="filter-option">
                 <input type="checkbox" name="amenity" value="air-conditioning">
                 <span>Điều hòa</span>
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" name="amenity" value="wifi">
+                <span>Wi-Fi</span>
               </label>
             </fieldset>
           </aside>

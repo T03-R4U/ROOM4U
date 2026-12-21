@@ -26,6 +26,7 @@ async function initStudentPage() {
     return;
   }
 
+  document.documentElement.classList.add("auth-ready");
   initProfileMenu(user, "student");
 
   const pageName = document.body.dataset.page;

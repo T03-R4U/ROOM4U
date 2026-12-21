@@ -1,14 +1,11 @@
  
 // Room4U S02.2 – Room Availability
-import {
-    getRoomById,
-    amenityLabels
-} from "./mock-data.js";
- 
-import { getRoomsForSearch } from "./room-repository.js"; 
-
+import { amenityLabels } from "./mock-data.js";
+import { mapRoom } from "./room-mapper.js";
+import { floorLabel, minutesOnDay } from "./booking-utils.js";
 import {
   createRequest,
+  getRoomDetail,
   getRoomSchedule
 } from "./api.js";
  
@@ -20,21 +17,9 @@ import {
   const params = new URLSearchParams(window.location.search);
   const roomId = params.get("room");
 
-  const today = new Date();
-  const fallbackDate = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0")
-  ].join("-");
-
   let room = null;
-
   try {
-    const rooms = await getRoomsForSearch({
-      date: params.get("date") || fallbackDate
-    });
-
-    room = rooms.find(item => item.id === roomId) || null;
+    if (roomId) room = mapRoom(await getRoomDetail(roomId));
   } catch (error) {
     console.error("[S02.2] Không thể tải danh sách phòng:", error);
   }
@@ -78,7 +63,7 @@ import {
   $("#availabilityRoomName").textContent = room.name;
   $("#availabilityCapacity").textContent = `${room.capacity} người`;
   $("#availabilityAmenities").textContent = room.amenities.map(x => amenityLabels[x] || x).join(", ");
-  $("#availabilityFloor").textContent = `Tầng ${room.floor}`;
+  $("#availabilityFloor").textContent = floorLabel(room.floor);
   const roomStatusConfig = {
       active: {
           label: "Hoạt động",
@@ -150,12 +135,9 @@ import {
 
     // Chuyển timestamp ISO thành số phút trong ngày theo giờ địa phương.
     const events = response.intervals.map(item => {
-      const startDate = new Date(item.startAt);
-      const endDate = new Date(item.endAt);
-
       return {
-        start: startDate.getHours() * 60 + startDate.getMinutes(),
-        end: endDate.getHours() * 60 + endDate.getMinutes(),
+        start: minutesOnDay(item.startAt, date),
+        end: minutesOnDay(item.endAt, date),
         status: item.type === "maintenance_block"
           ? "maintenance"
           : "booked",
@@ -313,6 +295,8 @@ import {
 
     try {
       const slots = await loadSchedule(date);
+      if (date !== dateInput.value) return;
+      refreshRoomStatus();
       renderRows(slots);
     } catch (error) {
       console.error("[S02.2] Không thể tải lịch phòng:", error);
@@ -405,7 +389,7 @@ import {
     $("#s03RoomName").textContent = room.name;
     $("#s03RoomCapacity").textContent = `${room.capacity} người`;
     $("#s03RoomAmenities").textContent = room.amenities.map(x => amenityLabels[x] || x).join(", ");
-    $("#s03RoomFloor").textContent = `Tầng ${room.floor}`;
+    $("#s03RoomFloor").textContent = floorLabel(room.floor);
     $("#s03RoomStatus").textContent = room.status === "active" ? "Hoạt động" : "Tạm ngưng";
     $("#s03RoomStatus").style.display = room.status === "active" ? "" : "none";
     $("#s03Participants").max = String(room.capacity);
@@ -460,7 +444,7 @@ import {
     const dateValue = s03Date.value;
     const startValue = s03Start.value;
     const durationValue = Number(s03Duration.value);
-    const startDateTime = new Date(`${dateValue}T${startValue}:00`);
+    const startDateTime = new Date(`${dateValue}T${startValue}:00+07:00`);
     const now = new Date();
     const participants = Number($("#s03Participants").value);
     const purpose = $("#s03Purpose").value;
@@ -471,6 +455,9 @@ import {
     }
     if (!startValue || startDateTime <= now) {
       errors.start.textContent = "Giờ bắt đầu phải sau thời điểm hiện tại."; valid = false;
+    } else if (+startDateTime > +now + 7 * 86400000) {
+      errors.start.textContent = "Thời điểm bắt đầu không được quá 7 ngày kể từ hiện tại.";
+      valid = false;
     } else if (toMinutes(startValue) % 30 !== 0 || toMinutes(startValue) < 8*60 || toMinutes(startValue) >= 20*60) {
       errors.start.textContent = "Chọn giờ bắt đầu theo mốc 30 phút, từ 08:00 đến trước 20:00."; valid = false;
     }
@@ -525,31 +512,9 @@ import {
     return `${day}/${month}/${year}`;
   }
 
-  // Tạo mã yêu cầu duy nhất
-  function generateRequestId() {
-    const now = new Date();
-
-    const date = [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, "0"),
-      String(now.getDate()).padStart(2, "0")
-    ].join("");
-
-    const random = Math.random()
-      .toString(36)
-      .slice(2, 7)
-      .toUpperCase();
-
-    return `REQ-${date}-${random}`;
-  }
- 
-
-  
-  
   $("#s03ConfirmSubmit").addEventListener("click", async () => {
     const submitButton = $("#s03ConfirmSubmit");
 
-    const now = new Date();
     const date = s03Date.value;
     const start = s03Start.value;
     const durationMinutes = Number(s03Duration.value);
@@ -610,7 +575,7 @@ import {
       closeBookingForm();
       successDialog.showModal();
 
-      console.info("Room4U API request created:", response);
+      submissionKey = null;
 
     } catch (error) {
       console.error("Không thể gửi yêu cầu đặt phòng:", error);
@@ -633,25 +598,6 @@ import {
   });
   $("#s03GoToRequests").addEventListener("click", () => {
     window.location.href = "./my-requests.html?demo=1";
-  });
-
-  $("[data-action='profile-menu']")?.addEventListener("click", () => {
-    const name = $("[data-user-name]")?.textContent?.trim() || "Nguyễn Văn A";
-    const role = $("[data-user-role]")?.textContent?.trim() || "Sinh viên";
-    window.alert(`Tài khoản: ${name}\nVai trò: ${role}`);
-  });
-  $("[data-action='logout']")?.addEventListener("click", () => {
-    if (window.confirm("Bạn có chắc chắn muốn đăng xuất?")) window.location.href = "../../index.html";
-  });
-
-  // Cập nhật lịch khi Admin thay đổi trạng thái phòng hoặc lịch bảo trì.
-  window.addEventListener("storage", event => {
-      if (
-          event.key === "room4u_rooms_demo_v1" ||
-          event.key === "room4u_s08_maintenance_v1"
-      ) {
-          refreshSchedule();
-      }
   });
 
   // Cập nhật khi quay lại trang Student.

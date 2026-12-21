@@ -4,6 +4,13 @@ import { getIdToken } from "./auth.js";
 function resolveApiBaseUrl() {
     const hostname = window.location.hostname;
 
+    // Cho phép cấu hình riêng nếu có môi trường khác.
+    const customUrl = window.ROOM4U_API_BASE_URL;
+
+    if (customUrl) {
+        return customUrl.replace(/\/+$/, "");
+    }
+
     // Local development.
     if (
         hostname === "localhost" ||
@@ -15,13 +22,6 @@ function resolveApiBaseUrl() {
     // Staging trên Vercel.
     if (hostname === "room4u-staging.vercel.app") {
         return "https://room4u-staging-api.onrender.com";
-    }
-
-    // Cho phép cấu hình riêng nếu có môi trường khác.
-    const customUrl = window.ROOM4U_API_BASE_URL;
-
-    if (customUrl) {
-        return customUrl.replace(/\/+$/, "");
     }
 
     throw new Error(

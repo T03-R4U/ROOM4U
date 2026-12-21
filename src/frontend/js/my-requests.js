@@ -1,3 +1,4 @@
+import { allPages, canCancel } from "./booking-utils.js";
 import {
   getMyRequests,
   getRequestDetail,
@@ -93,12 +94,8 @@ import {
     render();
 
     try {
-      const response = await getMyRequests({
-        page: 1,
-        pageSize: 100
-      });
-
-      requests = (response.items || []).map(normalizeRequest);
+      const items = await allPages(getMyRequests);
+      requests = items.map(normalizeRequest);
     } catch (error) {
       loadError = error.message || "Không thể tải danh sách yêu cầu.";
       requests = [];
@@ -175,7 +172,7 @@ import {
           <td data-label="Phòng">${escapeHTML(item.roomCode || item.roomId)}</td>
           <td data-label="Ngày sử dụng">${escapeHTML(item.dateLabel || item.date)}</td>
           <td data-label="Mục đích">${escapeHTML(item.purpose)}</td>
-          <td data-label="Trạng thái"><span class="request-status ${statusClass(item.status)}"><img src="../../assets/images/icons/${item.status === "pending" ? "pending" : item.status === "approved" ? "approved" : "rejected"}.png" alt="" class="s04-status-icon"> ${statusText(item.status)}</span></td>
+          <td data-label="Trạng thái"><span class="request-status ${statusClass(item.status)}"><img src="../../assets/images/icons/${item.status === "pending" ? "pending" : item.status === "approved" ? "approved" : item.status === "cancelled" ? "icon-cancelled" : "rejected"}.png" alt="" class="s04-status-icon"> ${statusText(item.status)}</span></td>
           <td data-label="Thao tác"><a class="view-request-button" href="request-detail.html?id=${encodeURIComponent(item.id)}">Xem chi tiết <img src="../../assets/images/icons/chevron-right.png" alt=""></a></td>
         </tr>`).join("");
 
@@ -272,7 +269,7 @@ import {
         const iconName =
           status === "pending" ? "pending" :
           status === "approved" ? "approved" :
-          status === "rejected" ? "rejected" : "cancelled";
+          status === "rejected" ? "rejected" : "icon-cancelled";
 
         statusEl.className =
           `request-status ${statusClass(status)}`;
@@ -303,20 +300,12 @@ import {
       set("#detailPurpose", purpose);
       set("#detailDescription", item.note || purpose);
 
-      // Lý do từ chối lấy từ lịch sử xử lý
-      const rejection = (item.history || []).find(
-        event => String(event.newStatus || "").toLowerCase() === "rejected"
-      );
-
-      const rejectionSection = document.getElementById("rejectionReasonSection");
-      const rejectionText = document.getElementById("rejectionReasonText");
-
-      if (rejectionSection && rejectionText) {
-        rejectionSection.hidden = status !== "rejected";
-        rejectionText.textContent =
-          status === "rejected"
-            ? rejection?.reason || "Không có thông tin lý do từ chối."
-            : "";
+      const reasonSection = document.getElementById("rejectionReasonSection");
+      const event = item.history?.find(entry => entry.newStatus === item.status);
+      if (reasonSection && (status === "rejected" || status === "cancelled")) {
+        reasonSection.hidden = !event?.reason;
+        reasonSection.querySelector("h3").textContent = status === "rejected" ? "Lý do từ chối" : "Lý do hủy";
+        set("#rejectionReasonText", event?.reason);
       }
 
       // Thông tin phòng
@@ -358,18 +347,18 @@ import {
       const dialog = document.getElementById("cancelConfirmDialog");
       const confirmButton = document.getElementById("confirmCancelButton");
 
-      const canCancel = status === "pending";
+      const cancellable = canCancel(status, item.startAt, "Student");
 
       if (cancelButton) {
-        cancelButton.disabled = !canCancel;
-        cancelButton.hidden = !canCancel;
+        cancelButton.disabled = !cancellable;
+        cancelButton.hidden = !cancellable;
 
-        if (dialog && canCancel) {
+        if (dialog && cancellable) {
           cancelButton.addEventListener("click", () => dialog.showModal());
         }
       }
 
-      if (confirmButton && dialog && canCancel) {
+      if (confirmButton && dialog && cancellable) {
         confirmButton.addEventListener("click", async event => {
           event.preventDefault();
 
@@ -385,6 +374,7 @@ import {
               : "my-requests.html";
           } catch (error) {
             alert(error.message || "Không thể hủy yêu cầu.");
+            if (error.code === "STALE_STATE") location.reload();
           } finally {
             confirmButton.disabled = false;
           }

@@ -1,3 +1,4 @@
+import { floorLabel, validGroupSize } from "./booking-utils.js";
 
 // Room4U - S02: Room Search & Calendar
 import { getRoomsForSearch } from "./room-repository.js";
@@ -123,7 +124,7 @@ import { createCalendar } from "./components/calendar.js";
         },
         {
           icon: "location.png",
-          text: `Tầng ${room.floor}`
+          text: floorLabel(room.floor)
         }
       ];
 
@@ -147,11 +148,8 @@ import { createCalendar } from "./components/calendar.js";
       action.type = "button";
       action.className = "room-calendar-button";
       action.dataset.roomId = room.id;
-      action.disabled = room.status !== "active";
-
-      action.textContent = room.status === "suspended" || room.status === "maintenance" || room.status === "under_maintenance"
-          ? "Không khả dụng"
-          : "Xem lịch trống";
+      action.disabled = room.status === "suspended";
+      action.textContent = action.disabled ? "Tạm ngưng" : "Xem lịch phòng";
 
       body.append(heading, meta, action);
       card.append(imageWrap, body);
@@ -178,7 +176,18 @@ import { createCalendar } from "./components/calendar.js";
   function applyFilters() {
     const ranges = selectedValues("capacity");
     const amenities = selectedValues("amenity");
-    const requestedPeople = Number(peopleSelect?.value || 0);
+    const invalid = peopleSelect.validity.badInput || !validGroupSize(peopleSelect.value);
+    const feedback = $("#groupSizeError");
+    feedback.hidden = !invalid;
+    feedback.textContent = invalid ? "Số người phải là số nguyên từ 1 đến 50." : "";
+    peopleSelect.setAttribute("aria-invalid", String(invalid));
+    roomGrid.hidden = invalid;
+    if (invalid) {
+      resultCount.textContent = "";
+      emptyMessage.hidden = true;
+      return;
+    }
+    const requestedPeople = Number(peopleSelect.value);
 
     let visible = 0;
 
@@ -240,6 +249,11 @@ import { createCalendar } from "./components/calendar.js";
   searchForm?.addEventListener("submit", event => {
     event.preventDefault();
 
+    if (!searchForm.checkValidity()) {
+      applyFilters();
+      searchForm.reportValidity();
+      return;
+    }
     const date = dateInput?.value;
 
     if (!date) {
@@ -254,7 +268,7 @@ import { createCalendar } from "./components/calendar.js";
     }
   });
 
-  peopleSelect?.addEventListener("change", applyFilters);
+  peopleSelect.addEventListener("input", applyFilters);
   $$('input[name="capacity"], input[name="amenity"]').forEach(input =>
     input.addEventListener("change", applyFilters)
   );
@@ -265,12 +279,6 @@ import { createCalendar } from "./components/calendar.js";
       const params = new URLSearchParams({ room: button.dataset.roomId, date: selectedDate });
       window.location.href = `room-availability.html?${params.toString()}`;
     }
-  });
-
-  $("[data-action='profile-menu']")?.addEventListener("click", () => {
-    const name = $("[data-user-name]")?.textContent?.trim() || "Nguyễn Văn A";
-    const role = $("[data-user-role]")?.textContent?.trim() || "Sinh viên";
-    window.alert(`Tài khoản: ${name}\nVai trò: ${role}`);
   });
 
   async function loadRooms(date = selectedDate) {
@@ -323,13 +331,6 @@ import { createCalendar } from "./components/calendar.js";
       }
     }
   }
-
-  // Đồng bộ trạng thái phòng khi Admin thay đổi ở tab khác.
-  window.addEventListener("storage", event => {
-    if (event.key === "room4u_rooms_demo_v1") {
-      loadRooms(selectedDate);
-    }
-  });
 
   // Tải lại dữ liệu khi quay lại tab Student.
   window.addEventListener("pageshow", () => loadRooms(selectedDate));

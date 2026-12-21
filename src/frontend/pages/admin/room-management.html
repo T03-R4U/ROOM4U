@@ -72,9 +72,9 @@
               <label class="room-select">
                 <select id="floorFilter" aria-label="Lọc tầng">
                   <option value="all">Tất cả tầng</option>
-                  <option value="1">Tầng 1</option>
-                  <option value="2">Tầng 2</option>
-                  <option value="3">Tầng 3</option>
+                  <option value="Tầng 1">Tầng 1</option>
+                  <option value="Tầng 2">Tầng 2</option>
+                  <option value="Tầng 3">Tầng 3</option>
                 </select>
               </label>
               <label class="room-select">
@@ -150,11 +150,7 @@
       <div class="form-two-col">
         <label class="form-field">
           <span>Tầng</span>
-          <select id="formFloor">
-            <option value="1">Tầng 1</option>
-            <option value="2">Tầng 2</option>
-            <option value="3">Tầng 3</option>
-          </select>
+          <input id="formFloor" maxlength="250" placeholder="VD: Tầng 2">
         </label>
         <label class="form-field">
           <span>Sức chứa</span>
@@ -218,7 +214,6 @@
 
   
   <script type="module" src="../../js/admin-guard.js"></script>
-  <script type="module" src="../../js/admin-room-management.js"></script>
   <script type="module" src="../../js/logout.js"></script>
   
 </body>

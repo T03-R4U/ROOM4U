@@ -1,3 +1,4 @@
+import { allPages } from "./booking-utils.js";
 
 import {
     mockRooms,
@@ -7,7 +8,6 @@ import { mapRooms } from "./room-mapper.js";
 import { getRooms } from "./api.js";
 import { getRoomsWithStatus } from "./room-store.js";
 
-// Giữ mock cho đến khi backend có dữ liệu và sẵn sàng tích hợp.
 const ROOM_DATA_SOURCE = "api";
 
 export async function getRoomsForSearch(params = {}) {
@@ -66,19 +66,6 @@ async function getMockRooms(params = {}) {
 }
 
 async function getApiRooms(params = {}) {
-    const response = await getRooms({
-        date: params.date,
-        page: params.page || 1,
-        pageSize: params.pageSize || 20,
-        groupSize: params.groupSize,
-        equipmentCodes: params.equipmentCodes
-    });
-
-    if (!response || !Array.isArray(response.items)) {
-        throw new Error(
-            "API danh sách phòng không trả về dữ liệu items hợp lệ."
-        );
-    }
-
-    return mapRooms(response.items, "api");
+    const rooms = await allPages(getRooms, params);
+    return mapRooms(rooms, "api");
 }

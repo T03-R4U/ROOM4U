@@ -1,3 +1,4 @@
+import { allPages } from "./booking-utils.js";
 import { getAdminRequests } from "./api.js";
 
 
@@ -177,13 +178,8 @@ import { getAdminRequests } from "./api.js";
     render();
 
     try {
-      const response = await getAdminRequests({
-        status: "all",
-        page: 1,
-        pageSize: 100
-      });
-
-      requests = (response.items || []).map(normalizeRequest);
+      const items = await allPages(getAdminRequests, { status: "all" });
+      requests = items.map(normalizeRequest);
     } catch (error) {
       loadError = error.message || "Không thể tải danh sách yêu cầu.";
       requests = [];
