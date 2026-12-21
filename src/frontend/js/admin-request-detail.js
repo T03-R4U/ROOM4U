@@ -1,4 +1,4 @@
-import { floorLabel, canCancel, minutesOnDay } from "./booking-utils.js";
+import { floorLabel, canCancel, minutesOnDay, conflictWindow, conflictLabel } from "./booking-utils.js";
 import {
   getRequestDetail,
   getRoomDetail,
@@ -13,6 +13,14 @@ import {
   const $ = selector => document.querySelector(selector);
   const params = new URLSearchParams(window.location.search);
   const requestId = params.get("id"); 
+
+  const purposeLabels = {
+    GROUP_STUDY: "Học nhóm",
+    PROJECT_DISCUSSION: "Thảo luận đồ án",
+    ASSIGNMENT_WORK: "Làm bài tập",
+    ACADEMIC_RESEARCH: "Nghiên cứu học tập",
+    OTHER: "Hoạt động học tập khác"
+  };
 
   let request = null;
   let room = null;
@@ -40,14 +48,6 @@ import {
     function normalizeRequest(data) {
       const startAt = new Date(data.startAt);
       const endAt = new Date(data.endAt);
-
-      const purposeLabels = {
-        GROUP_STUDY: "Học nhóm",
-        PROJECT_DISCUSSION: "Thảo luận đồ án",
-        ASSIGNMENT_WORK: "Làm bài tập",
-        ACADEMIC_RESEARCH: "Nghiên cứu học tập",
-        OTHER: "Hoạt động học tập khác"
-      };
 
       const formatTime = date =>
         date.toLocaleTimeString("vi-VN", {
@@ -416,121 +416,36 @@ import {
   
   const conflictDialog = $("#conflictDialog");
 
-  function formatConflictTime(value) {
-    if (!value) return "—";
-
-    return new Date(value).toLocaleString("vi-VN", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-      timeZone: "Asia/Ho_Chi_Minh"
-    });
-  }
-
   function showConflictDialog(error) {
-    const conflicts = Array.isArray(error.conflicts)
-      ? error.conflicts
-      : [];
-
-    const conflict = conflicts[0];
+    const conflicts = Array.isArray(error.conflicts) ? error.conflicts : [];
+    const [first, ...remaining] = conflicts;
+    const maintenance = first?.kind === "maintenance_block";
+    const summary = conflictDialog.querySelector(".conflict-summary");
+    const title = conflictDialog.querySelector(".conflict-section-title");
+    const code = $("#conflictBookingCode");
+    const purpose = $("#conflictPurpose");
 
     set("conflictRequestedTime", readableTime);
+    title.textContent = !first ? "Thông tin xung đột" :
+      maintenance ? "Lịch bảo trì gây xung đột" : "Lịch đặt phòng gây xung đột";
+    code.previousElementSibling.textContent = maintenance ? "Mã bảo trì:" : "Mã đặt phòng:";
+    code.textContent = first?.bookingRequestId || first?.maintenanceBlockId || "—";
+    set("conflictParticipants", first?.groupSize ? first.groupSize + " người" : "—");
+    set("conflictBookingTime", first ? conflictWindow(first) : "—");
+    purpose.previousElementSibling.textContent = !first ? "Thông tin:" : maintenance ? "Lý do bảo trì:" : "Mục đích:";
+    purpose.textContent = !first ? error.message : maintenance
+      ? first.reason || "—" : purposeLabels[first.purpose] || first.purpose || "—";
 
-    if (!conflict) {
-      const description = conflictDialog?.querySelector(".result-description");
-      const sectionTitle = conflictDialog?.querySelector(".conflict-section-title");
-      const purposeLabel = conflictDialog?.querySelector("#conflictPurpose")
-        ?.previousElementSibling;
-
-      if (description) {
-        description.textContent = error.message || "Lịch phòng bị xung đột.";
-      }
-
-      if (sectionTitle) {
-        sectionTitle.textContent = "Thông tin xung đột";
-      }
-
-      if (purposeLabel) {
-        purposeLabel.textContent = "Thông tin:";
-      }
-
-      set("conflictBookingCode", "Chưa có thông tin");
-      set("conflictParticipants", "—");
-      set("conflictBookingTime", "—");
-      set("conflictPurpose", error.message || "Không có thông tin chi tiết.");
-
-      const conflictSummary = conflictDialog?.querySelector(".conflict-summary");
-      conflictSummary?.querySelectorAll(".conflict-extra-notice")
-        .forEach(notice => notice.remove());
-
-      conflictDialog?.showModal();
-      return;
-    }
-
-    const isMaintenance = conflict.kind === "maintenance_block";
-
-    const sectionTitle = conflictDialog?.querySelector(
-      ".conflict-section-title"
-    );
-
-    const description = conflictDialog?.querySelector(
-      ".result-description"
-    );
-
-    if (description) {
-      description.innerHTML = isMaintenance
-        ? `Khoảng thời gian <strong id="conflictRequestedTime">${safe(readableTime)}</strong> bị trùng với lịch bảo trì của phòng.`
-        : `Khoảng thời gian <strong id="conflictRequestedTime">${safe(readableTime)}</strong> đã có booking khác được duyệt cho phòng này.`;
-    }
-
-    if (sectionTitle) {
-      sectionTitle.textContent = isMaintenance
-        ? "Thông tin lịch bảo trì gây xung đột"
-        : "Thông tin booking gây xung đột";
-    }
-
-    set("conflictBookingCode", conflict.bookingRequestId || conflict.maintenanceBlockId);
-    set(
-      "conflictParticipants",
-      isMaintenance ? "Không áp dụng" : `${conflict.groupSize ?? "—"} người`
-    );
-    set(
-      "conflictBookingTime",
-      `${formatConflictTime(conflict.startAt)} – ${formatConflictTime(conflict.endAt)}`
-    );
-    set(
-      "conflictPurpose",
-      isMaintenance
-        ? conflict.reason || "Không có lý do"
-        : conflict.purpose || "Không có mục đích"
-    );
-
-    const purposeLabel = conflictDialog?.querySelector(
-      "#conflictPurpose"
-    )?.previousElementSibling;
-
-    if (purposeLabel) {
-      purposeLabel.textContent = isMaintenance
-        ? "Lý do bảo trì:"
-        : "Mục đích:";
-    }
-
-    const conflictSummary = conflictDialog?.querySelector(".conflict-summary");
-
-    conflictSummary?.querySelectorAll(".conflict-extra-notice")
-      .forEach(notice => notice.remove());
-
-    if (conflicts.length > 1) {
+    summary.querySelectorAll(".conflict-extra-notice").forEach(node => node.remove());
+    for (const interval of remaining) {
       const notice = document.createElement("p");
       notice.className = "conflict-extra-notice";
-      notice.textContent = `Còn ${conflicts.length - 1} lịch khác cũng bị xung đột.`;
-      conflictSummary?.appendChild(notice);
+      notice.textContent = [conflictLabel(interval), interval.bookingRequestId || interval.maintenanceBlockId,
+        interval.reason || purposeLabels[interval.purpose] || interval.purpose].filter(Boolean).join(" · ");
+      summary.appendChild(notice);
     }
 
-    conflictDialog?.showModal();
+    conflictDialog.showModal();
   }
 
     $("#confirmApproval")?.addEventListener("click", async () => {

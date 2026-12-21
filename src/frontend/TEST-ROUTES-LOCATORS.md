@@ -511,3 +511,10 @@ const requestId = await page.textContent("#s03SuccessRequestId");
 4. Admin hủy lịch và nhập lý do. Student tải lại lịch, kiểm tra khung giờ trống, lịch sử và lý do tại `#rejectionReasonText`.
 5. Tạo rồi gỡ bảo trì trong cùng khoảng giờ. Sau mỗi thao tác tải lại lịch Student để đối chiếu `.schedule-slot.is-maintenance`.
 6. Ghi lại UUID yêu cầu, thời điểm fixture, kết quả API và ảnh trạng thái UI. Che thông tin đăng nhập và token khi chia sẻ bằng chứng.
+
+## 10. Xung đột lịch và quản lý phòng
+
+- Tạo hai yêu cầu Pending cho cùng phòng, cùng giờ bằng hai tài khoản Student. Duyệt yêu cầu đầu rồi duyệt yêu cầu còn lại. Kiểm tra HTTP 409 `SCHEDULE_CONFLICT`, `#conflictDialog[open]`, `#conflictBookingCode`, `#conflictBookingTime`, `#conflictParticipants` và `#conflictPurpose`. Yêu cầu thứ hai vẫn Pending.
+- Hủy lịch đã duyệt rồi tạo bảo trì trùng giờ. Khi duyệt lại yêu cầu thứ hai, kiểm tra mã bảo trì và lý do trong cùng hộp thoại. Nếu nhiều khoảng trùng nhau, xem thêm `.conflict-extra-notice`.
+- Student mở form trước khi phòng bị chiếm rồi gửi sau khi Admin duyệt. Kiểm tra `[data-error="start"]` hiện khung giờ xung đột, giữ nguyên thông tin form và cho phép chọn giờ khác.
+- Tạo phòng tại S07. Ngay khi `#roomSaveToast` xuất hiện, chọn phòng rồi bấm `#toggleSelectedRoom` và `#confirmRoomAction`. Kiểm tra tạm ngưng và khôi phục liên tiếp mà không tải lại trang.

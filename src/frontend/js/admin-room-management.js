@@ -146,6 +146,7 @@ import {
       toast.setAttribute("aria-live", "polite");
       Object.assign(toast.style, {
         position: "fixed",
+        pointerEvents: "none",
         right: "24px",
         bottom: "24px",
         zIndex: "9999",

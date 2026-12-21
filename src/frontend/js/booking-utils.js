@@ -33,3 +33,17 @@ export function floorLabel(floor) {
   if (!floor) return "Chưa cập nhật";
   return /^\d+$/.test(floor) ? "Tầng " + floor : floor;
 }
+
+const conflictTime = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit", month: "2-digit", year: "numeric",
+  hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Ho_Chi_Minh"
+});
+
+export function conflictWindow({ startAt, endAt }) {
+  return conflictTime.formatRange(new Date(startAt), new Date(endAt));
+}
+
+export function conflictLabel(interval) {
+  const type = interval.kind === "maintenance_block" ? "Bảo trì" : "Đã đặt";
+  return type + " · " + conflictWindow(interval);
+}

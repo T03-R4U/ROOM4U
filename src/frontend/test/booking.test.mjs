@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allPages, canCancel, minutesOnDay, validGroupSize } from "../js/booking-utils.js";
+import { allPages, canCancel, conflictLabel, minutesOnDay, validGroupSize } from "../js/booking-utils.js";
 
 test("Admin cancels Approved and Student cancels Pending or Approved only before start", () => {
   const start = "2030-07-02T14:00:00+07:00";
@@ -36,4 +36,17 @@ test("cross-midnight occupancy is relative to the selected Vietnam date", () => 
 test("TC-04 accepts blank or a whole group size from 1 to 50", () => {
   for (const value of ["", "1", "4", "50"]) assert.ok(validGroupSize(value));
   for (const value of ["0", "1.5", "51", "abc"]) assert.equal(validGroupSize(value), false);
+});
+
+test("conflicts show Vietnam time and kind without private booking or maintenance details", () => {
+  const interval = {
+    startAt: "2030-07-02T07:00:00Z", endAt: "2030-07-02T07:30:00Z",
+    reason: "private", purpose: "private", bookingRequestId: "private"
+  };
+  for (const [kind, label] of [["maintenance_block", "Bảo trì"], ["approved_booking", "Đã đặt"]]) {
+    const text = conflictLabel({ ...interval, kind });
+    assert.ok(text.startsWith(label));
+    assert.match(text, /14:00.*14:30/);
+    assert.doesNotMatch(text, /private/);
+  }
 });

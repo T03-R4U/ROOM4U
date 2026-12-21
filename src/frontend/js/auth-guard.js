@@ -25,6 +25,11 @@ export async function requireAuth(
   try {
     // 2. Xác nhận tài khoản và lấy role từ backend
     const profile = await getMyProfile();
+    if (!["Student", "Administrator"].includes(profile?.role)) {
+      alert("Tài khoản chưa được gán vai trò hợp lệ trong Room4U.");
+      window.location.replace(loginUrl);
+      return null;
+    }
 
     // Giữ nguyên Firebase user, đồng thời trả thêm profile
     return {
@@ -53,6 +58,7 @@ export async function requireAuth(
       : "Không thể xác minh tài khoản với máy chủ Room4U. Vui lòng thử lại.";
 
     alert(message);
+    window.location.replace(loginUrl);
     return null;
   }
 }

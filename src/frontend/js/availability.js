@@ -2,7 +2,7 @@
 // Room4U S02.2 – Room Availability
 import { amenityLabels } from "./mock-data.js";
 import { mapRoom } from "./room-mapper.js";
-import { floorLabel, minutesOnDay } from "./booking-utils.js";
+import { floorLabel, minutesOnDay, conflictLabel } from "./booking-utils.js";
 import {
   createRequest,
   getRoomDetail,
@@ -423,6 +423,9 @@ import {
   bookingDialog.addEventListener("click", event => {
     if (event.target === bookingDialog) closeBookingForm();
   });
+  for (const input of [s03Date, s03Start, s03Duration]) {
+    input.addEventListener("change", () => { $('[data-error="start"]').textContent = ""; });
+  }
   s03Start.addEventListener("change", updateEndTime);
   s03Duration.addEventListener("change", updateEndTime);
   $("#s03Note").addEventListener("input", event => {
@@ -578,6 +581,16 @@ import {
       submissionKey = null;
 
     } catch (error) {
+      if (error.code === "SCHEDULE_CONFLICT") {
+        confirmDialog.close();
+        const intervals = (error.conflicts || []).map(conflictLabel);
+        $('[data-error="start"]').textContent =
+          (intervals.join(" | ") || error.message) + ". Vui lòng chọn giờ khác.";
+        s03Start.focus();
+        await refreshSchedule();
+        return;
+      }
+
       console.error("Không thể gửi yêu cầu đặt phòng:", error);
 
       alert(
@@ -597,7 +610,7 @@ import {
     if (event.target === successDialog) successDialog.close();
   });
   $("#s03GoToRequests").addEventListener("click", () => {
-    window.location.href = "./my-requests.html?demo=1";
+    window.location.href = "./my-requests.html";
   });
 
   // Cập nhật khi quay lại trang Student.
