@@ -121,7 +121,7 @@ async function initAvailabilityPage() {
     populateMaintenanceFilters();
     filter.value = previous;
     if (!filter.value) filter.value = "all";
-    renderAll();
+    renderAll(true);
   }, 15000);
 
   try {
@@ -200,20 +200,44 @@ function calendarVisible() {
   return !document.getElementById("usagePanel").classList.contains("hidden");
 }
 
-async function renderCalendar() {
+async function renderCalendar(background = false) {
   const grid = document.getElementById("calendarGrid");
+  const status = document.getElementById("usageStatus");
+  const retry = document.getElementById("retryUsage");
   const version = ++calendarVersion;
   const dates = getCalendarDates();
+  if (!background) {
+    grid.replaceChildren();
+    updateDateRange(dates);
+    status.textContent = "Đang tải lịch sử sử dụng phòng…";
+    status.hidden = false;
+    retry.hidden = true;
+    grid.setAttribute("aria-busy", "true");
+  }
   try {
     const data = await getRoomUsage(formatDate(dates[0]), formatDate(dates.at(-1)));
     if (version !== calendarVersion || !calendarVisible()) return;
+    if (!Array.isArray(data?.intervals) || data.intervals.some(interval =>
+      !interval || typeof interval.roomId !== "string" ||
+      !["suspended", "approved_booking", "maintenance_block"].includes(interval.type) ||
+      !Number.isFinite(Date.parse(interval.startAt)) || !(Date.parse(interval.endAt) > Date.parse(interval.startAt)))) {
+      throw new Error("Dữ liệu lịch sử từ máy chủ không hợp lệ.");
+    }
     usageIntervals = data.intervals;
+    status.textContent = usageIntervals.length ? "" : "Không có lịch sử sử dụng trong khoảng này.";
+    status.hidden = usageIntervals.length > 0;
+    retry.hidden = true;
   } catch (error) {
-    if (version === calendarVersion) showToast(error.message || "Không thể tải lịch khả dụng.");
+    if (version !== calendarVersion || !calendarVisible()) return;
+    status.textContent = (grid.childElementCount ? "Chưa cập nhật được lịch sử. " : "Không thể tải lịch sử. ") +
+      (error.message || "Vui lòng thử lại.") + (error.requestId ? " Mã yêu cầu " + error.requestId + "." : "");
+    status.hidden = false;
+    retry.hidden = false;
     return;
+  } finally {
+    if (version === calendarVersion) grid.removeAttribute("aria-busy");
   }
 
-  updateDateRange(dates);
   grid.className = `calendar-grid calendar-grid--${calendarView}`;
 
   if (calendarView === "month") {
@@ -737,9 +761,9 @@ async function refreshAfterMutation() {
   }
 }
 
-function renderAll() {
+function renderAll(background = false) {
   renderStatistics();
-  if (calendarVisible()) renderCalendar();
+  if (calendarVisible()) renderCalendar(background);
   renderUpcomingMaintenance();
   renderMaintenanceList();
 }
@@ -935,6 +959,7 @@ function setupTabs() {
 
 
 function setupEvents() {
+  document.getElementById("retryUsage").addEventListener("click", () => renderCalendar());
   document.querySelectorAll("[data-view]").forEach(button => {
     button.addEventListener("click", () => changeCalendarView(button.dataset.view));
   });

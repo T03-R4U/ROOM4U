@@ -88,10 +88,13 @@ export async function authenticatedFetch(path, options = {}) {
         response = await fetch(`${API_BASE_URL}${path}`, {
             ...options,
             headers,
+            signal: AbortSignal.timeout(15000),
         });
     } catch (error) {
         throw new ApiError({
-            message: "Không thể kết nối đến máy chủ. Hãy kiểm tra backend.",
+            code: error.name === "TimeoutError" ? "REQUEST_TIMEOUT" : "CONNECTION_FAILED",
+            message: error.name === "TimeoutError" ? "Máy chủ phản hồi quá chậm. Vui lòng thử lại."
+                : "Không thể kết nối đến máy chủ. Hãy kiểm tra backend.",
         });
     }
 
@@ -103,7 +106,10 @@ export async function authenticatedFetch(path, options = {}) {
 
     try {
         data = await response.json();
-    } catch {
+    } catch (error) {
+        if (error.name === "TimeoutError" || error.name === "AbortError") {
+            throw new ApiError({ code: "REQUEST_TIMEOUT", message: "Máy chủ phản hồi quá chậm." });
+        }
         data = null;
     }
 

@@ -57,8 +57,7 @@ import {
   }
 
   let selectedRoomId = null;
-  let actionRoomId = null;
-  let actionNextStatus = null;
+  let roomAction;
 
   async function loadRooms(background = false) {
     const requestId = ++roomLoadRequestId;
@@ -477,9 +476,9 @@ import {
   }
 
   function openStatusConfirm(room) {
-    actionRoomId = room.id;
-    actionNextStatus = room.status === "suspended" ? "active" : "suspended";
-    const resume = actionNextStatus === "active";
+    const resume = room.status === "suspended";
+    roomAction = { id: room.backendId, state: resume ? "active" : "suspended" };
+    $("#roomActionStatus").textContent = "";
     $("#roomActionIcon").innerHTML = getIcon(
         resume ? "approved.png" : "stat-suspended-gray.png",
         "confirm-room-icon",
@@ -499,45 +498,45 @@ import {
     $("#roomActionDialog").showModal();
   }
 
-  $("#confirmRoomAction").addEventListener("click", async () => {
-    const room = rooms.find(item => item.id === actionRoomId);
+  const actionDialog = $("#roomActionDialog");
+  const actionConfirm = $("#confirmRoomAction");
+  const actionCancel = $("#cancelRoomAction");
+  const actionStatus = $("#roomActionStatus");
 
-    if (room && actionNextStatus) {
-      const confirm = $("#confirmRoomAction");
-      if (confirm.disabled) return;
-      confirm.disabled = true;
-      try {
-        if (actionNextStatus === "suspended") {
-          const { retained } = await suspendRoom(room.backendId);
-          if (retained) showRoomToast("Đã tạm ngưng. Giữ nguyên " + retained.pending +
-            " yêu cầu chờ và " + retained.approved + " lịch đã duyệt chưa kết thúc.");
-        } else {
-          await resumeRoom(room.backendId);
-        }
-
-        const loaded = await loadRooms();
-
-        if (!loaded) {
-          alert("Trạng thái phòng đã được cập nhật, nhưng không thể tải lại danh sách. Vui lòng tải lại trang.");
-          return;
-        }
-      } catch (error) {
-        console.error("Không thể cập nhật trạng thái phòng:", error);
-        alert(error.message || "Không thể cập nhật trạng thái phòng. Vui lòng thử lại.");
-        if (error.code === "STALE_STATE") {
-          $("#roomActionDialog").close();
-          await loadRooms();
-        }
-        return;
-      } finally {
-        confirm.disabled = false;
+  actionConfirm.addEventListener("click", async () => {
+    if (!roomAction || actionConfirm.disabled) return;
+    const { id, state } = roomAction;
+    actionConfirm.disabled = actionCancel.disabled = true;
+    actionStatus.textContent = "Đang cập nhật trạng thái phòng…";
+    try {
+      const result = await (state === "suspended" ? suspendRoom(id) : resumeRoom(id));
+      if (result?.id !== id || result.state !== state) {
+        throw new Error("Phản hồi trạng thái không hợp lệ. Hãy kiểm tra lại danh sách phòng.");
       }
+      actionDialog.close();
+      const loaded = await loadRooms();
+      const counts = result.retained;
+      const message = state === "active" ? "Đã khôi phục hoạt động." : counts
+        ? "Đã tạm ngưng. Giữ nguyên " + counts.pending + " yêu cầu chờ và " + counts.approved + " lịch đã duyệt."
+        : "Đã tạm ngưng phòng.";
+      showRoomToast(loaded ? message : message + " Chưa tải lại được danh sách phòng.");
+    } catch (error) {
+      if (error.code === "STALE_STATE" || error.code === "REQUEST_TIMEOUT") {
+        actionDialog.close();
+        await loadRooms();
+        showRoomToast(error.message + " Hãy kiểm tra trạng thái hiện tại.");
+      } else {
+        actionStatus.textContent = (error.message || "Không thể cập nhật trạng thái phòng.") +
+          (error.requestId ? " Mã yêu cầu " + error.requestId + "." : "");
+      }
+    } finally {
+      actionConfirm.disabled = actionCancel.disabled = false;
     }
-
-    $("#roomActionDialog").close();
-    renderTable();
   });
-  $("#cancelRoomAction").addEventListener("click", () => $("#roomActionDialog").close());
+  actionDialog.addEventListener("cancel", event => {
+    if (actionConfirm.disabled) event.preventDefault();
+  });
+  actionCancel.addEventListener("click", () => actionDialog.close());
   $("#roomForm").addEventListener("submit", saveRoom);
   document.querySelectorAll("[data-close-dialog]").forEach(button => button.addEventListener("click", () => $("#roomFormDialog").close()));
   $("#addRoomButton").addEventListener("click", () => openRoomForm());
