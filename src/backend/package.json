@@ -1,0 +1,38 @@
+{
+  "name": "room4u-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || >=23"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "migrate": "node --env-file-if-exists=.env dist/db/migrate.js",
+    "test": "npm run build && node --test test/rules.test.mjs",
+    "coverage": "npm run build && c8 -i dist/booking/rules.js --reporter=text --reporter=json-summary node --test test/rules.test.mjs",
+    "test:integration": "npm run build && node --env-file-if-exists=.env --test test/api.integration.mjs",
+    "coverage:integration": "npm run build && c8 --all --src dist/booking -i \"dist/booking/*.js\" --reporter=text --reporter=json-summary node --env-file-if-exists=.env --test test/rules.test.mjs test/api.integration.mjs"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.6.0",
+    "pg": "^8.23.1"
+  },
+  "overrides": {
+    "test-exclude": {
+      "glob": "15.0.5",
+      "minimatch": "11.0.13"
+    }
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "c8": "12.0.0",
+    "typescript": "^5.9.3"
+  }
+}
