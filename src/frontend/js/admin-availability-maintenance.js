@@ -307,7 +307,7 @@ async function renderCalendar(background = false) {
   const headersHtml = dates
     .map((date) => {
       const weekday = date.toLocaleDateString("vi-VN", {
-        weekday: "short"
+        weekday: calendarView === "day" ? "long" : "short"
       });
       const isToday = isSameDay(date, today);
       const dateClasses = isToday ? "calendar-date is-today" : "calendar-date";
@@ -365,8 +365,13 @@ async function renderCalendar(background = false) {
 }
 function changeCalendarView(view) {
   if (!["day", "week", "month"].includes(view)) return;
-  calendarView=view;
-  document.querySelectorAll("[data-view]").forEach(button=>button.classList.toggle("active", button.dataset.view===view));
+  calendarView = view;
+  document.getElementById("usagePanel").dataset.calendarView = view;
+  for (const button of document.querySelectorAll("[data-view]")) {
+    const active = button.dataset.view === view;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
   renderCalendar();
 }
 function navigateCalendar(direction) {

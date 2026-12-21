@@ -78,12 +78,12 @@
           <button class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="maintenancePanel" data-tab="maintenance"><img src="../../assets/images/icons/maintenance.png" alt="">Lịch bảo trì</button>
         </section>
 
-        <section id="usagePanel" class="tab-panel s08-content-panel hidden" role="tabpanel" aria-label="Lịch sử sử dụng phòng">
+        <section id="usagePanel" class="tab-panel s08-content-panel hidden" role="tabpanel" aria-label="Lịch sử sử dụng phòng" data-calendar-view="week">
           <div class="s08-calendar-toolbar">
             <div class="view-options" aria-label="Chế độ xem lịch">
-              <button type="button" data-view="day">Ngày</button>
+              <button type="button" data-view="day" aria-pressed="false">Ngày</button>
               <button class="active" type="button" data-view="week" aria-pressed="true">Tuần</button>
-              <button type="button" data-view="month">Tháng</button>
+              <button type="button" data-view="month" aria-pressed="false">Tháng</button>
             </div>
             <div class="date-navigation" aria-label="Điều hướng ngày">
               <button id="prevDate" type="button" aria-label="Khoảng thời gian trước">‹</button>
