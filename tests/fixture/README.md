@@ -49,11 +49,12 @@ Lấy backend #77 vào một thư mục riêng (git worktree) để không phả
 # từ gốc repo, đang ở nhánh test/69-pa4-fixture
 git fetch origin feat/backend-phuc
 git worktree add ../room4u-backend origin/feat/backend-phuc
-cd ../room4u-backend/src/backend
+pushd ../room4u-backend/src/backend
 npm ci                                 # Windows PowerShell: npm.cmd ci
+popd                                   # quay lại gốc repo fixture
 ```
 
-Rồi dựng fixture bằng migration thật:
+Rồi dựng fixture bằng migration thật, chạy từ gốc repo fixture (không phải từ worktree backend):
 
 ```bash
 cd tests/fixture
@@ -111,10 +112,14 @@ Khi ghi kết quả, dẫn tới manifest này. Id luôn sinh mới mỗi lần,
 - Mỗi `FUNC_DB` có thư mục riêng, nên chạy song song hai DS-FUNC không ghi lẫn vào nhau.
 
 **Hai cách reset** (đặt `RESET_MODE` trong `fixture.env`):
-- `template` (mặc định, máy local): tạo lại `room4u_func` từ database mẫu, nhanh và sạch nhất.
-  Lệnh này ngắt các kết nối đang mở vào `room4u_func`; backend sẽ tự kết nối lại.
+- `template` (mặc định, máy local): xóa rồi tạo lại `room4u_func` từ database mẫu, nhanh và sạch nhất.
+  **Cần dừng backend (hoặc đóng mọi kết nối của `room4u_app` vào `room4u_func`) trước khi `seed`/`reset`.**
+  `room4u_migrator` có `CREATEDB` nhưng không phải superuser, nên `DROP DATABASE ... WITH (FORCE)` không ngắt được
+  kết nối của role khác và báo `permission denied to terminate process`. Khởi động lại backend sau khi reset xong.
 - `inplace`: xóa dữ liệu rồi nạp lại F0 trong cùng database. Dùng khi chỉ được cấp sẵn một database test
-  (không có quyền tạo database) hoặc cho TC-16 cần reset 100 lần.
+  (không có quyền tạo database), cho TC-16 cần reset 100 lần, hoặc khi cần giữ backend chạy giữa các lượt seed/reset.
+  DS-FUNC dựng bằng `build` cũng reset tại chỗ được: đặt `RESET_MODE=inplace` trong `fixture.env` hoặc chỉ cho một lệnh,
+  ví dụ `RESET_MODE=inplace node scripts/fixture.mjs seed TC-30` (PowerShell: `$env:RESET_MODE="inplace"` rồi chạy lệnh).
 
 Database test có sẵn được dựng lần đầu bằng:
 
@@ -160,7 +165,9 @@ Trong `.env` của backend (`../room4u-backend/src/backend/.env`, không commit)
 Rồi `npm run build` và `npm start`. Ở profile test, backend từ chối khởi động nếu tên database không phải
 `room4u_func...`/`room4u_test...` hoặc `NODE_ENV=production`. Nó đọc giờ từ `test_support.clock` và kiểm
 `test_support.fault_hook` trước COMMIT; bản release dùng giờ thật và bỏ qua các móc này.
-Sau mỗi template reset, backend tự kết nối lại vào `room4u_func` mới (quyền của `room4u_app` được chép từ F0).
+Khi backend đang chạy, dùng `RESET_MODE=inplace` cho các vòng `seed`/`reset` (smoke check, TC-30 hai lượt...), vì
+template reset không xóa được `room4u_func` khi `room4u_app` còn kết nối. Nếu dùng `template`, dừng backend trước mỗi
+`seed`/`reset` rồi `npm start` lại; quyền của `room4u_app` được chép từ F0 nên backend đọc được database mới ngay.
 
 Kỳ vọng cần lưu ý theo [API handoff #77](https://github.com/T03-R4U/ROOM4U/blob/c1b9c985e94d396132bae8d0bfdb1f6fa7aa194d/src/backend/docs/api-handoff.md):
 
@@ -183,7 +190,8 @@ Ca cần hai người dùng cùng lúc (TC-02, TC-06, TC-15 A2, TC-16, TC-17, TC
 
 ## Smoke check (PA4 E4)
 
-Chạy trước khi bắt đầu một đợt test và mỗi khi có build mới:
+Chạy trước khi bắt đầu một đợt test và mỗi khi có build mới. Backend chạy suốt các bước 2-5, nên ở bước 6 dùng
+`RESET_MODE=inplace` hoặc dừng backend trước (xem *Hai cách reset*):
 
 1. `node scripts/fixture.mjs seed SMOKE` và kiểm dòng `F0 OK`.
 2. Đăng nhập S-A ở `/index.html`, phải vào trang tìm phòng.
