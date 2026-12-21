@@ -35,7 +35,7 @@ test('PA5 booking and room API against disposable PostgreSQL', async t => {
   const setClock = instant => owner.query('UPDATE test_support.clock SET fixed_at=$1', [instant]);
   await setClock(baseline);
   const server = createApp({ verifyUid: async token => token, findProfile: createFindProfile(pool) }, pool, {
-    decision: new Decision(true), webOrigin: 'http://localhost:5173', photoRefs: new Set(['fixture-r02.jpg']),
+    decision: new Decision(true), webOrigin: 'http://127.0.0.1:5000', photoRefs: new Set(['fixture-r02.jpg']),
   }).listen(0, '127.0.0.1');
   t.after(() => new Promise(resolve => server.close(resolve)));
   await once(server, 'listening');
@@ -332,6 +332,53 @@ test('PA5 booking and room API against disposable PostgreSQL', async t => {
     const replay = await expect(200, 'sa', '/requests', 'POST', inputs[winner]);
     assert.equal(replay.id, results[winner].data.id);
     assert.equal((await expect(200, 'sa', '/requests/' + replay.id)).history.length, 1);
+    await setClock(baseline);
+  });
+
+  await t.test('CORS preflight only matches the configured origin', async () => {
+    const ui = 'http://127.0.0.1:5000';
+    for (const origin of [ui, 'http://localhost:5000']) {
+      const response = await fetch(base + '/admin/rooms', { method: 'OPTIONS', headers: {
+        Origin: origin, 'Access-Control-Request-Method': 'PATCH',
+        'Access-Control-Request-Headers': 'authorization,content-type',
+      } });
+      assert.equal(response.status, 204);
+      assert.equal(response.headers.get('access-control-allow-origin'), ui);
+      assert.match(response.headers.get('access-control-allow-methods'), /PATCH/);
+      assert.match(response.headers.get('access-control-allow-headers'), /authorization/i);
+    }
+  });
+
+  await t.test('AC-16 retains Pending, Approved and maintenance and records actual suspension periods', async () => {
+    const r = await room('R97', { description: 'Quiet' });
+    const url = '/admin/rooms/' + r.id;
+    const usage = '/admin/availability/usage?from=2030-07-01&to=2030-07-02';
+    await expect(403, 'sa', usage);
+    await expect(422, 'aa', usage.replace('07-02', '09-01'));
+    const p = await submit(booking(r.id));
+    const a = await submit(booking(r.id, at('15:00')), 'sb');
+    assert.equal((await approve(a.id)).status, 200);
+    assert.equal((await block(r.id, '16:00', '17:00')).status, 201);
+    const before = await schedule(r.id);
+    const suspended = await expect(200, 'aa', url + '/suspend', 'POST');
+    assert.deepEqual(suspended.retained, { pending: 1, approved: 1 });
+    assert.equal((await approve(p.id)).data.error.code, 'ROOM_SUSPENDED');
+    await expect(409, 'sa', '/requests', 'POST', booking(r.id, at('12:00')));
+    assert.equal((await expect(200, 'sa', '/requests/' + p.id)).status, 'Pending');
+    assert.deepEqual((await schedule(r.id)).intervals, before.intervals);
+    await setClock(new Date(+baseline + 3600000));
+    await expect(200, 'aa', url, 'PATCH', { description: 'Updated' });
+    assert.equal((await expect(200, 'sa', '/rooms/' + r.id)).description, 'Updated');
+    const periods = async () => (await expect(200, 'aa', usage)).intervals.filter(i => i.roomId === r.id);
+    assert.equal((await periods())[0].endAt, '2030-07-01T02:00:00.000Z');
+    await expect(200, 'aa', url + '/resume', 'POST');
+    await setClock(new Date(+baseline + 7200000));
+    const history = await periods();
+    assert.deepEqual(history.map(i => i.type), ['suspended', 'approved_booking', 'maintenance_block']);
+    assert.equal(history[0].startAt, baseline.toISOString());
+    assert.equal(history[0].endAt, '2030-07-01T02:00:00.000Z');
+    assert.deepEqual((await schedule(r.id)).intervals, before.intervals);
+    assert.equal((await approve(p.id)).status, 200);
     await setClock(baseline);
   });
 

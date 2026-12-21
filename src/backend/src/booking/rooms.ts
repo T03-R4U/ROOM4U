@@ -162,13 +162,40 @@ export class Rooms {
     });
   }
 
+  async usage(start: Date, end: Date) {
+    const asOf = await this.decision.now(this.pool);
+    // Only elapsed suspension time belongs in history. Show current intake state separately.
+    const { rows } = await this.pool.query(`
+      SELECT room_id AS "roomId", start_at AS "startAt", end_at AS "endAt",
+        CASE WHEN booking_id IS NULL THEN 'maintenance_block' ELSE 'approved_booking' END AS type
+      FROM public.room_occupancy WHERE start_at < $2 AND end_at > $1
+      UNION ALL
+      SELECT room_id, start_at, LEAST(end_at, $3::timestamptz), 'suspended'
+      FROM public.room_suspensions
+      WHERE start_at < $2 AND LEAST(end_at, $3::timestamptz) > GREATEST($1, start_at)
+      ORDER BY 2, 1, 4`, [start, end, asOf]);
+    return { asOf, intervals: rows };
+  }
+
   async setState(id: string, state: Room['state']) {
     return transaction(this.pool, async client => {
       const room = await lockRoom(client, id);
       if (room.state === state) throw conflict('STALE_STATE', 'Trạng thái phòng đã thay đổi.');
-      await client.query('UPDATE public.rooms SET state=$2,updated_at=$3 WHERE id=$1', [id, state, await this.decision.now(client)]);
+      const now = await this.decision.now(client);
+      // The same lock serializes submission, approval and state changes (FR-22/23).
+      const retained = await first<{ pending: number; approved: number }>(client, `
+        SELECT count(*) FILTER (WHERE status='Pending')::int AS pending,
+               count(*) FILTER (WHERE status='Approved')::int AS approved
+        FROM public.booking_requests WHERE room_id=$1 AND end_at > $2`, [id, now]);
+      await client.query('UPDATE public.rooms SET state=$2,updated_at=$3 WHERE id=$1', [id, state, now]);
+      if (state === 'suspended') {
+        await client.query('INSERT INTO public.room_suspensions (room_id,start_at) VALUES ($1,$2)', [id, now]);
+      } else {
+        await client.query(`UPDATE public.room_suspensions SET end_at=$2
+          WHERE room_id=$1 AND end_at IS NULL`, [id, now]);
+      }
       await this.decision.beforeCommit(client, state === 'suspended' ? 'suspend' : 'resume');
-      return { id, state };
+      return { id, state, retained };
     });
   }
 

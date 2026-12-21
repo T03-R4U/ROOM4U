@@ -20,7 +20,7 @@ All routes below are relative to `/api/v1`. Send `Authorization: Bearer <Firebas
 | GET `/admin/rooms` | Admin | Optional `q`, `floor`, `status`, pagination. Returns `asOf` and unfiltered `summary` with `total,active,underMaintenance,suspended`. |
 | POST `/admin/rooms` | Admin | `201`; required `code,name,capacity`; optional `floor,description,equipmentCodes,photoRef`. Defaults to active. |
 | PATCH `/admin/rooms/:id` | Admin | Same fields, omitted values preserved. An empty equipment array clears equipment. |
-| POST `/admin/rooms/:id/suspend`, `/resume` | Admin | Returns `id,state,requestId`; schedule/history preserved. |
+| POST `/admin/rooms/:id/suspend`, `/resume` | Admin | Returns `id,state,requestId,retained`. Counts in `retained.pending` and `retained.approved` cover requests ending after the decision time. FR-22/23 preserve both states, history and maintenance. Suspended intake blocks submission and approval. |
 | GET/POST `/admin/rooms/:id/maintenance` | Admin | GET paginates retained blocks. POST takes `{startAt,endAt,reason}` and returns `201`. |
 | GET `/admin/maintenance` | Admin | All rooms, including removed blocks. Optional `roomId`, `state=active\|removed`, `from`, `to`, `page` and `pageSize`. |
 | POST `/admin/maintenance/:id/remove` | Admin | Returns retained block with `state: removed`. Only active future blocks can be removed. |
@@ -144,7 +144,18 @@ Use field feedback for `422`, including TC-04 search with `groupSize=1.5`. `401`
 
 Student submissions return only `kind`, `startAt` and `endAt` per interval. Preserve the form and prompt for another time. If the database exclusion constraint catches a concurrent write, the array can be empty. Show the message and refresh the schedule. A failed approval leaves the request Pending.
 
+### S08 usage history
+
+Admin `GET /admin/availability/usage?from=2030-07-01&to=2030-07-07` takes inclusive Vietnam calendar dates, up to 42 days. It returns `{asOf, intervals: [{roomId, type, startAt, endAt}]}`. Types are `approved_booking`, `maintenance_block` and `suspended`. Clip intervals to the displayed date. Open suspensions end at `asOf` in this view. Display current intake status separately from history. Retained bookings can overlap intake suspensions.
+
 ## Thông — fixture #69
+
+Rebuild the test template with migrations 001–003 and rerun runtime grants before testing S08. Template reset needs no further setup. For #79 at `d6909f1` using **inplace** reset, run the following once as fixture owner after installing the fixture and before the first test, from `src/backend`. This test-only hook clears suspension history in the same transaction as the fixture reset. Skip it once #79 includes `public.room_suspensions` in its reset.
+
+```sh
+psql -d room4u_func -f scripts/fixture-suspension-reset.sql
+```
+
 
 Use the [fixture branch](https://github.com/T03-R4U/ROOM4U/tree/test/69-pa4-fixture/tests/fixture) in a separate checkout, with `BACKEND_DIR` pointing to this backend. Create the PostgreSQL migrator and runtime logins first, then run `node scripts/fixture.mjs build` with the real migrations. The updated fixture at `d6909f1` applies the backend runtime grant script before cloning F0 and grants separate read access to `test_support`.
 

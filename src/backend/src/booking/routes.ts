@@ -140,6 +140,12 @@ export function bookingRoutes(pool: Pool, decision: Decision, photos: ReadonlySe
       floor: optionalText(req.query.floor, 'floor', 250) ?? undefined,
     }));
   });
+  admin.get('/availability/usage', async (req, res) => {
+    const { start } = onDate(req.query.from);
+    const { end } = onDate(req.query.to);
+    if (end <= start || +end - +start > 42 * 86400000) throw invalid('to');
+    res.json(await rooms.usage(start, end));
+  });
   admin.get('/availability/summary', async (req, res) => {
     const { date, time } = req.query;
     if (date === undefined && time === undefined) {
