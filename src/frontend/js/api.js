@@ -1,7 +1,35 @@
-
 import { getIdToken } from "./auth.js";
 
-export const API_BASE_URL = "http://127.0.0.1:3000";
+// Cấu hình API theo môi trường chạy frontend.
+function resolveApiBaseUrl() {
+    const hostname = window.location.hostname;
+
+    // Local development.
+    if (
+        hostname === "localhost" ||
+        hostname === "127.0.0.1"
+    ) {
+        return "http://127.0.0.1:3000";
+    }
+
+    // Staging trên Vercel.
+    if (hostname === "room4u-staging.vercel.app") {
+        return "https://room4u-staging-api.onrender.com";
+    }
+
+    // Cho phép cấu hình riêng nếu có môi trường khác.
+    const customUrl = window.ROOM4U_API_BASE_URL;
+
+    if (customUrl) {
+        return customUrl.replace(/\/+$/, "");
+    }
+
+    throw new Error(
+        `Chưa cấu hình API cho môi trường: ${hostname}`
+    );
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 export class ApiError extends Error {
     constructor({
@@ -143,6 +171,12 @@ export function getRoomSchedule(roomId, date) {
     );
 }
 
+export function getRoomDetail(roomId) {
+    return authenticatedFetch(
+        `/api/v1/rooms/${encodeURIComponent(roomId)}`
+    );
+}
+
 export function createRequest(data) {
     return authenticatedFetch("/api/v1/requests", {
         method: "POST",
@@ -269,5 +303,17 @@ export function removeMaintenance(maintenanceId) {
     return authenticatedFetch(
         `/api/v1/admin/maintenance/${encodeURIComponent(maintenanceId)}/remove`,
         { method: "POST" }
+    );
+}
+
+export function getMaintenanceList(params = {}) {
+    return authenticatedFetch(
+        `/api/v1/admin/maintenance${buildQuery(params)}`
+    );
+}
+
+export function getAvailabilitySummary(params = {}) {
+    return authenticatedFetch(
+        `/api/v1/admin/availability/summary${buildQuery(params)}`
     );
 }

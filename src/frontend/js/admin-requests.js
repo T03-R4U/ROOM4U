@@ -1,7 +1,4 @@
-import {
-  getMockRequests,
-  updateMockRequest
-} from "./mock-store.js";
+import { getAdminRequests } from "./api.js";
 
 
 (() => {
@@ -10,12 +7,73 @@ import {
   const tbody = $("#requestTableBody");
   if (!tbody) return;
 
-  let requests = getMockRequests();
+  let requests = [];
+  let isLoading = false;
+  let loadError = null;
+
+  const purposeLabels = {
+    GROUP_STUDY: "Học nhóm",
+    PROJECT_DISCUSSION: "Thảo luận đồ án",
+    ASSIGNMENT_WORK: "Làm bài tập",
+    ACADEMIC_RESEARCH: "Nghiên cứu học tập",
+    OTHER: "Hoạt động học tập khác"
+  };
+
+  const formatDateTime = value => {
+    if (!value) return "—";
+
+    return new Date(value).toLocaleString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Asia/Ho_Chi_Minh"
+    });
+  };
+
+  const normalizeRequest = item => {
+    const startAt = new Date(item.startAt);
+    const endAt = new Date(item.endAt);
+
+    const formatTime = date =>
+      date.toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "Asia/Ho_Chi_Minh"
+      });
+
+    return {
+      ...item,
+      roomCode: item.roomCode || item.roomId,
+      date: startAt.toLocaleDateString("en-CA", {
+        timeZone: "Asia/Ho_Chi_Minh"
+      }),
+      dateLabel: startAt.toLocaleDateString("vi-VN", {
+        weekday: "short",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        timeZone: "Asia/Ho_Chi_Minh"
+      }),
+      start: formatTime(startAt),
+      end: formatTime(endAt),
+      participants: item.groupSize,
+      submitted: formatDateTime(item.createdAt),
+      purpose: purposeLabels[item.purpose] || item.purpose,
+      student: item.requester?.fullName || "—",
+      email: item.requester?.email || "—",
+      studentCode: item.requester?.studentCode || "—",
+      phone: item.requester?.phone || "—",
+      status: String(item.status || "").toLowerCase()
+    };
+  };
 
   let activeStatus = "pending";
   let currentPage = 1;
-  const pageSize = 3;
-  let selectedRequest = null;
+  const pageSize = 3; 
 
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -34,19 +92,50 @@ import {
   }
 
   function getFiltered() {
-    const keyword = $("#requestSearch").value.trim().toLocaleLowerCase("vi");
-    const dateFilter = $("#dateFilter").value;
-    return requests.filter(item => {
-      const matchesStatus = item.status === activeStatus;
-      const matchesKeyword = !keyword || `${item.id} ${item.roomId} ${item.roomName}`.toLocaleLowerCase("vi").includes(keyword);
-      const matchesDate = dateFilter === "all" ||
-        (dateFilter === "today" && item.date === "2026-10-31") ||
-        (dateFilter === "upcoming" && item.date > "2026-10-31");
-      return matchesStatus && matchesKeyword && matchesDate;
-    });
+      const keyword = $("#requestSearch").value.trim().toLocaleLowerCase("vi");
+      const dateFilter = $("#dateFilter").value;
+      return requests.filter(item => {
+        const matchesStatus = item.status === activeStatus;
+        const matchesKeyword = !keyword ||
+          `${item.id} ${item.roomId} ${item.roomCode} ${item.roomName} ${item.student} ${item.email} ${item.studentCode}`
+            .toLocaleLowerCase("vi")
+            .includes(keyword);
+        const today = new Date().toLocaleDateString("en-CA", {
+          timeZone: "Asia/Ho_Chi_Minh"
+        });
+
+        const matchesDate = dateFilter === "all" ||
+          (dateFilter === "today" && item.date === today) ||
+          (dateFilter === "upcoming" && item.date > today);
+        return matchesStatus && matchesKeyword && matchesDate;
+      });
   }
 
   function render() {
+    if (isLoading || loadError) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align:center; padding:24px;">
+            ${isLoading
+              ? "Đang tải danh sách yêu cầu..."
+              : escapeHTML(loadError)}
+          </td>
+        </tr>
+      `;
+
+      $(".table-scroll").hidden = false;
+      $("#emptyState").hidden = true;
+      $("#resultSummary").textContent = isLoading
+        ? "Đang tải dữ liệu..."
+        : "Không thể tải dữ liệu";
+
+      $("#pageNumber").textContent = "1";
+      $("#prevPage").disabled = true;
+      $("#nextPage").disabled = true;
+      updateCounts();
+      return;
+    }
+
     const filtered = getFiltered();
     const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
     currentPage = Math.min(currentPage, pageCount);
@@ -56,7 +145,7 @@ import {
     tbody.innerHTML = visible.map(item => `
       <tr>
         <td><strong class="request-code">${escapeHTML(item.id)}</strong></td>
-        <td><span class="room-pill">P. ${escapeHTML(item.roomId)}</span></td>
+        <td><span class="room-pill">P. ${escapeHTML(item.roomCode || item.roomId)}</span></td>
         <td><img class="cell-icon" src="../../assets/images/icons/calendar.png" alt="">${escapeHTML(item.dateLabel)} · ${escapeHTML(item.start)} – ${escapeHTML(item.end)}</td>
         <td><span class="person-count"><img class="cell-icon" src="../../assets/images/icons/users.png" alt="">${item.participants}</span></td>
         <td>
@@ -80,65 +169,50 @@ import {
     updateCounts();
   }
 
-  function refreshRequests() {
-    requests = getMockRequests();
+  async function refreshRequests() {
+    if (isLoading) return;
+
+    isLoading = true;
+    loadError = null;
     render();
+
+    try {
+      const response = await getAdminRequests({
+        status: "all",
+        page: 1,
+        pageSize: 100
+      });
+
+      requests = (response.items || []).map(normalizeRequest);
+    } catch (error) {
+      loadError = error.message || "Không thể tải danh sách yêu cầu.";
+      requests = [];
+      console.error("Lỗi tải danh sách yêu cầu Admin:", error);
+    } finally {
+      isLoading = false;
+      render();
+    }
   }
 
   window.addEventListener("pageshow", refreshRequests);
 
   function openDetails(requestId) {
-    selectedRequest = requests.find(item => item.id === requestId);
-    if (!selectedRequest) return;
+    const request = requests.find(item => item.id === requestId);
+    if (!request) return;
+
     window.location.href = `request-detail.html?id=${encodeURIComponent(requestId)}`;
-    return;
-    const item = selectedRequest;
-    $("#detailTitle").textContent = item.id;
-    $("#detailContent").innerHTML = `
-      <div class="detail-field"><small>Phòng</small><strong>${escapeHTML(item.roomName)}</strong></div>
-      <div class="detail-field"><small>Trạng thái</small><strong>${statusLabels[item.status]}</strong></div>
-      <div class="detail-field"><small>Ngày sử dụng</small><strong>${escapeHTML(item.dateLabel)}</strong></div>
-      <div class="detail-field"><small>Thời gian</small><strong>${escapeHTML(item.start)} – ${escapeHTML(item.end)}</strong></div>
-      <div class="detail-field"><small>Người gửi</small><strong>${escapeHTML(item.student)}</strong></div>
-      <div class="detail-field"><small>Email</small><strong>${escapeHTML(item.email)}</strong></div>
-      <div class="detail-field"><small>Số người</small><strong>${item.participants} người</strong></div>
-      <div class="detail-field"><small>Mục đích</small><strong>${escapeHTML(item.purpose)}</strong></div>
-      <div class="detail-field detail-note"><small>Ghi chú / nội dung</small><strong>${escapeHTML(item.note || "Không có")}</strong></div>`;
-    $("#detailActions").innerHTML = item.status === "pending"
-      ? `<button class="btn-secondary" type="button" id="detailCloseBtn">Đóng</button>
-         <button class="btn-danger" type="button" id="rejectRequest">Từ chối</button>
-         <button class="btn-primary" type="button" id="approveRequest">Duyệt yêu cầu</button>`
-      : `<button class="btn-primary" type="button" id="detailCloseBtn">Đóng</button>`;
-    $("#requestDetailDialog").showModal();
   }
-
-  function updateSelectedStatus(status) {
-    if (!selectedRequest) return;
-
-    const updated = updateMockRequest(selectedRequest.id, {
-      status: status
-    });
-
-    if (!updated) {
-      alert("Không tìm thấy yêu cầu cần cập nhật.");
-      return;
-    }
-
-    // Đọc lại dữ liệu mới nhất từ nguồn chung.
-    requests = getMockRequests();
-
-    selectedRequest = null;
-
-    $("#requestDetailDialog").close();
-
-    render();
-  }
+ 
 
   document.querySelectorAll("[data-status-filter]").forEach(button => {
     button.addEventListener("click", () => {
       activeStatus = button.dataset.statusFilter;
       currentPage = 1;
-      document.querySelectorAll("[data-status-filter]").forEach(item => item.classList.toggle("selected", item === button));
+
+      document.querySelectorAll("[data-status-filter]").forEach(item => {
+        item.classList.toggle("selected", item === button);
+      });
+
       render();
     });
   });
@@ -151,21 +225,7 @@ import {
   tbody.addEventListener("click", event => {
     const button = event.target.closest("[data-request-id]");
     if (button) openDetails(button.dataset.requestId);
-  });
-  $("#detailActions").addEventListener("click", event => {
-    if (event.target.id === "detailCloseBtn") $("#requestDetailDialog").close();
-    if (event.target.id === "approveRequest") updateSelectedStatus("approved");
-    if (event.target.id === "rejectRequest") updateSelectedStatus("rejected");
-  });
-  $("#closeDetail").addEventListener("click", () => $("#requestDetailDialog").close());
+  }); 
 
-  $("#logoutDialog");
-  document.querySelector("[data-logout]").addEventListener("click", () => $("#logoutDialog").showModal());
-  $("#cancelLogout").addEventListener("click", () => $("#logoutDialog").close());
-  $("#confirmLogout").addEventListener("click", () => {
-    $("#logoutDialog").close();
-    window.location.href = "../../index.html";
-  });
-
-  render();
+  refreshRequests();
 })();

@@ -1,26 +1,93 @@
-import { mockRooms } from "./mock-data.js";
-
 import {
-  getMockRequests,
-  getMockRequestById,
-  updateMockRequest
-} from "./mock-store.js";
+  getRequestDetail,
+  getRoomDetail,
+  getRoomSchedule,
+  approveRequest,
+  rejectRequest
+} from "./api.js";
 
-(() => {
+(async () => {
   "use strict";
   const $ = selector => document.querySelector(selector);
   const params = new URLSearchParams(window.location.search);
-  const requestId = params.get("id");
+  const requestId = params.get("id"); 
 
-  const request = getMockRequestById(requestId);
+  let request = null;
+  let room = null;
+  let history = [];
 
-  if (!request) {
-    alert("Không tìm thấy yêu cầu.");
+  if (!requestId) {
+    alert("Không tìm thấy mã yêu cầu.");
     window.location.href = "request-management.html";
     return;
   }
 
-  if (!request) return;
+  try {
+    request = await getRequestDetail(requestId);
+    room = await getRoomDetail(request.roomId);
+    history = request.history || [];
+
+    request = normalizeRequest(request);
+  } catch (error) {
+    console.error("Không thể tải chi tiết yêu cầu:", error);
+    alert(error.message || "Không thể tải thông tin yêu cầu.");
+    window.location.href = "request-management.html";
+    return;
+  } 
+
+    function normalizeRequest(data) {
+      const startAt = new Date(data.startAt);
+      const endAt = new Date(data.endAt);
+
+      const purposeLabels = {
+        GROUP_STUDY: "Học nhóm",
+        PROJECT_DISCUSSION: "Thảo luận đồ án",
+        ASSIGNMENT_WORK: "Làm bài tập",
+        ACADEMIC_RESEARCH: "Nghiên cứu học tập",
+        OTHER: "Hoạt động học tập khác"
+      };
+
+      const formatTime = date =>
+        date.toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          timeZone: "Asia/Ho_Chi_Minh"
+        });
+
+      return {
+        ...data,
+        status: String(data.status || "").toLowerCase(),
+        date: startAt.toLocaleDateString("en-CA", {
+          timeZone: "Asia/Ho_Chi_Minh"
+        }),
+        dateLabel: startAt.toLocaleDateString("vi-VN", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          timeZone: "Asia/Ho_Chi_Minh"
+        }),
+        start: formatTime(startAt),
+        end: formatTime(endAt),
+        participants: data.groupSize,
+        sender: new Date(data.createdAt).toLocaleString("vi-VN", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Asia/Ho_Chi_Minh"
+        }),
+        student: data.requester?.fullName || "—",
+        email: data.requester?.email || "—",
+        studentCode: data.requester?.studentCode || "—",
+        phone: data.requester?.phone || "—",
+        purpose: purposeLabels[data.purpose] || data.purpose,
+        rejectionReason: (data.history || []).find(
+          event => String(event.newStatus).toLowerCase() === "rejected"
+        )?.reason || ""
+      };
+    }
 
   const safe = value => String(value ?? "—").replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -30,7 +97,7 @@ import {
     if (node) node.textContent = value;
   };
   const statusText = { pending: "Chờ duyệt", approved: "Đã duyệt", rejected: "Đã từ chối", cancelled: "Đã hủy" };
-  const room = mockRooms.find(item => item.id === request.roomId || item.id === `R${String(request.roomId).slice(-2)}`) || mockRooms[1];
+   
   const weekday = new Date(`${request.date}T00:00:00`).toLocaleDateString("vi-VN", { weekday: "long" });
   const usageTime = `${request.dateLabel} (${weekday}) ${request.start} – ${request.end}`;
   const duration = Math.round((toMinutes(request.end) - toMinutes(request.start)));
@@ -44,16 +111,7 @@ import {
     return String(a.roomId) === String(b.roomId);
   }
 
-  function findConflict() {
-    return getMockRequests().find(item =>
-      item.id !== request.id &&
-      item.status === "approved" &&
-      item.date === request.date &&
-      sameRoom(item, request) &&
-      toMinutes(item.start) < toMinutes(request.end) &&
-      toMinutes(item.end) > toMinutes(request.start)
-    );
-  }
+   
 
   set("requestCode", request.id);
   set("submittedAt", request.sender);
@@ -62,17 +120,29 @@ import {
   set("purpose", request.purpose);
   set("requestNote", request.note || "Không có");
   set("studentName", request.student);
-  set("studentId", "Chưa có dữ liệu");
-  set("studentEmail", request.email);
-  set("studentPhone", "Chưa có dữ liệu");
-  set("roomName", request.roomName);
-  set("roomFloor", `Tầng ${room.floor}`);
-  set("roomCapacity", `Sức chứa: ${room.capacity} người`);
-  const amenityNames = { whiteboard: "Bảng trắng", screen: "Màn hình", power: "Ổ cắm điện", "air-conditioning": "Điều hòa" };
-  set("roomAmenities", `Trang bị: ${room.amenities.map(key => amenityNames[key] || key).join(", ")}`);
+  set("studentId", request.studentCode || "—");
+  set("studentPhone", request.phone || "—");
+  set("studentEmail", request.email); 
+  set("roomName", room.name || request.roomName);
+  set("roomFloor", `Tầng ${room.floor ?? "Chưa cập nhật"}`);
+  set("roomCapacity", `Sức chứa: ${room.capacity ?? "—"} người`);
+  set("roomAmenities", `Trang bị: ${room.equipmentDescription || "Chưa cập nhật"}`);
   set("scheduleDate", request.dateLabel);
+
   const photo = $("#roomPhoto");
-  if (photo) { photo.src = room.image; photo.alt = room.imageAlt; }
+
+  if (photo) {
+    const roomCode = room.code || request.roomCode || "";
+
+    photo.src = roomCode
+      ? `../../assets/images/rooms/room-${roomCode.toLowerCase()}.jpg`
+      : "../../assets/images/rooms/room-banner.png";
+
+    photo.onerror = () => {
+      photo.onerror = null;
+      photo.src = "../../assets/images/rooms/room-banner.png";
+    };
+  }
 
   function renderStatus() {
     const status = $("#requestStatus");
@@ -85,17 +155,53 @@ import {
   function renderTimeline() {
     const timeline = $("#requestTimeline");
     if (!timeline) return;
-    const items = [`<li><strong>Đã gửi yêu cầu <time>${safe(request.sender)}</time></strong><p>Sinh viên đã gửi yêu cầu đặt phòng.</p></li>`];
-    if (request.status === "pending") {
-      items.push("<li><strong>Chờ duyệt</strong><p>Yêu cầu đang chờ quản trị viên xem xét và xử lý.</p></li>");
-    } else if (request.status === "approved") {
-      items.push(`<li class="timeline-approved"><strong>Đã duyệt <time>Vừa xong</time></strong><p>Quản trị viên đã xác nhận duyệt yêu cầu đặt phòng.</p></li>`);
-    } else if (request.status === "rejected") {
-      items.push(`<li class="timeline-rejected"><strong>Đã từ chối <time>Vừa xong</time></strong><p>Lý do: ${safe(request.rejectionReason || "Không có")}</p></li>`);
-    } else {
-      items.push(`<li><strong>${statusText[request.status]}</strong><p>Yêu cầu đã được cập nhật trạng thái.</p></li>`);
+
+    const statusLabels = {
+      pending: "Chờ duyệt",
+      approved: "Đã duyệt",
+      rejected: "Đã từ chối",
+      cancelled: "Đã hủy"
+    };
+
+    const events = [...history].sort(
+      (a, b) => new Date(a.occurredAt) - new Date(b.occurredAt)
+    );
+
+    if (!events.length) {
+      timeline.innerHTML = `
+        <li>
+          <strong>Đã gửi yêu cầu</strong>
+          <p>Chưa có thông tin lịch sử xử lý.</p>
+        </li>
+      `;
+      return;
     }
-    timeline.innerHTML = items.join("");
+
+    timeline.innerHTML = events.map(event => {
+      const status = String(event.newStatus || "").toLowerCase();
+      const label = statusLabels[status] || status;
+      const time = event.occurredAt
+        ? new Date(event.occurredAt).toLocaleString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "Asia/Ho_Chi_Minh"
+          })
+        : "—";
+
+      const reason = event.reason
+        ? `<p>Lý do: ${safe(event.reason)}</p>`
+        : "";
+
+      return `
+        <li class="timeline-${status}">
+          <strong>${safe(label)} <time>${safe(time)}</time></strong>
+          ${reason}
+        </li>
+      `;
+    }).join("");
   }
 
   function renderProcessPanel() {
@@ -110,89 +216,132 @@ import {
   renderStatus();
   renderTimeline();
 
-  function renderRoomSchedule() {
-    const track = $("#scheduleTrack");
-    const labels = $("#bookingLabel");
+    async function renderRoomSchedule() {
+      const track = $("#scheduleTrack");
+      const labels = $("#bookingLabel");
 
-    if (!track || !labels) return;
+      if (!track || !labels) return;
 
-    const DAY_START = 7 * 60;
-    const DAY_END = 18 * 60;
-    const TOTAL_MINUTES = DAY_END - DAY_START;
+      const DAY_START = 7 * 60;
+      const DAY_END = 18 * 60;
+      const TOTAL_MINUTES = DAY_END - DAY_START;
 
-    // Lấy các lịch đã duyệt của cùng phòng, cùng ngày.
-    const events = getMockRequests()
-      .filter(item =>
-        String(item.roomId) === String(request.roomId) &&
-        item.date === request.date &&
-        (
-          item.status === "approved" ||
-          (item.id === request.id && item.status === "pending")
-        )
-      )
-      .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+      track.replaceChildren();
+      labels.replaceChildren();
 
-    track.replaceChildren();
-    labels.replaceChildren();
+      try {
+        const response = await getRoomSchedule(request.roomId, request.date);
 
-    events.forEach(item => {
-      const start = toMinutes(item.start);
-      const end = toMinutes(item.end);
+        if (!response || !Array.isArray(response.intervals)) {
+          throw new Error("Dữ liệu lịch phòng không hợp lệ.");
+        }
 
-      const left = Math.max(
-        0,
-        Math.min(100, ((start - DAY_START) / TOTAL_MINUTES) * 100)
-      );
+        const getMinutes = value => {
+          const parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Ho_Chi_Minh",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+          }).formatToParts(new Date(value));
 
-      const width = Math.max(
-        0,
-        Math.min(100 - left, ((end - start) / TOTAL_MINUTES) * 100)
-      );
+          const hour = Number(parts.find(p => p.type === "hour").value);
+          const minute = Number(parts.find(p => p.type === "minute").value);
 
-      if (width <= 0) return;
+          return hour * 60 + minute;
+        };
 
-      const isApproved = item.status === "approved";
+        const formatTime = value => {
+          const minutes = getMinutes(value);
+          return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+        };
 
-      // Thanh lịch trên timeline.
-      const bar = document.createElement("div");
-      bar.className = `schedule-booking ${
-        isApproved ? "is-approved" : "is-current"
-      }`;
+        
+        const events = response.intervals.map(item => {
+          const isMaintenance = item.type === "maintenance_block";
 
-      bar.style.left = `${left}%`;
-      bar.style.width = `${width}%`;
+          return {
+            id: isMaintenance ? "Bảo trì" : "Đã duyệt",
+            start: formatTime(item.startAt),
+            end: formatTime(item.endAt),
+            status: isMaintenance ? "maintenance" : "approved"
+          };
+        });
 
-      track.appendChild(bar);
 
-      // Nhãn phía dưới timeline.
-      const label = document.createElement("div");
-      label.className = `schedule-booking-label ${
-        isApproved ? "is-approved" : "is-current"
-      }`;
+        // Hiển thị thêm yêu cầu hiện tại nếu đang chờ duyệt.
+        if (request.status === "pending") {
+          events.push({
+            id: request.id,
+            start: request.start,
+            end: request.end,
+            status: "current"
+          });
+        }
 
-      label.style.marginLeft = `${left}%`;
+        events.sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
 
-      const strong = document.createElement("strong");
-      strong.textContent = `${item.start} – ${item.end}`;
+        events.forEach(item => {
+          const start = toMinutes(item.start);
+          const end = toMinutes(item.end);
 
-      const small = document.createElement("span");
-      small.textContent = isApproved
-        ? `Đã đặt (${item.id})`
-        : `Yêu cầu hiện tại (${item.id})`;
+          const left = Math.max(
+            0,
+            Math.min(100, ((start - DAY_START) / TOTAL_MINUTES) * 100)
+          );
 
-      label.append(strong, small);
-      labels.appendChild(label);
-    });
+          const width = Math.max(
+            0,
+            Math.min(100 - left, ((end - start) / TOTAL_MINUTES) * 100)
+          );
 
-    if ($("#scheduleHours")) {
-      $("#scheduleHours").innerHTML = Array.from(
-        { length: 12 },
-        (_, i) => `<span>${String(i + 7).padStart(2, "0")}:00</span>`
-      ).join("");
+          if (width <= 0) return;
+
+          const className = {
+            approved: "is-approved",
+            maintenance: "is-maintenance",
+            current: "is-current"
+          }[item.status];
+
+          const bar = document.createElement("div");
+          bar.className = `schedule-booking ${className}`;
+          bar.style.left = `${left}%`;
+          bar.style.width = `${width}%`;
+          track.appendChild(bar);
+
+          const label = document.createElement("div");
+          label.className = `schedule-booking-label ${className}`;
+          label.style.marginLeft = `${left}%`;
+
+          const strong = document.createElement("strong");
+          strong.textContent = `${item.start} – ${item.end}`;
+
+          const small = document.createElement("span");
+          const statusLabels = {
+            approved: "Đã đặt",
+            maintenance: "Bảo trì",
+            current: "Yêu cầu hiện tại"
+          };
+
+          small.textContent = `${statusLabels[item.status]} (${item.id})`;
+
+          label.append(strong, small);
+          labels.appendChild(label);
+        });
+
+      } catch (error) {
+        console.error("Không thể tải lịch phòng:", error);
+        labels.textContent = "Không thể tải lịch phòng từ hệ thống.";
+      }
+
+      if ($("#scheduleHours")) {
+        $("#scheduleHours").innerHTML = Array.from(
+          { length: 12 },
+          (_, i) => `<span>${String(i + 7).padStart(2, "0")}:00</span>`
+        ).join("");
+      }
     }
-  }
 
-  renderRoomSchedule();
+  await renderRoomSchedule();
   renderProcessPanel();
 
   // Approval confirmation and result flow.
@@ -216,41 +365,163 @@ import {
     if (event.target === approvalDialog) closeApprovalDialog();
   });
 
+  
   const conflictDialog = $("#conflictDialog");
-  $("#confirmApproval")?.addEventListener("click", () => {
-    if (request.status !== "pending") return;
-    const conflict = findConflict();
-    closeApprovalDialog();
-    if (conflict) {
-      set("conflictRequestedTime", `${request.start} – ${request.end} ngày ${request.dateLabel}`);
-      set("conflictBookingCode", conflict.id);
-      set("conflictParticipants", `${conflict.participants} người`);
-      set("conflictBookingTime", `${conflict.start} – ${conflict.end}, ${conflict.dateLabel}`);
-      set("conflictPurpose", conflict.purpose);
+
+  function formatConflictTime(value) {
+    if (!value) return "—";
+
+    return new Date(value).toLocaleString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Asia/Ho_Chi_Minh"
+    });
+  }
+
+  function showConflictDialog(error) {
+    const conflicts = Array.isArray(error.conflicts)
+      ? error.conflicts
+      : [];
+
+    const conflict = conflicts[0];
+
+    set("conflictRequestedTime", readableTime);
+
+    if (!conflict) {
+      const description = conflictDialog?.querySelector(".result-description");
+      const sectionTitle = conflictDialog?.querySelector(".conflict-section-title");
+      const purposeLabel = conflictDialog?.querySelector("#conflictPurpose")
+        ?.previousElementSibling;
+
+      if (description) {
+        description.textContent = error.message || "Lịch phòng bị xung đột.";
+      }
+
+      if (sectionTitle) {
+        sectionTitle.textContent = "Thông tin xung đột";
+      }
+
+      if (purposeLabel) {
+        purposeLabel.textContent = "Thông tin:";
+      }
+
+      set("conflictBookingCode", "Chưa có thông tin");
+      set("conflictParticipants", "—");
+      set("conflictBookingTime", "—");
+      set("conflictPurpose", error.message || "Không có thông tin chi tiết.");
+
+      const conflictSummary = conflictDialog?.querySelector(".conflict-summary");
+      conflictSummary?.querySelectorAll(".conflict-extra-notice")
+        .forEach(notice => notice.remove());
+
       conflictDialog?.showModal();
       return;
     }
-    const updated = updateMockRequest(request.id, {
-      status: "approved",
-      approvedAt: new Date().toISOString()
-    });
 
-    if (!updated) {
-      alert("Không thể cập nhật yêu cầu.");
-      return;
+    const isMaintenance = conflict.type === "maintenance";
+
+    const sectionTitle = conflictDialog?.querySelector(
+      ".conflict-section-title"
+    );
+
+    const description = conflictDialog?.querySelector(
+      ".result-description"
+    );
+
+    if (description) {
+      description.innerHTML = isMaintenance
+        ? `Khoảng thời gian <strong id="conflictRequestedTime">${safe(readableTime)}</strong> bị trùng với lịch bảo trì của phòng.`
+        : `Khoảng thời gian <strong id="conflictRequestedTime">${safe(readableTime)}</strong> đã có booking khác được duyệt cho phòng này.`;
     }
 
-    Object.assign(request, updated);
+    if (sectionTitle) {
+      sectionTitle.textContent = isMaintenance
+        ? "Thông tin lịch bảo trì gây xung đột"
+        : "Thông tin booking gây xung đột";
+    }
 
-    renderStatus();
-    renderTimeline();
-    renderProcessPanel();
-    renderRoomSchedule();
+    set("conflictBookingCode", conflict.id);
+    set(
+      "conflictParticipants",
+      isMaintenance ? "Không áp dụng" : `${conflict.groupSize ?? "—"} người`
+    );
+    set(
+      "conflictBookingTime",
+      `${formatConflictTime(conflict.start_at)} – ${formatConflictTime(conflict.end_at)}`
+    );
+    set(
+      "conflictPurpose",
+      isMaintenance
+        ? conflict.reason || "Không có lý do"
+        : conflict.purpose || "Không có mục đích"
+    );
 
-    set("approvedRequestCode", request.id);
-    fillCommonSummary("successApproval");
-    $("#approvalSuccessDialog")?.showModal();
-  });
+    const purposeLabel = conflictDialog?.querySelector(
+      "#conflictPurpose"
+    )?.previousElementSibling;
+
+    if (purposeLabel) {
+      purposeLabel.textContent = isMaintenance
+        ? "Lý do bảo trì:"
+        : "Mục đích:";
+    }
+
+    const conflictSummary = conflictDialog?.querySelector(".conflict-summary");
+
+    conflictSummary?.querySelectorAll(".conflict-extra-notice")
+      .forEach(notice => notice.remove());
+
+    if (conflicts.length > 1) {
+      const notice = document.createElement("p");
+      notice.className = "conflict-extra-notice";
+      notice.textContent = `Còn ${conflicts.length - 1} lịch khác cũng bị xung đột.`;
+      conflictSummary?.appendChild(notice);
+    }
+
+    conflictDialog?.showModal();
+  }
+
+    $("#confirmApproval")?.addEventListener("click", async () => {
+      if (request.status !== "pending") return;
+
+      const button = $("#confirmApproval");
+      if (button) button.disabled = true;
+
+      try {
+        closeApprovalDialog();
+
+        await approveRequest(request.id);
+
+        const updated = await getRequestDetail(request.id);
+
+        history = updated.history || [];
+        request = normalizeRequest(updated);
+
+        renderStatus();
+        renderTimeline();
+        renderProcessPanel();
+        await renderRoomSchedule();
+
+        set("approvedRequestCode", request.id);
+        fillCommonSummary("successApproval");
+        $("#approvalSuccessDialog")?.showModal();
+
+      } catch (error) {
+        console.error("Không thể duyệt yêu cầu:", error);
+
+        if (error.status === 409 && error.code === "SCHEDULE_CONFLICT") {
+          showConflictDialog(error);
+        } else {
+          alert(error.message || "Không thể duyệt yêu cầu. Vui lòng thử lại.");
+        }
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
 
   // Rejection modal with mandatory reason and 250-character limit.
   const rejectDialog = $("#rejectDialog");
@@ -277,34 +548,51 @@ import {
     reasonCount.textContent = reason.value.length;
     reasonError.textContent = "";
   });
-  $("#confirmReject")?.addEventListener("click", () => {
+  $("#confirmReject")?.addEventListener("click", async () => {
     const rejectionReason = reason?.value.trim() || "";
+
     if (!rejectionReason) {
       reasonError.textContent = "Vui lòng nhập lý do từ chối.";
       reason?.focus();
       return;
     }
-    if (request.status !== "pending") return;
-    const updated = updateMockRequest(request.id, {
-      status: "rejected",
-      rejectionReason,
-      rejectedAt: new Date().toISOString()
-    });
 
-    if (!updated) {
-      alert("Không thể cập nhật yêu cầu.");
+    if (rejectionReason.length > 250) {
+      reasonError.textContent = "Lý do không được vượt quá 250 ký tự.";
+      reason?.focus();
       return;
     }
 
-    Object.assign(request, updated);
-    closeRejectDialog();
-    renderStatus();
-    renderTimeline();
-    renderProcessPanel();
-    set("rejectedRequestCode", request.id);
-    fillCommonSummary("successReject");
-    set("successRejectReason", rejectionReason);
-    $("#rejectionSuccessDialog")?.showModal();
+    if (request.status !== "pending") return;
+
+    const button = $("#confirmReject");
+    if (button) button.disabled = true;
+
+    try {
+      await rejectRequest(request.id, rejectionReason);
+
+      const updated = await getRequestDetail(request.id);
+
+      history = updated.history || [];
+      request = normalizeRequest(updated);
+
+      closeRejectDialog();
+      renderStatus();
+      renderTimeline();
+      renderProcessPanel();
+      await renderRoomSchedule();
+
+      set("rejectedRequestCode", request.id);
+      fillCommonSummary("successReject");
+      set("successRejectReason", rejectionReason);
+      $("#rejectionSuccessDialog")?.showModal();
+
+    } catch (error) {
+      console.error("Không thể từ chối yêu cầu:", error);
+      alert(error.message || "Không thể từ chối yêu cầu. Vui lòng thử lại.");
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
 
   $("#closeConflict")?.addEventListener("click", () => conflictDialog?.close());
@@ -321,8 +609,5 @@ import {
   [$("#approvalSuccessDialog"), $("#rejectionSuccessDialog"), conflictDialog].forEach(dialog => {
     dialog?.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   });
-
-  $("[data-logout]")?.addEventListener("click", () => $("#logoutDialog")?.showModal());
-  $("#cancelLogout")?.addEventListener("click", () => $("#logoutDialog")?.close());
-  $("#confirmLogout")?.addEventListener("click", () => { window.location.href = "../../index.html"; });
+ 
 })();

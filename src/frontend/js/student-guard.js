@@ -1,4 +1,4 @@
-// Kiểm tra đăng nhập trước khi tải JavaScript của các trang Student.
+
 import { requireAuth } from "./auth-guard.js";
 import { initProfileMenu } from "./profile-menu.js";
 
@@ -14,7 +14,18 @@ async function initStudentPage() {
   const user = await requireAuth();
   if (!user) return;
 
-  // Cập nhật tên, avatar và vai trò từ Firebase + hồ sơ backend.
+  // Chỉ cho phép tài khoản Student truy cập Student.
+  if (user.profile?.role !== "Student") {
+    document.documentElement.classList.remove("auth-ready");
+
+    alert("Bạn không có quyền truy cập trang sinh viên.");
+
+    window.location.replace(
+      "../admin/request-management.html"
+    );
+    return;
+  }
+
   initProfileMenu(user, "student");
 
   const pageName = document.body.dataset.page;

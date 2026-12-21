@@ -1,5 +1,11 @@
-import { mockRooms, amenityLabels } from "./mock-data.js";
-import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-store.js";
+import { amenityLabels } from "./mock-data.js";
+import {
+  getAdminRooms,
+  createRoom,
+  updateRoom,
+  suspendRoom,
+  resumeRoom
+} from "./api.js";
 
 (() => {
   "use strict";
@@ -7,16 +13,122 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
   const tbody = $("#roomTableBody");
   if (!tbody) return;
 
-  const rooms = getRoomsWithStatus(mockRooms).map((room, index) => ({
-    ...room,
-    name: room.name || `Phòng ${room.id}`,
-    status: room.status || "active",
-    description: room.description || "Phòng học nhóm phục vụ làm việc nhóm, thảo luận và thuyết trình quy mô nhỏ.",
-    image: room.image || `../../assets/images/rooms/room-r0${index + 1}.jpg`
-  }));
-  let selectedRoomId = rooms[0]?.id ?? null;
+  let rooms = [];
+  let currentRoomPage = 1;
+  const ROOM_PAGE_SIZE = 8;
+
+  let totalRoomCount = 0;
+  let roomSummary = null;
+
+  let roomLoadRequestId = 0;
+
+  function normalizeRoom(room, index) {
+    const equipmentMap = {
+      WHITEBOARD: "whiteboard",
+      DISPLAY_SCREEN: "screen",
+      POWER_OUTLET: "power",
+      AIR_CONDITIONER: "air-conditioning",
+      WIFI: "wifi"
+    };
+
+    const statusMap = {
+      active: "active",
+      suspended: "suspended",
+      under_maintenance: "maintenance"
+    };
+
+    return {
+      ...room,
+      id: room.code,
+      backendId: room.id,
+      name: room.name || `Phòng ${room.code}`,
+      floor: room.floor || "",
+      status: statusMap[room.displayStatus] || "active",
+      amenities: (room.equipmentCodes || [])
+        .map(code => equipmentMap[code])
+        .filter(Boolean),
+      description: room.description || "Chưa có mô tả.",
+      image: `../../assets/images/rooms/room-r0${(index % 8) + 1}.jpg`,
+      imageAlt: `Không gian ${room.name || room.code}`
+    };
+  }
+
+  let selectedRoomId = null;
   let actionRoomId = null;
   let actionNextStatus = null;
+
+  async function loadRooms() {
+    const requestId = ++roomLoadRequestId;
+
+    try {
+      const params = {
+  page: currentRoomPage,
+  pageSize: ROOM_PAGE_SIZE
+};
+
+  const keyword = $("#roomSearch").value.trim();
+  const floor = $("#floorFilter").value;
+  const status = $("#statusFilter").value;
+
+  if (keyword) params.q = keyword;
+  if (floor !== "all") params.floor = floor;
+
+  if (status !== "all") {
+    params.status = status === "maintenance"
+      ? "under_maintenance"
+      : status;
+  }
+
+  const response = await getAdminRooms(params);
+  if (requestId !== roomLoadRequestId) return true;
+
+      if (!response || !Array.isArray(response.items)) {
+        throw new Error("Dữ liệu danh sách phòng không hợp lệ.");
+      }
+
+      totalRoomCount = response.total;
+      roomSummary = response.summary || null;
+
+      const totalPages = Math.max(
+        1,
+        Math.ceil(totalRoomCount / ROOM_PAGE_SIZE)
+      );
+
+      if (currentRoomPage > totalPages) {
+        currentRoomPage = totalPages;
+        return await loadRooms();
+      }
+
+      const previousSelectedRoomId = selectedRoomId;
+
+      rooms = response.items.map(normalizeRoom);
+
+      const selectedRoomStillExists = rooms.some(
+        room => room.id === previousSelectedRoomId
+      );
+
+      selectedRoomId = selectedRoomStillExists
+        ? previousSelectedRoomId
+        : rooms[0]?.id ?? null;
+
+      renderTable();
+      return true;
+    } catch (error) {
+      if (requestId !== roomLoadRequestId) return true;
+      console.error("Không thể tải danh sách phòng:", error);
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="room-detail-empty">
+            Không thể tải danh sách phòng. Vui lòng thử lại.
+          </td>
+        </tr>
+      `;
+
+      showRoomToast("Không thể tải danh sách phòng từ hệ thống.");
+      return false;
+    }
+  }
 
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -62,6 +174,21 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
   }
 
   const statusText = { active: "Hoạt động", maintenance: "Đang bảo trì", suspended: "Tạm ngưng" };
+
+  const equipmentMap = {
+    whiteboard: "WHITEBOARD",
+    screen: "DISPLAY_SCREEN",
+    power: "POWER_OUTLET",
+    "air-conditioning": "AIR_CONDITIONER",
+    wifi: "WIFI"
+  };
+
+  function toBackendEquipmentCodes(amenities) {
+    return amenities
+      .map(item => equipmentMap[item])
+      .filter(Boolean);
+  }
+
   const amenityIconPaths = {
     whiteboard: "whiteboard.png",
     screen: "monitor.png",
@@ -100,24 +227,29 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
   }
 
   function filteredRooms() {
-    const keyword = $("#roomSearch").value.trim().toLocaleLowerCase("vi");
-    const floor = $("#floorFilter").value;
-    const status = $("#statusFilter").value;
-    return rooms.filter(room => {
-      const matchesKeyword = !keyword || `${room.id} ${room.name}`.toLocaleLowerCase("vi").includes(keyword);
-      return matchesKeyword && (floor === "all" || String(room.floor) === floor) && (status === "all" || room.status === status);
-    });
+    return rooms;
   }
 
   function renderStats() {
-    $("#totalCount").textContent = rooms.length;
-    $("#activeCount").textContent = rooms.filter(r => r.status === "active").length;
-    $("#maintenanceCount").textContent = rooms.filter(r => r.status === "maintenance").length;
-    $("#suspendedCount").textContent = rooms.filter(r => r.status === "suspended").length;
+    if (!roomSummary) return;
+
+    $("#totalCount").textContent = roomSummary.total;
+    $("#activeCount").textContent = roomSummary.active;
+    $("#maintenanceCount").textContent = roomSummary.underMaintenance;
+    $("#suspendedCount").textContent = roomSummary.suspended;
   }
 
   function renderTable() {
     const list = filteredRooms();
+
+    const totalPages = Math.max(
+      1,
+      Math.ceil(totalRoomCount / ROOM_PAGE_SIZE)
+    );
+
+    const startIndex = (currentRoomPage - 1) * ROOM_PAGE_SIZE;
+    const endIndex = startIndex + list.length;
+
     tbody.innerHTML = list.map(room => `
       <tr class="${room.id === selectedRoomId ? "is-selected" : ""}" data-room-row="${escapeHTML(room.id)}">
         <td><strong class="room-code">${escapeHTML(room.id)}</strong></td>
@@ -155,7 +287,14 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
         </td>
       </tr>`).join("");
 
-    $("#roomResult").textContent = list.length ? `Hiển thị 1 – ${list.length} trong ${rooms.length} phòng` : "Không có phòng phù hợp";
+    $("#roomResult").textContent = totalRoomCount
+      ? `Hiển thị ${startIndex + 1} – ${endIndex} trong ${totalRoomCount} phòng`
+      : "Không có phòng phù hợp";
+
+    $("#roomPage").textContent = `${currentRoomPage} / ${totalPages}`;
+    $("#prevRoomPage").disabled = currentRoomPage <= 1;
+    $("#nextRoomPage").disabled = currentRoomPage >= totalPages;
+
     renderStats();
     renderDetail();
   }
@@ -258,26 +397,28 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
     $("#roomForm").reset();
     $("#roomFormError").textContent = "";
     $("#roomFormTitle").textContent = room ? "Chỉnh sửa phòng" : "Thêm phòng mới";
-    $("#formRoomId").value = room?.id || "";
-    $("#formRoomCode").value = room?.id || "";
+    $("#formRoomId").value = room?.backendId || "";
+    $("#formRoomCode").value = room?.code || "";
     $("#formRoomCode").disabled = Boolean(room);
     $("#formRoomName").value = room?.name || "";
     $("#formFloor").value = String(room?.floor || 1);
-    $("#formCapacity").value = room?.capacity || 6;
-    $("#formStatus").value = room?.status || "active";
+    $("#formCapacity").value = room?.capacity || 6; 
     document.querySelectorAll(".amenity-field input").forEach(input => {
       input.checked = Boolean(room?.amenities?.includes(input.value));
     });
     $("#roomFormDialog").showModal();
   }
 
-  function saveRoom(event) {
+  async function saveRoom(event) {
     event.preventDefault();
     const id = $("#formRoomId").value;
     const code = $("#formRoomCode").value.trim().toUpperCase();
     const name = $("#formRoomName").value.trim();
     const capacity = Number($("#formCapacity").value);
-    const amenities = [...document.querySelectorAll(".amenity-field input:checked")].map(input => input.value);
+    const amenities = [...document.querySelectorAll(".amenity-field input:checked")]
+      .map(input => input.value);
+
+    const equipmentCodes = toBackendEquipmentCodes(amenities);
     if (!code || !name || !Number.isInteger(capacity) || capacity < 1) {
       $("#roomFormError").textContent = "Vui lòng nhập đầy đủ thông tin hợp lệ.";
       return;
@@ -287,30 +428,44 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
       return;
     }
     const payload = {
-      id: id || code, name, floor: Number($("#formFloor").value), capacity, amenities,
-      status: $("#formStatus").value,
-      image: id ? rooms.find(r => r.id === id)?.image : "../../assets/images/rooms/room-r01.jpg",
-      imageAlt: `Không gian ${name}`,
-      description: id ? (rooms.find(r => r.id === id)?.description || "Phòng học nhóm phục vụ làm việc nhóm, thảo luận và thuyết trình quy mô nhỏ.") : "Phòng học nhóm mới được thêm vào hệ thống."
+      code,
+      name,
+      floor: $("#formFloor").value || null,
+      capacity,
+      equipmentCodes,
+      description: id
+        ? rooms.find(room => room.backendId === id)?.description || null
+        : "Phòng học nhóm mới được thêm vào hệ thống.",
+      photoRef: null
     };
     try {
-      // Lưu cả phòng mới và thông tin chỉnh sửa để Student đọc được cùng nguồn dữ liệu.
-      saveMockRoom(payload);
-
       if (id) {
-        const index = rooms.findIndex(room => room.id === id);
-        rooms[index] = { ...rooms[index], ...payload };
+        await updateRoom(id, payload);
       } else {
-        rooms.push(payload);
-        selectedRoomId = payload.id;
+        await createRoom(payload);
+        currentRoomPage = 1;
+      }
+
+      const loaded = await loadRooms();
+
+      if (!loaded) {
+        $("#roomFormError").textContent =
+          "Thông tin đã được lưu, nhưng không thể tải lại danh sách phòng. Vui lòng tải lại trang.";
+        return;
       }
 
       $("#roomFormDialog").close();
-      renderTable();
-      showRoomToast(id ? "Cập nhật thông tin phòng thành công." : "Thêm phòng mới thành công.");
+
+      showRoomToast(
+        id
+          ? "Cập nhật thông tin phòng thành công."
+          : "Thêm phòng mới thành công."
+      );
     } catch (error) {
       console.error("Không thể lưu thông tin phòng:", error);
-      $("#roomFormError").textContent = "Không thể lưu phòng. Vui lòng thử lại.";
+
+      $("#roomFormError").textContent =
+        error.message || "Không thể lưu phòng. Vui lòng thử lại.";
     }
   }
 
@@ -337,16 +492,26 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
     $("#roomActionDialog").showModal();
   }
 
-  $("#confirmRoomAction").addEventListener("click", () => {
+  $("#confirmRoomAction").addEventListener("click", async () => {
     const room = rooms.find(item => item.id === actionRoomId);
 
     if (room && actionNextStatus) {
       try {
-        saveMockRoomStatus(room.id, actionNextStatus);
-        room.status = actionNextStatus;
+        if (actionNextStatus === "suspended") {
+          await suspendRoom(room.backendId);
+        } else {
+          await resumeRoom(room.backendId);
+        }
+
+        const loaded = await loadRooms();
+
+        if (!loaded) {
+          alert("Trạng thái phòng đã được cập nhật, nhưng không thể tải lại danh sách. Vui lòng tải lại trang.");
+          return;
+        }
       } catch (error) {
-        console.error("Không thể lưu trạng thái phòng:", error);
-        alert("Không thể cập nhật trạng thái phòng. Vui lòng thử lại.");
+        console.error("Không thể cập nhật trạng thái phòng:", error);
+        alert(error.message || "Không thể cập nhật trạng thái phòng. Vui lòng thử lại.");
         return;
       }
     }
@@ -358,9 +523,46 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
   $("#roomForm").addEventListener("submit", saveRoom);
   document.querySelectorAll("[data-close-dialog]").forEach(button => button.addEventListener("click", () => $("#roomFormDialog").close()));
   $("#addRoomButton").addEventListener("click", () => openRoomForm());
-  $("#roomSearch").addEventListener("input", renderTable);
-  $("#floorFilter").addEventListener("change", renderTable);
-  $("#statusFilter").addEventListener("change", renderTable);
+  let roomSearchTimer;
+
+  $("#roomSearch").addEventListener("input", () => {
+    currentRoomPage = 1;
+
+    clearTimeout(roomSearchTimer);
+
+    roomSearchTimer = setTimeout(() => {
+      loadRooms();
+    }, 300);
+  });
+
+  $("#floorFilter").addEventListener("change", () => {
+    currentRoomPage = 1;
+    loadRooms();
+  });
+
+  $("#statusFilter").addEventListener("change", () => {
+    currentRoomPage = 1;
+    loadRooms();
+  });
+
+  $("#prevRoomPage").addEventListener("click", async () => {
+    if (currentRoomPage > 1) {
+      currentRoomPage--;
+      await loadRooms();
+    }
+  });
+
+  $("#nextRoomPage").addEventListener("click", async () => {
+    const totalPages = Math.max(
+      1,
+      Math.ceil(totalRoomCount / ROOM_PAGE_SIZE)
+    );
+
+    if (currentRoomPage < totalPages) {
+      currentRoomPage++;
+      await loadRooms();
+    }
+  });
   tbody.addEventListener("click", event => {
     const detail = event.target.closest("[data-room-detail]");
     const edit = event.target.closest("[data-room-edit]");
@@ -372,14 +574,7 @@ import { getRoomsWithStatus, saveMockRoomStatus, saveMockRoom } from "./room-sto
   $("#closeRoomDetail").addEventListener("click", () => {
     selectedRoomId = null;
     renderTable();
-  });
+  });  
 
-  $("#logoutButton").addEventListener("click", () => $("#logoutDialog").showModal());
-  $("#cancelLogout").addEventListener("click", () => $("#logoutDialog").close());
-  $("#confirmLogout").addEventListener("click", () => {
-    $("#logoutDialog").close();
-    window.location.href = "../../index.html";
-  });
-
-  renderTable();
+  loadRooms();
 })();

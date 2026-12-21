@@ -1,3 +1,4 @@
+
 import { requireAuth } from "./auth-guard.js";
 import { initProfileMenu } from "./profile-menu.js";
 
@@ -13,7 +14,19 @@ async function initAdminPage() {
   const user = await requireAuth();
   if (!user) return;
 
-  // Cập nhật tên, avatar và vai trò từ Firebase + hồ sơ backend.
+  // Chỉ cho phép tài khoản Administrator truy cập Admin.
+  if (user.profile?.role !== "Administrator") {
+    document.documentElement.classList.remove("auth-ready");
+
+    alert("Bạn không có quyền truy cập trang quản trị.");
+
+    window.location.replace(
+      "../student/room-search.html"
+    );
+    return;
+  }
+
+  // Chỉ khởi tạo giao diện sau khi xác nhận đúng role.
   initProfileMenu(user, "admin");
 
   const pageName = document.body.dataset.page;

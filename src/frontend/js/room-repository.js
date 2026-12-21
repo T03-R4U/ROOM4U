@@ -8,7 +8,7 @@ import { getRooms } from "./api.js";
 import { getRoomsWithStatus } from "./room-store.js";
 
 // Giữ mock cho đến khi backend có dữ liệu và sẵn sàng tích hợp.
-const ROOM_DATA_SOURCE = "mock";
+const ROOM_DATA_SOURCE = "api";
 
 export async function getRoomsForSearch(params = {}) {
     switch (ROOM_DATA_SOURCE) {

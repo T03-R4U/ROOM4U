@@ -42,3 +42,27 @@
 .room4u-account-area .profile-chevron,
 .room4u-account-area .s08-profile-chevron { transition: transform .18s ease; }
 @media (max-width: 600px) { .room4u-account-area { min-width: 190px; max-width: min(280px, calc(100vw - 20px)); } }
+
+
+
+/* Fix account details dropdown on Admin S08 */
+.s08-topbar .room4u-account-area {
+  position: relative;
+  overflow: visible;
+}
+
+.s08-topbar .room4u-account-details {
+  position: absolute !important;
+  top: 100%;
+  right: 0;
+  left: auto;
+  z-index: 1002;
+  margin-top: 8px;
+  width: 280px;
+  min-width: 280px;
+}
+
+.s08-topbar,
+.s08-topbar .room4u-account-header-right {
+  overflow: visible !important;
+}

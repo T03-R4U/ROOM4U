@@ -119,16 +119,7 @@
         </div>
       </main>
     </div>
-  </div>
-
-  <dialog class="request-detail-dialog" id="requestDetailDialog">
-    <div class="dialog-head">
-      <div><span class="eyebrow">Chi tiết yêu cầu</span><h2 id="detailTitle">Yêu cầu đặt phòng</h2></div>
-      <button type="button" class="dialog-close" id="closeDetail" aria-label="Đóng">×</button>
-    </div>
-    <div id="detailContent" class="detail-content"></div>
-    <div class="dialog-actions" id="detailActions"></div>
-  </dialog>
+  </div> 
 
   <dialog
   class="confirm-dialog"
@@ -162,49 +153,10 @@
     </div>
   </dialog>
 
-  <script type="module" src="../../js/admin-guard.js"></script>
+  <script type="module" src="../../js/admin-guard.js"></script> 
 
-
-<!-- LOGOUT CONFIRMATION DIALOG -->
-  <dialog
-    class="student-logout-dialog"
-    id="studentLogoutDialog"
-    data-logout-dialog
-  >
-    <div class="student-logout-card">
-      <img
-        src="../../assets/images/icons/logout.png"
-        alt=""
-        class="student-logout-icon"
-      >
-
-      <h2>Xác nhận đăng xuất</h2>
-
-      <p>
-        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
-      </p>
-
-      <div class="student-logout-actions">
-        <button
-          type="button"
-          class="student-logout-cancel"
-          data-logout-cancel
-        >
-          Hủy
-        </button>
-
-        <button
-          type="button"
-          class="student-logout-confirm"
-          data-logout-confirm
-        >
-          Đăng xuất
-        </button>
-      </div>
-    </div>
-  </dialog>
-
+  <script type="module" src="../../js/admin-requests.js"></script>
   <script type="module" src="../../js/logout.js"></script>
-  
+
 </body>
 </html>

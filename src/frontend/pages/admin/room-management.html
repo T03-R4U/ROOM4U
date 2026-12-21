@@ -158,7 +158,7 @@
         </label>
         <label class="form-field">
           <span>Sức chứa</span>
-          <input id="formCapacity" type="number" min="1" max="100" required>
+          <input id="formCapacity" type="number" min="1" max="50" required>
         </label>
       </div>
 
@@ -181,14 +181,7 @@
             Wi-Fi
         </label>
       </fieldset>
-      <label class="form-field">
-        <span>Trạng thái</span>
-        <select id="formStatus">
-          <option value="active">Đang hoạt động</option>
-          <option value="maintenance">Đang bảo trì</option>
-          <option value="suspended">Tạm ngưng</option>
-        </select>
-      </label>
+       
       <p class="form-error" id="roomFormError" role="alert"></p>
       <div class="dialog-actions">
         <button class="secondary-button" type="button" data-close-dialog>Hủy</button><button class="primary-button" type="submit">Lưu thông tin</button>
@@ -225,47 +218,7 @@
 
   
   <script type="module" src="../../js/admin-guard.js"></script>
-
-
-<!-- LOGOUT CONFIRMATION DIALOG -->
-  <dialog
-    class="student-logout-dialog"
-    id="studentLogoutDialog"
-    data-logout-dialog
-  >
-    <div class="student-logout-card">
-      <img
-        src="../../assets/images/icons/logout.png"
-        alt=""
-        class="student-logout-icon"
-      >
-
-      <h2>Xác nhận đăng xuất</h2>
-
-      <p>
-        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
-      </p>
-
-      <div class="student-logout-actions">
-        <button
-          type="button"
-          class="student-logout-cancel"
-          data-logout-cancel
-        >
-          Hủy
-        </button>
-
-        <button
-          type="button"
-          class="student-logout-confirm"
-          data-logout-confirm
-        >
-          Đăng xuất
-        </button>
-      </div>
-    </div>
-  </dialog>
-
+  <script type="module" src="../../js/admin-room-management.js"></script>
   <script type="module" src="../../js/logout.js"></script>
   
 </body>

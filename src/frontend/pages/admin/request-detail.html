@@ -21,7 +21,7 @@
       <nav class="admin-nav" aria-label="Điều hướng quản trị">
         <a class="admin-nav-link active" href="request-management.html"><img src="../../assets/images/icons/calendar.png" alt=""><span>Quản lý yêu cầu</span></a>
         <a class="admin-nav-link" href="room-management.html"><img src="../../assets/images/icons/building.png" alt=""><span>Quản lý phòng</span></a>
-        <a class="admin-nav-link" href="availability-management.html"><img src="../../assets/images/icons/clock.png" alt=""><span>Khả dụng &amp; bảo trì</span></a>
+        <a class="admin-nav-link" href="availability-maintenance.html"><img src="../../assets/images/icons/clock.png" alt=""><span>Khả dụng &amp; bảo trì</span></a>
       </nav>
       <button class="admin-logout" type="button" data-logout>
         <img src="../../assets/images/icons/logout.png" alt="">
@@ -201,47 +201,7 @@
 </dialog>
 
   <script type="module" src="../../js/admin-guard.js"></script>
-
-
-<!-- LOGOUT CONFIRMATION DIALOG -->
-  <dialog
-    class="student-logout-dialog"
-    id="studentLogoutDialog"
-    data-logout-dialog
-  >
-    <div class="student-logout-card">
-      <img
-        src="../../assets/images/icons/logout.png"
-        alt=""
-        class="student-logout-icon"
-      >
-
-      <h2>Xác nhận đăng xuất</h2>
-
-      <p>
-        Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?
-      </p>
-
-      <div class="student-logout-actions">
-        <button
-          type="button"
-          class="student-logout-cancel"
-          data-logout-cancel
-        >
-          Hủy
-        </button>
-
-        <button
-          type="button"
-          class="student-logout-confirm"
-          data-logout-confirm
-        >
-          Đăng xuất
-        </button>
-      </div>
-    </div>
-  </dialog>
-
+ 
   <script type="module" src="../../js/logout.js"></script>
   <script type="module" src="../../js/admin-request-detail.js"></script>
 

@@ -40,6 +40,17 @@
   color: #3b7650;
 }
 
+/* Lịch bảo trì */
+.schedule-booking.is-maintenance {
+  border-color: #e5a13c;
+  background: #ffe5b8;
+}
+
+.schedule-booking-label.is-maintenance {
+  background: #fff1dc;
+  color: #986017;
+}
+
 .schedule-booking-label span {
   display: block;
 }

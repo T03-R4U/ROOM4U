@@ -35,15 +35,30 @@ export async function signIn(email, password) {
 }
 
 /** Return a fresh Firebase ID token for the currently signed-in user. */
+
+/** Wait until Firebase restores the authentication state. */
+function waitForAuthUser() {
+  return new Promise(resolve => {
+    const unsubscribe = onAuthStateChanged(auth, user => {
+      unsubscribe();
+      resolve(user);
+    });
+  });
+}
+
+/** Return a fresh Firebase ID token for the currently signed-in user. */
 export async function getIdToken(user = auth.currentUser, forceRefresh = false) {
   ensureFirebaseConfigured();
 
-  if (!user) {
+  const currentUser = user || await waitForAuthUser();
+
+  if (!currentUser) {
     throw new Error("Bạn chưa đăng nhập. Vui lòng đăng nhập lại.");
   }
 
-  return user.getIdToken(forceRefresh);
+  return currentUser.getIdToken(forceRefresh);
 }
+
 
 /** Sign out from Firebase. UI cleanup and redirect are handled by logout.js. */
 export async function signOutCurrentUser() {

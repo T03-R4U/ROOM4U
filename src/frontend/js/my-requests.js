@@ -1,14 +1,16 @@
-import { mockHistoryRequests } from "./mock-data.js";
-
 import {
-  getMockRequests,
-  updateMockRequest
-} from "./mock-store.js";
+  getMyRequests,
+  getRequestDetail,
+  getRoomDetail,
+  cancelRequest
+} from "./api.js";
 
 (() => {
   "use strict";
  
-  let requests = getMockRequests(); 
+  let requests = [];
+  let isLoading = false;
+  let loadError = null;
 
     
   const statusText = status => status === "pending" ? "Đang chờ duyệt" : status === "approved" || status === "completed" ? "Đã duyệt" : status === "rejected" ? "Đã từ chối" : "Đã hủy";
@@ -16,6 +18,96 @@ import {
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
+
+  const purposeLabels = {
+    GROUP_STUDY: "Học nhóm",
+    PROJECT_DISCUSSION: "Thảo luận đồ án",
+    ASSIGNMENT_WORK: "Làm bài tập",
+    ACADEMIC_RESEARCH: "Nghiên cứu học tập",
+    OTHER: "Hoạt động học tập khác"
+  };
+
+  const formatDateTime = value => {
+    if (!value) return "—";
+
+    return new Date(value).toLocaleString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Asia/Ho_Chi_Minh"
+    });
+  };
+
+  const formatDate = value => {
+    if (!value) return "—";
+
+    return new Date(value).toLocaleDateString("vi-VN", {
+      weekday: "long",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "Asia/Ho_Chi_Minh"
+    });
+  };
+
+  const normalizeRequest = item => {
+    const startAt = new Date(item.startAt);
+    const endAt = new Date(item.endAt);
+
+    const dateLabel = startAt.toLocaleDateString("vi-VN", {
+      weekday: "short",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "Asia/Ho_Chi_Minh"
+    });
+
+    const formatTime = date =>
+      date.toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "Asia/Ho_Chi_Minh"
+      });
+
+    return {
+      ...item,
+      roomCode: item.roomCode || item.roomId,
+      dateLabel,
+      start: formatTime(startAt),
+      end: formatTime(endAt),
+      participants: item.groupSize,
+      purpose: purposeLabels[item.purpose] || item.purpose,
+      status: String(item.status || "").toLowerCase()
+    };
+  };
+
+  async function loadRequests(render) {
+    if (isLoading) return;
+
+    isLoading = true;
+    loadError = null;
+    render();
+
+    try {
+      const response = await getMyRequests({
+        page: 1,
+        pageSize: 100
+      });
+
+      requests = (response.items || []).map(normalizeRequest);
+    } catch (error) {
+      loadError = error.message || "Không thể tải danh sách yêu cầu.";
+      requests = [];
+      console.error("[S04] Không thể tải danh sách yêu cầu:", error);
+    } finally {
+      isLoading = false;
+      render();
+    }
+  }
 
   function initList() {
     const tbody = document.getElementById("requestTableBody");
@@ -29,16 +121,47 @@ import {
     let currentPage = 1;
 
     // giúp danh sách được đọc lại khi người dùng quay lại trang từ màn hình khác.
-    window.addEventListener("pageshow", () => {
-      requests = getMockRequests();
-      render();
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) {
+        loadRequests(render);
+      }
     });
 
     const render = () => {
+      if (isLoading || loadError) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 32px;">
+              ${isLoading
+                ? "Đang tải danh sách yêu cầu..."
+                : escapeHTML(loadError)}
+            </td>
+          </tr>
+        `;
+
+        document.querySelector(".request-table-scroll").hidden = false;
+        emptyState.hidden = true;
+
+        resultCount.textContent = isLoading
+          ? "Đang tải dữ liệu..."
+          : "Không thể tải dữ liệu";
+
+        document.getElementById("pageNumber").textContent = "1";
+        document.getElementById("pagePrev").disabled = true;
+        document.getElementById("pageNext").disabled = true;
+
+        document.getElementById("count-all").textContent = "0";
+        document.getElementById("count-pending").textContent = "0";
+        document.getElementById("count-approved").textContent = "0";
+
+        clearButton.hidden = !searchInput.value;
+        return;
+      }
+
       const keyword = searchInput.value.trim().toLocaleLowerCase("vi");
       const filtered = requests.filter(item => {
         const statusMatch = activeStatus === "all" || item.status === activeStatus;
-        const text = `${item.id} ${item.roomName} ${item.roomId} ${item.purpose} ${item.purposeDetail}`.toLocaleLowerCase("vi");
+        const text = `${item.id} ${item.roomName} ${item.roomCode} ${item.roomId} ${item.purpose} ${item.note || ""}`.toLocaleLowerCase("vi");
         return statusMatch && (!keyword || text.includes(keyword));
       });
       const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -49,7 +172,7 @@ import {
       tbody.innerHTML = pageItems.map(item => `
         <tr>
           <td data-label="Mã yêu cầu"><strong class="request-id">${escapeHTML(item.id)}</strong></td>
-          <td data-label="Phòng">${escapeHTML(item.roomId)}</td>
+          <td data-label="Phòng">${escapeHTML(item.roomCode || item.roomId)}</td>
           <td data-label="Ngày sử dụng">${escapeHTML(item.dateLabel || item.date)}</td>
           <td data-label="Mục đích">${escapeHTML(item.purpose)}</td>
           <td data-label="Trạng thái"><span class="request-status ${statusClass(item.status)}"><img src="../../assets/images/icons/${item.status === "pending" ? "pending" : item.status === "approved" ? "approved" : "rejected"}.png" alt="" class="s04-status-icon"> ${statusText(item.status)}</span></td>
@@ -96,93 +219,182 @@ import {
     });
     document.getElementById("pagePrev").addEventListener("click", () => { currentPage--; render(); });
     document.getElementById("pageNext").addEventListener("click", () => { currentPage++; render(); });
-    render();
+    loadRequests(render);
   }
 
-  function initDetail() {
+  async function initDetail() {
     const id = new URLSearchParams(location.search).get("id");
-    const item = requests.find(request => request.id === id) || mockHistoryRequests.find(request => request.id === id) || requests[0];
-    if (!item) return;
+
+    if (!id) {
+      alert("Không tìm thấy mã yêu cầu.");
+      location.href = "my-requests.html";
+      return;
+    }
+
     const set = (selector, value) => {
       const el = document.querySelector(selector);
       if (el) el.textContent = value ?? "—";
     };
 
-    set("#detailRequestId", `Mã yêu cầu: ${item.id}`);
-    const statusEl = document.getElementById("detailStatus");
-    if (statusEl) {
-      const iconName = item.status === "pending" ? "pending" : item.status === "approved" ? "approved" : "rejected";
-      statusEl.className = `request-status ${statusClass(item.status)}`;
-      statusEl.innerHTML = `<img src="../../assets/images/icons/${iconName}.png" alt="" class="s04-status-icon">${statusText(item.status)}`;
-    }
+    try {
+      // Lấy chi tiết yêu cầu từ Backend
+      const item = await getRequestDetail(id);
+      const status = String(item.status || "").toLowerCase();
 
-    set("#detailSubmitted", `Gửi lúc: ${item.submitted || "—"}`);
-    set("#detailDate", item.dateLabel || item.date);
-    const durationMinutes = (() => {
-      const [sh, sm] = (item.start || "00:00").split(":").map(Number);
-      const [eh, em] = (item.end || "00:00").split(":").map(Number);
-      return Math.max(0, (eh * 60 + em) - (sh * 60 + sm));
-    })();
-    const durationLabel = durationMinutes ? ` (${durationMinutes / 60} giờ)` : "";
-    set("#detailTime", `${item.start || "—"} – ${item.end || "—"}${durationLabel}`);
-    set("#detailPeople", `${item.participants ?? "—"} người`);
-    set("#detailPurposeShort", item.purpose || "—");
-    set("#detailPurpose", item.purposeDetail || item.purpose);
-    set("#detailDescription", item.purposeDetail || item.note || item.purpose || "Không có mô tả.");
-    // Hiển thị lý do từ chối nếu yêu cầu đã bị từ chối
-    const rejectionSection = document.getElementById("rejectionReasonSection");
-    const rejectionText = document.getElementById("rejectionReasonText");
+      // Lấy thông tin phòng từ Backend
+      let room = null;
+      try {
+        room = await getRoomDetail(item.roomId);
+      } catch (error) {
+        console.error("Không thể tải thông tin phòng:", error);
+      }
 
-    if (rejectionSection && rejectionText) {
-      const reason = item.rejectionReason?.trim();
+      const startAt = new Date(item.startAt);
+      const endAt = new Date(item.endAt);
 
-      rejectionSection.hidden = item.status !== "rejected";
-
-      rejectionText.textContent =
-        item.status === "rejected"
-          ? (reason || "Không có thông tin lý do từ chối.")
-          : "";
-    }
-    
-    set("#detailCourse", item.course || "Cơ sở dữ liệu");
-    set("#detailRoomName", item.roomName || `Phòng ${item.roomId}`);
-    set("#detailBuilding", `Tòa nhà: ${item.building || "Thư viện"}`);
-    set("#detailFloor", `Tầng: ${(item.floor || "Tầng 2").replace("Tầng ", "")}`);
-    set("#detailRoomLocation", `Vị trí: ${item.location || `${item.floor || "Tầng 2"}, khu A`}`);
-    set("#detailCapacity", `Sức chứa: ${item.capacity ?? "—"} người`);
-    set("#detailAmenities", `Thiết bị: ${item.amenities || "Đang cập nhật"}`);
-    set("#detailRequesterName", item.requesterName || "Nguyễn Văn A");
-    set("#detailStudentCode", item.studentCode || "22123456");
-    set("#detailEmail", item.email || "nguyenvana@fit.hcmus.edu.vn");
-    set("#detailPhone", item.phone || "0123 456 789");
-
-    const image = document.getElementById("detailRoomImage");
-    if (image) {
-      image.src = `../../assets/images/rooms/room-${String(item.roomId || "R01").toLowerCase()}.jpg`;
-      image.onerror = () => { image.onerror = null; image.src = "../../assets/images/rooms/room-banner.png"; };
-    }
-
-    const cancelButton = document.getElementById("cancelRequestButton");
-    const canCancel = item.status === "pending";
-    if (cancelButton) {
-      cancelButton.disabled = !canCancel;
-      cancelButton.hidden = !canCancel;
-    }
-    const dialog = document.getElementById("cancelConfirmDialog");
-    if (cancelButton && dialog) cancelButton.addEventListener("click", () => dialog.showModal());
-    const confirmButton = document.getElementById("confirmCancelButton");
-    if (confirmButton && dialog) {
-      confirmButton.addEventListener("click", event => {
-        event.preventDefault();
-        if (item.status !== "pending") return;
-        updateMockRequest(item.id, {
-          status: "cancelled"
+      const formatTime = date =>
+        date.toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          timeZone: "Asia/Ho_Chi_Minh"
         });
 
-        requests = getMockRequests();
-        dialog.close();
-        location.href = "my-requests.html";
-      });
+      const durationMinutes = Math.round(
+        (endAt - startAt) / 60000
+      );
+
+      // Mã và trạng thái yêu cầu
+      set("#detailRequestId", `Mã yêu cầu: ${item.id}`);
+
+      const statusEl = document.getElementById("detailStatus");
+      if (statusEl) {
+        const iconName =
+          status === "pending" ? "pending" :
+          status === "approved" ? "approved" :
+          status === "rejected" ? "rejected" : "cancelled";
+
+        statusEl.className =
+          `request-status ${statusClass(status)}`;
+
+        statusEl.innerHTML = `
+          <img
+            src="../../assets/images/icons/${iconName}.png"
+            alt=""
+            class="s04-status-icon"
+          >
+          ${statusText(status)}
+        `;
+      }
+
+      set("#detailSubmitted", `Gửi lúc: ${formatDateTime(item.createdAt)}`);
+      set("#detailDate", formatDate(item.startAt));
+
+      set(
+        "#detailTime",
+        `${formatTime(startAt)} – ${formatTime(endAt)} (${durationMinutes / 60} giờ)`
+      );
+
+      set("#detailPeople", `${item.groupSize ?? "—"} người`);
+
+      const purpose = purposeLabels[item.purpose] || item.purpose || "—";
+
+      set("#detailPurposeShort", purpose);
+      set("#detailPurpose", purpose);
+      set("#detailDescription", item.note || purpose);
+
+      // Lý do từ chối lấy từ lịch sử xử lý
+      const rejection = (item.history || []).find(
+        event => String(event.newStatus || "").toLowerCase() === "rejected"
+      );
+
+      const rejectionSection = document.getElementById("rejectionReasonSection");
+      const rejectionText = document.getElementById("rejectionReasonText");
+
+      if (rejectionSection && rejectionText) {
+        rejectionSection.hidden = status !== "rejected";
+        rejectionText.textContent =
+          status === "rejected"
+            ? rejection?.reason || "Không có thông tin lý do từ chối."
+            : "";
+      }
+
+      // Thông tin phòng
+      set("#detailRoomName", room?.name || item.roomName || "—");
+      set("#detailBuilding", "Tòa nhà: Chưa cập nhật");
+      set("#detailFloor", `Tầng: ${room?.floor ?? "Chưa cập nhật"}`);
+      set("#detailRoomLocation", "Vị trí: Chưa cập nhật");
+      set("#detailCapacity", `Sức chứa: ${room?.capacity ?? "—"} người`);
+      set("#detailAmenities", `Thiết bị: ${room?.equipmentDescription || "Chưa cập nhật"}`);
+
+      // Thông tin người gửi
+      const requester = item.requester || {};
+
+      set("#detailRequesterName", requester.fullName || "—");
+      set("#detailStudentCode", requester.studentCode || "—");
+      set("#detailEmail", requester.email || "—");
+      set("#detailPhone", requester.phone || "—");
+
+      set("#detailCourse", "Không có thông tin");
+
+      // Ảnh phòng
+      const image = document.getElementById("detailRoomImage");
+
+      if (image) {
+        const roomCode = room?.code || item.roomCode || "";
+
+        image.src = roomCode
+          ? `../../assets/images/rooms/room-${roomCode.toLowerCase()}.jpg`
+          : "../../assets/images/rooms/room-banner.png";
+
+        image.onerror = () => {
+          image.onerror = null;
+          image.src = "../../assets/images/rooms/room-banner.png";
+        };
+      }
+
+      // Hủy yêu cầu
+      const cancelButton = document.getElementById("cancelRequestButton");
+      const dialog = document.getElementById("cancelConfirmDialog");
+      const confirmButton = document.getElementById("confirmCancelButton");
+
+      const canCancel = status === "pending";
+
+      if (cancelButton) {
+        cancelButton.disabled = !canCancel;
+        cancelButton.hidden = !canCancel;
+
+        if (dialog && canCancel) {
+          cancelButton.addEventListener("click", () => dialog.showModal());
+        }
+      }
+
+      if (confirmButton && dialog && canCancel) {
+        confirmButton.addEventListener("click", async event => {
+          event.preventDefault();
+
+          confirmButton.disabled = true;
+
+          try {
+            await cancelRequest(item.id);
+            dialog.close();
+
+            const source = new URLSearchParams(location.search).get("source");
+            location.href = source === "history"
+              ? "history.html"
+              : "my-requests.html";
+          } catch (error) {
+            alert(error.message || "Không thể hủy yêu cầu.");
+          } finally {
+            confirmButton.disabled = false;
+          }
+        });
+      }
+
+    } catch (error) {
+      console.error("Không thể tải chi tiết yêu cầu:", error);
+      alert(error.message || "Không thể tải thông tin yêu cầu.");
+      location.href = "my-requests.html";
     }
   }
 

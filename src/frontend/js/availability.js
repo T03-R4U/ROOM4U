@@ -4,21 +4,40 @@ import {
     getRoomById,
     amenityLabels
 } from "./mock-data.js";
-import { getRoomWithStatus, getRoomByIdFromStore } from "./room-store.js";
+ 
+import { getRoomsForSearch } from "./room-repository.js"; 
 
 import {
-    addMockRequest,
-    getMockRequests,
-    getMockMaintenanceSchedules
-} from "./mock-store.js";
+  createRequest,
+  getRoomSchedule
+} from "./api.js";
  
 
-(() => {
+(async () => {
   "use strict";
+
   const $ = (selector, root = document) => root.querySelector(selector);
   const params = new URLSearchParams(window.location.search);
-  const roomId = params.get("room") || "R01";
-  let room = getRoomByIdFromStore(roomId);
+  const roomId = params.get("room");
+
+  const today = new Date();
+  const fallbackDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+
+  let room = null;
+
+  try {
+    const rooms = await getRoomsForSearch({
+      date: params.get("date") || fallbackDate
+    });
+
+    room = rooms.find(item => item.id === roomId) || null;
+  } catch (error) {
+    console.error("[S02.2] Không thể tải danh sách phòng:", error);
+  }
 
   const dateInput = $("#availabilityDate");
   const dateLabel = $("#scheduleDateLabel");
@@ -55,7 +74,7 @@ import {
   const roomImage = $("#availabilityRoomImage");
   roomImage.src = room.image;
   roomImage.alt = room.imageAlt;
-  $("#availabilityRoomHeading").textContent = room.id;
+  $("#availabilityRoomHeading").textContent = room.code || room.id;
   $("#availabilityRoomName").textContent = room.name;
   $("#availabilityCapacity").textContent = `${room.capacity} người`;
   $("#availabilityAmenities").textContent = room.amenities.map(x => amenityLabels[x] || x).join(", ");
@@ -103,107 +122,102 @@ import {
  
   
   
+  
   async function loadSchedule(date) {
-      const DAY_START = 8 * 60;
-      const DAY_END = 20 * 60;
+    const DAY_START = 8 * 60;
+    const DAY_END = 20 * 60;
 
-      // Phòng tạm ngưng: không thể sử dụng trong cả ngày.
-      if (room.status === "suspended") {
-          return [{
-              start: "08:00",
-              end: "20:00",
-              status: "maintenance",
-              label: "Phòng tạm ngưng"
-          }];
-      }
+    const response = await getRoomSchedule(room.id, date);
 
-      // Chỉ booking đã duyệt mới chiếm lịch.
-      const approvedBookings = getMockRequests().filter(item =>
-          item.status === "approved" &&
-          item.roomId === room.id &&
-          item.date === date
+    if (response.state) {
+      room.status = response.state;
+      refreshRoomStatus();
+    }
+
+    if (!response || !Array.isArray(response.intervals)) {
+      throw new Error("Dữ liệu lịch phòng từ Backend không hợp lệ.");
+    }
+
+    // Phòng bị tạm ngưng trong toàn bộ ngày.
+    if (response.state === "suspended") {
+      return [{
+        start: "08:00",
+        end: "20:00",
+        status: "maintenance",
+        label: "Phòng tạm ngưng"
+      }];
+    }
+
+    // Chuyển timestamp ISO thành số phút trong ngày theo giờ địa phương.
+    const events = response.intervals.map(item => {
+      const startDate = new Date(item.startAt);
+      const endDate = new Date(item.endAt);
+
+      return {
+        start: startDate.getHours() * 60 + startDate.getMinutes(),
+        end: endDate.getHours() * 60 + endDate.getMinutes(),
+        status: item.type === "maintenance_block"
+          ? "maintenance"
+          : "booked",
+        label: item.type === "maintenance_block"
+          ? "Đang bảo trì"
+          : "Đã được duyệt"
+      };
+    }).filter(event =>
+      event.start < DAY_END && event.end > DAY_START
+    ).map(event => ({
+      ...event,
+      start: Math.max(event.start, DAY_START),
+      end: Math.min(event.end, DAY_END)
+    }));
+
+    // Chia lịch thành các khoảng thời gian liên tục.
+    const boundaries = new Set([DAY_START, DAY_END]);
+
+    events.forEach(event => {
+      boundaries.add(event.start);
+      boundaries.add(event.end);
+    });
+
+    const points = [...boundaries].sort((a, b) => a - b);
+
+    const formatTime = value =>
+      `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+
+    const result = [];
+
+    for (let i = 0; i < points.length - 1; i++) {
+      const start = points[i];
+      const end = points[i + 1];
+
+      if (start >= end) continue;
+
+      const matchedEvents = events.filter(event =>
+        event.start < end && event.end > start
       );
 
-      // Lấy lịch bảo trì đang ACTIVE của phòng trong ngày.
-      const maintenanceEvents = getMockMaintenanceSchedules()
-          .filter(item =>
-              item.roomId === room.id &&
-              item.status !== "REMOVED" &&
-              date >= item.startDate &&
-              date <= (item.endDate || item.startDate)
-          )
-          .map(item => ({
-              start: date === item.startDate
-                  ? minutes(item.startTime)
-                  : DAY_START,
+      let status = "free";
+      let label = "Trống";
 
-              end: date === item.endDate
-                  ? minutes(item.endTime)
-                  : DAY_END,
-
-              status: "maintenance",
-              label: "Đang bảo trì"
-          }));
-
-      const bookingEvents = approvedBookings.map(item => ({
-          start: minutes(item.start),
-          end: minutes(item.end),
-          status: "booked",
-          label: "Đã được duyệt"
-      }));
-
-      // Kết hợp hai loại sự kiện.
-      const events = [...maintenanceEvents, ...bookingEvents];
-
-      // Tạo các mốc thời gian để chia lịch thành từng khoảng.
-      const boundaries = new Set([DAY_START, DAY_END]);
-
-      events.forEach(event => {
-          boundaries.add(Math.max(DAY_START, event.start));
-          boundaries.add(Math.min(DAY_END, event.end));
-      });
-
-      const points = [...boundaries]
-          .sort((a, b) => a - b);
-
-      const formatTime = value =>
-          `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
-
-      const result = [];
-
-      for (let i = 0; i < points.length - 1; i++) {
-          const start = points[i];
-          const end = points[i + 1];
-
-          if (start >= end) continue;
-
-          const matchedEvents = events.filter(event =>
-              event.start < end && event.end > start
-          );
-
-          // Mặc định là trống.
-          let status = "free";
-          let label = "Trống";
-
-          // Ưu tiên bảo trì nếu có sự kiện bảo trì.
-          if (matchedEvents.some(event => event.status === "maintenance")) {
-              status = "maintenance";
-              label = "Đang bảo trì";
-          } else if (matchedEvents.some(event => event.status === "booked")) {
-              status = "booked";
-              label = "Đã được duyệt";
-          }
-
-          result.push({
-              start: formatTime(start),
-              end: formatTime(end),
-              status,
-              label
-          });
+      if (matchedEvents.some(event => event.status === "maintenance")) {
+        status = "maintenance";
+        label = "Đang bảo trì";
+      } else if (matchedEvents.some(event => event.status === "booked")) {
+        status = "booked";
+        label = "Đã được duyệt";
       }
 
-      return result;
+      result.push({
+        start: formatTime(start),
+        end: formatTime(end),
+        status,
+        label
+      });
+    }
+
+    return result;
   }
+
 
 
 
@@ -266,51 +280,58 @@ import {
       timeline.append(msg);
     }
   }
+  
+  
   function refreshRoomStatus() {
-    const latestRoom = getRoomByIdFromStore(roomId);
-    if (!latestRoom) return;
-
-    Object.assign(room, latestRoom);
-
     const status = roomStatusConfig[room.status] ?? {
       label: "Không xác định",
       className: ""
     };
 
     $("#availabilityRoomStatus").textContent = status.label;
-    $("#availabilityRoomStatus").className = `room-status ${status.className}`;
-    $("#availabilityDescription").textContent = room.status === "active"
-      ? "Phòng phù hợp cho các nhóm học tập, có trang bị tiện ích phục vụ trao đổi và làm việc nhóm."
-      : "Phòng hiện đang tạm ngưng hoạt động và chưa thể gửi yêu cầu đặt phòng.";
+    $("#availabilityRoomStatus").className =
+      `room-status ${status.className}`;
+
+    $("#availabilityDescription").textContent =
+      room.status === "active"
+        ? "Phòng phù hợp cho các nhóm học tập, có trang bị tiện ích phục vụ trao đổi và làm việc nhóm."
+        : "Phòng hiện đang tạm ngưng hoạt động và chưa thể gửi yêu cầu đặt phòng.";
   }
 
   async function refreshSchedule() {
     refreshRoomStatus();
     clearSelection();
+
     const date = dateInput.value;
     dateLabel.textContent = formatDate(date);
+
     prevButton.disabled = date <= minDate;
     nextButton.disabled = date >= maxDate;
-    timeline.innerHTML = '<div class="schedule-loading">Đang tải lịch phòng...</div>';
+
+    timeline.innerHTML =
+      '<div class="schedule-loading">Đang tải lịch phòng...</div>';
+
     try {
       const slots = await loadSchedule(date);
       renderRows(slots);
-        } catch (error) {
-        console.error("[S02.2] Không thể tải lịch phòng:", error);
+    } catch (error) {
+      console.error("[S02.2] Không thể tải lịch phòng:", error);
 
-        timeline.innerHTML = `
-            <div class="schedule-error">
-                Không thể tải lịch phòng. Vui lòng thử lại.
-                <br>
-                <button class="schedule-retry" type="button" id="retrySchedule">
-                    Thử lại
-                </button>
-            </div>
-        `;
+      timeline.innerHTML = `
+        <div class="schedule-error">
+          Không thể tải lịch phòng. Vui lòng thử lại.
+          <br>
+          <button class="schedule-retry" type="button" id="retrySchedule">
+            Thử lại
+          </button>
+        </div>
+      `;
 
-        $("#retrySchedule")?.addEventListener("click", refreshSchedule);
+      $("#retrySchedule")?.addEventListener("click", refreshSchedule);
     }
   }
+
+
   function changeDate(offset) {
     const date = parseISO(dateInput.value);
     date.setDate(date.getDate()+offset);
@@ -524,69 +545,86 @@ import {
  
 
   
-  $("#s03ConfirmSubmit").addEventListener("click", () => {
+  
+  $("#s03ConfirmSubmit").addEventListener("click", async () => {
+    const submitButton = $("#s03ConfirmSubmit");
+
     const now = new Date();
+    const date = s03Date.value;
+    const start = s03Start.value;
+    const durationMinutes = Number(s03Duration.value);
+    const participants = Number($("#s03Participants").value);
+    const purposeCode = $("#s03Purpose").value;
+    const note = $("#s03Note").value.trim();
+
+    // Tạo fingerprint để nhận biết nội dung yêu cầu có thay đổi không.
+    const fingerprint = JSON.stringify({
+      roomId: room.id,
+      date,
+      start,
+      durationMinutes,
+      participants,
+      purposeCode,
+      note
+    });
+
+    // Giữ nguyên submissionKey nếu người dùng thử gửi lại cùng một yêu cầu.
+    if (fingerprint !== lastSubmissionFingerprint || !submissionKey) {
+      submissionKey = crypto.randomUUID();
+      lastSubmissionFingerprint = fingerprint;
+    }
 
     const payload = {
       roomId: room.id,
-      roomName: room.name,
-      date: s03Date.value,
-      dateLabel: formatSuccessDate(s03Date.value),
-      start: s03Start.value,
-      end: s03End.textContent,
-      participants: Number($("#s03Participants").value),
-      purpose: purposeLabels[$("#s03Purpose").value],
-      purposeDetail: $("#s03Note").value.trim(),
-      note: $("#s03Note").value.trim(),
-      status: "pending",
-      submitted: now.toLocaleString("vi-VN", {
-        timeZone: "Asia/Ho_Chi_Minh"
-      }),
-      sender: now.toLocaleString("vi-VN", {
-        timeZone: "Asia/Ho_Chi_Minh"
-      }),
-      requesterName:
-        document.querySelector("[data-user-name]")?.textContent.trim()
-        || "Nguyễn Văn A",
-      student:
-        document.querySelector("[data-user-name]")?.textContent.trim()
-        || "Nguyễn Văn A",
-      email: "",
-      floor: `Tầng ${room.floor}`,
-      capacity: room.capacity,
-      amenities: room.amenities
-        .map(key => amenityLabels[key] || key)
-        .join(", ")
+      startAt: new Date(`${date}T${start}:00+07:00`).toISOString(),
+      durationMinutes,
+      groupSize: participants,
+      purpose: purposeCode,
+      note: note || null,
+      submissionKey
     };
 
-    const request = {
-      id: generateRequestId(),
-      ...payload
-    };
+    submitButton.disabled = true;
 
     try {
-      addMockRequest(request);
+      const response = await createRequest(payload);
+
+      // Backend trả về id của yêu cầu đặt phòng.
+      const requestId = response.id;
+
+      if (!requestId) {
+        throw new Error("Backend không trả về mã yêu cầu.");
+      }
+
+      $("#s03SuccessRequestId").textContent = requestId;
+      $("#s03SuccessRoom").textContent = room.name;
+      $("#s03SuccessDate").textContent = formatSuccessDate(date);
+      $("#s03SuccessTime").textContent =
+        `${start} – ${s03End.textContent}`;
+      $("#s03SuccessParticipants").textContent =
+        `${participants} người`;
+      $("#s03SuccessPurpose").textContent =
+        purposeLabels[purposeCode];
+
+      confirmDialog.close();
+      closeBookingForm();
+      successDialog.showModal();
+
+      console.info("Room4U API request created:", response);
+
     } catch (error) {
-      console.error("Không thể lưu yêu cầu:", error);
-      alert("Có lỗi xảy ra khi gửi yêu cầu. Vui lòng thử lại.");
-      return;
+      console.error("Không thể gửi yêu cầu đặt phòng:", error);
+
+      alert(
+        error.message ||
+        "Có lỗi xảy ra khi gửi yêu cầu. Vui lòng thử lại."
+      );
+
+    } finally {
+      submitButton.disabled = false;
     }
-
-    $("#s03SuccessRequestId").textContent = request.id;
-    $("#s03SuccessRoom").textContent = room.name;
-    $("#s03SuccessDate").textContent = payload.dateLabel;
-    $("#s03SuccessTime").textContent =
-      `${payload.start} – ${payload.end}`;
-    $("#s03SuccessParticipants").textContent =
-      `${payload.participants} người`;
-    $("#s03SuccessPurpose").textContent = payload.purpose;
-
-    confirmDialog.close();
-    closeBookingForm();
-    successDialog.showModal();
-
-    console.info("Room4U mock request saved:", request);
   });
+
 
 
   $("#s03SuccessClose").addEventListener("click", () => successDialog.close());
