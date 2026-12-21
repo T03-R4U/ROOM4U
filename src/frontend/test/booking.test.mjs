@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { allPages, canCancel, conflictLabel, minutesOnDay, validGroupSize } from "../js/booking-utils.js";
 
 test("Admin cancels Approved and Student cancels Pending or Approved only before start", () => {
@@ -48,5 +49,42 @@ test("conflicts show Vietnam time and kind without private booking or maintenanc
     assert.ok(text.startsWith(label));
     assert.match(text, /14:00.*14:30/);
     assert.doesNotMatch(text, /private/);
+  }
+});
+
+test("a new request between pages triggers a fresh read without losing the pending row", async () => {
+  const records = Array.from({ length: 101 }, (_, id) => ({ id }));
+  let calls = 0;
+  const result = await allPages(async ({ page, pageSize }) => {
+    if (++calls === 2) records.unshift({ id: 102 });
+    return { items: records.slice((page - 1) * pageSize, page * pageSize), total: records.length };
+  });
+  assert.equal(calls, 4);
+  assert.deepEqual(result, records);
+});
+
+test("all role pages wire the shared logout flow and resolve login under a subdirectory", () => {
+  for (const role of ["admin", "student"]) {
+    const folder = new URL("../pages/" + role + "/", import.meta.url);
+    for (const name of readdirSync(folder).filter(name => name.endsWith(".html"))) {
+      const html = readFileSync(new URL(name, folder), "utf8");
+      assert.match(html, /data-action="logout"|data-logout[\s>]/, name);
+      assert.match(html, /data-logout-confirm/, name);
+      const script = html.match(/src="([^"]*\/logout\.js)"/)?.[1];
+      assert.ok(script, name);
+      const moduleUrl = new URL(script, folder);
+      assert.ok(existsSync(moduleUrl));
+      assert.equal(new URL("../index.html", moduleUrl).href, new URL("../index.html", import.meta.url).href);
+    }
+  }
+});
+
+test("local CSS assets resolve from the stylesheet folder", () => {
+  const folder = new URL("../css/", import.meta.url);
+  for (const name of readdirSync(folder).filter(name => name.endsWith(".css"))) {
+    const url = new URL(name, folder);
+    for (const [, path] of readFileSync(url, "utf8").matchAll(/url\(\s*["']?([^"'\s)]+)/g)) {
+      if (!/^(data:|https?:|#)/.test(path)) assert.ok(existsSync(new URL(path, url)), name + " " + path);
+    }
   }
 });

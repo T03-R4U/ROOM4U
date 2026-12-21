@@ -2450,3 +2450,5 @@ html:not(.auth-ready) body {
         padding: 0 10px;
     }
 }
+
+.schedule-slot.is-suspended { background: #eef1f6; border-color: #cbd5e1; color: #46596e; }

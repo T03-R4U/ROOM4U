@@ -6,6 +6,7 @@
   <title>Room4U | Chi tiết yêu cầu</title>
   <link rel="stylesheet" href="../../css/admin-requests.css">
   <link rel="stylesheet" href="../../css/admin-request-detail.css">
+  <link rel="stylesheet" href="../../css/admin-shell.css">
 </head>
 <body data-page="request-detail">
 <div class="admin-app">
@@ -76,6 +77,7 @@
           </section>
           <section class="detail-panel daily-schedule-panel">
             <div class="schedule-heading"><h2><img src="../../assets/images/icons/calendar.png" alt="">Lịch phòng trong ngày <span id="scheduleDate">—</span></h2><div class="schedule-legend"><span><i class="legend-booked"></i>Đã đặt</span><span><i class="legend-current"></i>Yêu cầu hiện tại</span><span><i class="legend-free"></i>Trống</span></div></div>
+            <p id="intakeWarning" hidden>Phòng đang tạm ngưng nhận và duyệt yêu cầu. Lịch đã duyệt vẫn có hiệu lực.</p>
             <div class="schedule-hours" id="scheduleHours"></div>
             <div class="schedule-track" id="scheduleTrack"><div class="schedule-booking" id="currentBooking"></div></div>
             <div class="schedule-booking-label" id="bookingLabel"></div>

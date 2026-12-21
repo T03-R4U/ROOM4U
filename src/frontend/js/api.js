@@ -317,3 +317,7 @@ export function getAvailabilitySummary(params = {}) {
         `/api/v1/admin/availability/summary${buildQuery(params)}`
     );
 }
+
+export function getRoomUsage(from, to) {
+    return authenticatedFetch("/api/v1/admin/availability/usage" + buildQuery({ from, to }));
+}

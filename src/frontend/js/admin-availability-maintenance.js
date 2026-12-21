@@ -1,7 +1,8 @@
-import { allPages } from "./booking-utils.js";
+import { watchUpdates, editing } from "./refresh.js";
+import { allPages, minutesOnDay } from "./booking-utils.js";
 import {
   getAdminRooms,
-  getRoomSchedule,
+  getRoomUsage,
   getMaintenanceList,
   getAvailabilitySummary,
   createMaintenance,
@@ -9,7 +10,7 @@ import {
 } from "./api.js";
 
 // S08 - Room Availability & Maintenance
-const today = new Date();
+const today = parseDate(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }));
 today.setHours(0, 0, 0, 0);
 
 let currentDate = new Date(today);
@@ -20,11 +21,8 @@ let maintenanceSchedules = [];
 let availabilitySummary = null;
 let toastTimer = null;
 
-const scheduleCache = new Map();
-
-function clearScheduleCache() {
-  scheduleCache.clear();
-}
+let calendarVersion = 0;
+let usageIntervals = [];
 
 // Đọc danh sách phòng từ Backend.
 function getCurrentRooms() {
@@ -36,20 +34,10 @@ function mapMaintenanceFromApi(item) {
   const start = new Date(item.startAt);
   const end = new Date(item.endAt);
 
-  const formatLocalDate = date => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  };
-
-  const formatLocalTime = date => {
-    const hours = String(date.getHours()).padStart(2, "0");
-    const minutes = String(date.getMinutes()).padStart(2, "0");
-
-    return `${hours}:${minutes}`;
-  };
+  const formatLocalDate = date => date.toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+  const formatLocalTime = date => date.toLocaleTimeString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hour12: false
+  });
 
   return {
     id: item.id,
@@ -68,7 +56,9 @@ function mapMaintenanceFromApi(item) {
 }
 
 // Tải dữ liệu phòng, lịch bảo trì và thống kê từ Backend.
-async function loadAvailabilityData() {
+let dataVersion = 0;
+async function loadAvailabilityData(background = false) {
+  const version = ++dataVersion;
   const [roomResult, maintenanceResult, summaryResult] =
     await Promise.all([
       allPages(getAdminRooms),
@@ -76,11 +66,13 @@ async function loadAvailabilityData() {
       getAvailabilitySummary()
     ]);
 
+  if (version !== dataVersion || (background && editing())) return false;
   rooms = roomResult;
   maintenanceSchedules = maintenanceResult
     .map(mapMaintenanceFromApi);
 
   availabilitySummary = summaryResult.summary || null;
+  return true;
 }
 
 function parseDate(date) {
@@ -121,6 +113,16 @@ async function initAvailabilityPage() {
 
   setupTabs();
   setupEvents();
+  watchUpdates(async () => {
+    if (!await loadAvailabilityData(true)) return;
+    const filter = document.getElementById("maintenanceRoomFilter");
+    const previous = filter.value;
+    populateRoomOptions();
+    populateMaintenanceFilters();
+    filter.value = previous;
+    if (!filter.value) filter.value = "all";
+    renderAll();
+  }, 15000);
 
   try {
     await loadAvailabilityData();
@@ -177,40 +179,20 @@ function updateDateRange(dates) {
   else el.textContent = `${formatDateLabel(dates[0])} – ${formatDateLabel(dates[6])}`;
 }
 function eventsForRoomDate(room, date) {
-  const key = `${room.id}|${formatDate(date)}`;
-  const schedule = scheduleCache.get(key);
+  const day = formatDate(date);
+  const clock = minutes => String(Math.floor(minutes / 60)).padStart(2, "0") + ":" +
+    String(minutes % 60).padStart(2, "0");
   const events = [];
-
-  (schedule?.intervals || []).forEach(item => {
-    const start = new Date(item.startAt);
-    const end = new Date(item.endAt);
-
-    const formatTime = value =>
-      `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
-
-    const isMaintenance = item.type === "maintenance_block";
-
-    events.push({
-      type: isMaintenance ? "maintenance" : "booked",
-      start: formatTime(start),
-      end: formatTime(end),
-      title: isMaintenance ? "Bảo trì" : "Đã đặt",
-      detail: isMaintenance
-        ? "Lịch bảo trì phòng"
-        : "Lịch đặt đã được duyệt"
-    });
-  });
-
-  if (room.state === "suspended") {
-    events.push({
-      type: "suspended",
-      start: "08:00",
-      end: "20:00",
-      title: "Tạm ngưng",
-      detail: "Phòng đang tạm ngưng hoạt động"
-    });
+  for (const item of usageIntervals) {
+    if (item.roomId !== room.id) continue;
+    const start = Math.max(0, Math.floor(minutesOnDay(item.startAt, day)));
+    const end = Math.min(1440, Math.ceil(minutesOnDay(item.endAt, day)));
+    if (start >= end) continue;
+    const [type, title] = item.type === "suspended" ? ["suspended", "Ngưng nhận đơn"]
+      : item.type === "maintenance_block" ? ["maintenance", "Bảo trì"] : ["booked", "Đã đặt"];
+    events.push({ type, title, start: clock(start), end: clock(end),
+      detail: title + " · " + clock(start) + "–" + clock(end) });
   }
-
   return events;
 }
 
@@ -218,41 +200,19 @@ function calendarVisible() {
   return !document.getElementById("usagePanel").classList.contains("hidden");
 }
 
-async function loadCalendarSchedules() {
-  const dates = getCalendarDates();
-
-  const requests = getCurrentRooms().flatMap(room =>
-    dates.map(async date => {
-      const dateKey = formatDate(date);
-      const key = `${room.id}|${dateKey}`;
-
-      // Bỏ qua nếu dữ liệu ngày này đã có trong cache.
-      if (scheduleCache.has(key)) return;
-
-      const result = await getRoomSchedule(room.id, dateKey);
-      scheduleCache.set(key, result);
-    })
-  );
-
-  await Promise.all(requests);
-}
-
 async function renderCalendar() {
   const grid = document.getElementById("calendarGrid");
-
-  if (!grid) {
-    return;
-  }
-
-  try {
-    await loadCalendarSchedules();
-  } catch (error) {
-    console.error("Calendar loading error:", error);
-    showToast(error.message || "Không thể tải lịch khả dụng.");
-    return;
-  }
-
+  const version = ++calendarVersion;
   const dates = getCalendarDates();
+  try {
+    const data = await getRoomUsage(formatDate(dates[0]), formatDate(dates.at(-1)));
+    if (version !== calendarVersion || !calendarVisible()) return;
+    usageIntervals = data.intervals;
+  } catch (error) {
+    if (version === calendarVersion) showToast(error.message || "Không thể tải lịch khả dụng.");
+    return;
+  }
+
   updateDateRange(dates);
   grid.className = `calendar-grid calendar-grid--${calendarView}`;
 
@@ -282,8 +242,7 @@ async function renderCalendar() {
               room,
               event
             }));
-          })
-          .slice(0, 5);
+          });
 
         const eventsHtml = events
           .map(({ room, event }) => {
@@ -343,6 +302,7 @@ async function renderCalendar() {
       const roomLabelHtml = `
         <div class="room-label">
           <strong>${escapeHTML(room.code)}</strong>
+          ${room.state === "suspended" ? "<span>Đang ngưng nhận đơn</span>" : ""}
           <span>${escapeHTML(room.name || "")}</span>
         </div>
       `;
@@ -403,7 +363,7 @@ function maintenanceCard(item, compact = false) {
   const statusText = removed ? "Đã gỡ" : "Đã lên lịch";
   const statusClass = removed ? "removed" : "scheduled";
   const cardClass = removed ? "is-removed" : "";
-  const startDateTime = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
+  const startDateTime = new Date(`${item.startDate}T${item.startTime || "00:00"}:00+07:00`);
   const canRemove = !removed && startDateTime > new Date();
   let actionsHTML = "";
   if (!compact) {
@@ -475,8 +435,8 @@ function getFilteredMaintenance() {
     if (statusFilter !== "all") {
       if (statusFilter === "removed" && item.status !== "REMOVED") return false;
       if (statusFilter !== "removed" && item.status === "REMOVED") return false;
-      const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
-      const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`);
+      const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00+07:00`);
+      const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00+07:00`);
       if (statusFilter === "active" && !(start <= now && now < end)) return false;
       if (statusFilter === "scheduled" && !(start > now)) return false;
       if (statusFilter === "completed" && !(end <= now)) return false;
@@ -502,8 +462,8 @@ function renderMaintenanceList() {
       const roomName = escapeHTML(room?.name || item.roomName || "—");
       const startLabel = formatDateLabel(parseDate(item.startDate));
       const endLabel = item.endDate && item.endDate !== item.startDate ? ` – ${formatDateLabel(parseDate(item.endDate))}` : "";
-      const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
-      const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`);
+      const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00+07:00`);
+      const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00+07:00`);
       const removed = item.status === "REMOVED";
       const status = removed ? "Đã gỡ" : (start <= new Date() && new Date() < end ? "Đang bảo trì" : (end <= new Date() ? "Đã kết thúc" : "Sắp diễn ra"));
       const statusClass = removed ? "removed" : status === "Đang bảo trì" ? "active" : status === "Đã kết thúc" ? "completed" : "";
@@ -585,8 +545,8 @@ function validateMaintenance(data) {
     return "Phòng được chọn không hợp lệ.";
   }
 
-  const startAt = new Date(`${data.startDate}T${data.startTime}:00`);
-  const endAt = new Date(`${data.endDate}T${data.endTime}:00`);
+  const startAt = new Date(`${data.startDate}T${data.startTime}:00+07:00`);
+  const endAt = new Date(`${data.endDate}T${data.endTime}:00+07:00`);
 
   if (
     Number.isNaN(startAt.getTime()) ||
@@ -614,11 +574,11 @@ async function createMaintenanceSchedule(data) {
   }
 
   const startAt = new Date(
-    `${data.startDate}T${data.startTime}:00`
+    `${data.startDate}T${data.startTime}:00+07:00`
   ).toISOString();
 
   const endAt = new Date(
-    `${data.endDate}T${data.endTime}:00`
+    `${data.endDate}T${data.endTime}:00+07:00`
   ).toISOString();
 
   try {
@@ -630,10 +590,7 @@ async function createMaintenanceSchedule(data) {
 
     const item = mapMaintenanceFromApi(result);
 
-    await loadAvailabilityData();
-
-    clearScheduleCache();
-    renderAll();
+    await refreshAfterMutation();
 
     return {
       ok: true,
@@ -658,7 +615,7 @@ function showRemoveMaintenanceDialog(id) {
     return;
   }
 
-  const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
+  const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00+07:00`);
   if (start <= new Date()) {
     showToast("Không thể gỡ lịch bảo trì đã bắt đầu.");
     return;
@@ -742,7 +699,7 @@ async function removeMaintenanceSchedule(id) {
   }
 
   const start = new Date(
-    `${item.startDate}T${item.startTime || "00:00"}:00`
+    `${item.startDate}T${item.startTime || "00:00"}:00+07:00`
   );
 
   if (start <= new Date()) {
@@ -755,10 +712,7 @@ async function removeMaintenanceSchedule(id) {
   try {
     await removeMaintenance(id);
 
-    await loadAvailabilityData();
-
-    clearScheduleCache();
-    renderAll();
+    await refreshAfterMutation();
 
     return {
       ok: true,
@@ -771,6 +725,15 @@ async function removeMaintenanceSchedule(id) {
       ok: false,
       message: error.message || "Không thể gỡ lịch bảo trì."
     };
+  }
+}
+
+async function refreshAfterMutation() {
+  // The write has already committed. A failed read should not prompt duplicate submissions.
+  try {
+    if (await loadAvailabilityData()) renderAll();
+  } catch {
+    showToast("Đã lưu thay đổi. Danh sách sẽ tự cập nhật khi kết nối trở lại.");
   }
 }
 
@@ -804,8 +767,8 @@ function showToast(message) {
 }
 
 function getMaintenanceStatus(item) {
-  const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00`);
-  const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`);
+  const start = new Date(`${item.startDate}T${item.startTime || "00:00"}:00+07:00`);
+  const end = new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00+07:00`);
   const now = new Date();
 
   if (item.status === "REMOVED") return { label: "Đã gỡ", className: "removed" };
@@ -904,7 +867,7 @@ function showMaintenanceDetail(item) {
 function showMaintenanceSuccess(item) {
   const dialog = ensureMaintenanceDialog(
     "maintenanceSuccessDialog",
-    "maintenance-success-dialog"
+    "s08-success-dialog"
   );
   const room = getCurrentRooms().find(roomItem => roomItem.id === item.roomId);
   const roomCode = room?.code || item.roomCode || "—";
@@ -914,8 +877,8 @@ function showMaintenanceSuccess(item) {
     : formatDateLabel(parseDate(item.startDate));
   const durationMinutes = Math.max(
     0,
-    (new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00`) -
-      new Date(`${item.startDate}T${item.startTime || "00:00"}:00`)) / 60000
+    (new Date(`${item.endDate || item.startDate}T${item.endTime || "23:59"}:00+07:00`) -
+      new Date(`${item.startDate}T${item.startTime || "00:00"}:00+07:00`)) / 60000
   );
 
   dialog.innerHTML = `
@@ -945,7 +908,7 @@ function showMaintenanceSuccess(item) {
     </div>
 
     <button class="s08-success-close-button" type="button" data-dialog-close>
-      <img class="s08-success-button-image" src="../../assets/images/success-check-icon.png" alt=""> Đóng
+      Đóng
     </button>
   `;
 
@@ -997,7 +960,10 @@ function setupEvents() {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData.entries());
-    const result = await createMaintenanceSchedule(data);
+    const submit = event.currentTarget.querySelector('[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    const result = await createMaintenanceSchedule(data).finally(() => { submit.disabled = false; });
     if (!result.ok) {
       const feedback = document.getElementById("maintenanceFormError");
       feedback.textContent = result.message;

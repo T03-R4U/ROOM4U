@@ -1,3 +1,5 @@
+import { watchUpdates, editing } from "./refresh.js";
+import { mapRoom } from "./room-mapper.js";
 import { allPages, canCancel } from "./booking-utils.js";
 import {
   getMyRequests,
@@ -86,24 +88,28 @@ import {
     };
   };
 
-  async function loadRequests(render) {
-    if (isLoading) return;
-
-    isLoading = true;
-    loadError = null;
-    render();
-
-    try {
-      const items = await allPages(getMyRequests);
-      requests = items.map(normalizeRequest);
-    } catch (error) {
-      loadError = error.message || "Không thể tải danh sách yêu cầu.";
-      requests = [];
-      console.error("[S04] Không thể tải danh sách yêu cầu:", error);
-    } finally {
-      isLoading = false;
+  let fetching = false;
+  async function loadRequests(render, background = false) {
+    if (fetching) return;
+    fetching = true;
+    if (!background) {
+      isLoading = true;
       render();
     }
+    try {
+      const items = await allPages(getMyRequests);
+      const next = items.map(normalizeRequest);
+      if (background && !loadError && JSON.stringify(next) === JSON.stringify(requests)) return;
+      requests = next;
+      loadError = null;
+    } catch (error) {
+      if (background) throw error;
+      loadError = error.message || "Không thể tải danh sách yêu cầu.";
+    } finally {
+      isLoading = false;
+      fetching = false;
+    }
+    render();
   }
 
   function initList() {
@@ -117,12 +123,7 @@ import {
     let activeStatus = "all";
     let currentPage = 1;
 
-    // giúp danh sách được đọc lại khi người dùng quay lại trang từ màn hình khác.
-    window.addEventListener("pageshow", event => {
-      if (event.persisted) {
-        loadRequests(render);
-      }
-    });
+    watchUpdates(() => loadRequests(render, true));
 
     const render = () => {
       if (isLoading || loadError) {
@@ -219,7 +220,7 @@ import {
     loadRequests(render);
   }
 
-  async function initDetail() {
+  async function initDetail(background = false) {
     const id = new URLSearchParams(location.search).get("id");
 
     if (!id) {
@@ -236,6 +237,7 @@ import {
     try {
       // Lấy chi tiết yêu cầu từ Backend
       const item = await getRequestDetail(id);
+      if (background && editing()) return;
       const status = String(item.status || "").toLowerCase();
 
       // Lấy thông tin phòng từ Backend
@@ -246,6 +248,7 @@ import {
         console.error("Không thể tải thông tin phòng:", error);
       }
 
+      if (background && editing()) return;
       const startAt = new Date(item.startAt);
       const endAt = new Date(item.endAt);
 
@@ -330,12 +333,7 @@ import {
       const image = document.getElementById("detailRoomImage");
 
       if (image) {
-        const roomCode = room?.code || item.roomCode || "";
-
-        image.src = roomCode
-          ? `../../assets/images/rooms/room-${roomCode.toLowerCase()}.jpg`
-          : "../../assets/images/rooms/room-banner.png";
-
+        image.src = mapRoom(room || {}).image;
         image.onerror = () => {
           image.onerror = null;
           image.src = "../../assets/images/rooms/room-banner.png";
@@ -354,12 +352,12 @@ import {
         cancelButton.hidden = !cancellable;
 
         if (dialog && cancellable) {
-          cancelButton.addEventListener("click", () => dialog.showModal());
+          cancelButton.onclick = () => dialog.showModal();
         }
       }
 
       if (confirmButton && dialog && cancellable) {
-        confirmButton.addEventListener("click", async event => {
+        confirmButton.onclick = async event => {
           event.preventDefault();
 
           confirmButton.disabled = true;
@@ -378,10 +376,11 @@ import {
           } finally {
             confirmButton.disabled = false;
           }
-        });
+        };
       }
 
     } catch (error) {
+      if (background) throw error;
       console.error("Không thể tải chi tiết yêu cầu:", error);
       alert(error.message || "Không thể tải thông tin yêu cầu.");
       location.href = "my-requests.html";
@@ -399,6 +398,7 @@ import {
 
     if (page === "request-detail" || page === "detail") {
       initDetail();
+      watchUpdates(() => initDetail(true));
     }
   }
 

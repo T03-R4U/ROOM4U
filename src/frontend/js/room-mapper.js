@@ -84,6 +84,7 @@ export function mapRoom(room, source = "api") {
         code: room.code,
         name: room.name,
         capacity: Number(room.capacity),
+        description: room.description || "",
         floor: room.floor ?? "Chưa cập nhật",
         amenities: mapEquipment(room.equipmentCodes || []),
         status: normalizeStatus(room, "api"),

@@ -1,3 +1,4 @@
+import { watchUpdates } from "./refresh.js";
  
 // Room4U S02.2 – Room Availability
 import { amenityLabels } from "./mock-data.js";
@@ -45,7 +46,7 @@ import {
     const [y,m,d] = value.split("-").map(Number);
     return new Date(y,m-1,d);
   };
-  const startOfToday = new Date();
+  const startOfToday = parseISO(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }));
   startOfToday.setHours(0,0,0,0);
   const latestDate = new Date(startOfToday);
   latestDate.setDate(latestDate.getDate()+7);
@@ -83,18 +84,6 @@ import {
       }
   };
 
-  const roomStatus = roomStatusConfig[room.status] ?? {
-      label: "Không xác định",
-      className: ""
-  };
-
-  $("#availabilityRoomStatus").textContent = roomStatus.label;
-  $("#availabilityRoomStatus").className =
-      `room-status ${roomStatus.className}`; 
-  $("#availabilityDescription").textContent = room.status === "active"
-    ? "Phòng phù hợp cho các nhóm học tập, có trang bị tiện ích phục vụ trao đổi và làm việc nhóm."
-    : "Phòng hiện đang tạm ngưng hoạt động và chưa thể gửi yêu cầu đặt phòng.";
-
   dateInput.min = minDate;
   dateInput.max = maxDate;
   dateInput.value = selectedDate;
@@ -114,23 +103,10 @@ import {
 
     const response = await getRoomSchedule(room.id, date);
 
-    if (response.state) {
-      room.status = response.state;
-      refreshRoomStatus();
-    }
+
 
     if (!response || !Array.isArray(response.intervals)) {
       throw new Error("Dữ liệu lịch phòng từ Backend không hợp lệ.");
-    }
-
-    // Phòng bị tạm ngưng trong toàn bộ ngày.
-    if (response.state === "suspended") {
-      return [{
-        start: "08:00",
-        end: "20:00",
-        status: "maintenance",
-        label: "Phòng tạm ngưng"
-      }];
     }
 
     // Chuyển timestamp ISO thành số phút trong ngày theo giờ địa phương.
@@ -187,6 +163,9 @@ import {
       } else if (matchedEvents.some(event => event.status === "booked")) {
         status = "booked";
         label = "Đã được duyệt";
+      } else if (response.state === "suspended") {
+        status = "suspended";
+        label = "Tạm ngưng nhận yêu cầu";
       }
 
       result.push({
@@ -197,11 +176,8 @@ import {
       });
     }
 
-    return result;
+    return { slots: result, state: response.state };
   }
-
-
-
 
   function minutes(time) {
     const [h,m] = time.split(":").map(Number);
@@ -276,13 +252,19 @@ import {
 
     $("#availabilityDescription").textContent =
       room.status === "active"
-        ? "Phòng phù hợp cho các nhóm học tập, có trang bị tiện ích phục vụ trao đổi và làm việc nhóm."
+        ? room.description || "Chưa có mô tả."
         : "Phòng hiện đang tạm ngưng hoạt động và chưa thể gửi yêu cầu đặt phòng.";
   }
 
-  async function refreshSchedule() {
-    refreshRoomStatus();
-    clearSelection();
+  let scheduleVersion = 0;
+  let lastSchedule = "";
+  async function refreshSchedule(background = false) {
+    const version = ++scheduleVersion;
+    background = background === true;
+    if (!background) {
+      lastSchedule = "";
+      clearSelection();
+    }
 
     const date = dateInput.value;
     dateLabel.textContent = formatDate(date);
@@ -290,15 +272,28 @@ import {
     prevButton.disabled = date <= minDate;
     nextButton.disabled = date >= maxDate;
 
-    timeline.innerHTML =
+    if (!background) timeline.innerHTML =
       '<div class="schedule-loading">Đang tải lịch phòng...</div>';
 
     try {
-      const slots = await loadSchedule(date);
-      if (date !== dateInput.value) return;
+      const { slots, state } = await loadSchedule(date);
+      if (version !== scheduleVersion || date !== dateInput.value) return;
+      const signature = JSON.stringify([date, slots, state]);
+      if (background && lastSchedule === signature) return;
+      lastSchedule = signature;
+      room.status = state;
+      const previous = background && selectedSlot;
+      clearSelection();
       refreshRoomStatus();
       renderRows(slots);
+      if (previous && state === "active") {
+        const match = [...timeline.querySelectorAll(".is-free")].find(button =>
+          button.dataset.start === previous.start && button.dataset.end === previous.end);
+        match?.click();
+      }
     } catch (error) {
+      if (version !== scheduleVersion || background) return;
+      lastSchedule = "";
       console.error("[S02.2] Không thể tải lịch phòng:", error);
 
       timeline.innerHTML = `
@@ -581,11 +576,11 @@ import {
       submissionKey = null;
 
     } catch (error) {
-      if (error.code === "SCHEDULE_CONFLICT") {
+      if (["SCHEDULE_CONFLICT", "ROOM_SUSPENDED"].includes(error.code)) {
         confirmDialog.close();
         const intervals = (error.conflicts || []).map(conflictLabel);
         $('[data-error="start"]').textContent =
-          (intervals.join(" | ") || error.message) + ". Vui lòng chọn giờ khác.";
+          (intervals.join(" | ") || error.message) + (error.code === "SCHEDULE_CONFLICT" ? " Vui lòng chọn giờ khác." : "");
         s03Start.focus();
         await refreshSchedule();
         return;
@@ -613,14 +608,6 @@ import {
     window.location.href = "./my-requests.html";
   });
 
-  // Cập nhật khi quay lại trang Student.
-  window.addEventListener("pageshow", () => {
-      refreshSchedule();
-  });
-
-  window.addEventListener("focus", () => {
-      refreshSchedule();
-  });
-
+  watchUpdates(() => refreshSchedule(true));
   refreshSchedule();
 })();

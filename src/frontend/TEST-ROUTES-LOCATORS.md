@@ -20,7 +20,7 @@ Dùng cùng [hướng dẫn chạy local](README.md), backend #77 và fixture #7
 Khi chạy bằng VS Code Live Server, dùng origin đang hiển thị trên trình duyệt, ví dụ:
 
 ```text
-http://127.0.0.1:5501
+http://127.0.0.1:5000
 ```
 
 Không cố định port nếu Live Server của máy đang dùng port khác. Trong ví dụ bên dưới, `{BASE_URL}` đại diện cho origin thực tế.
@@ -518,3 +518,11 @@ const requestId = await page.textContent("#s03SuccessRequestId");
 - Hủy lịch đã duyệt rồi tạo bảo trì trùng giờ. Khi duyệt lại yêu cầu thứ hai, kiểm tra mã bảo trì và lý do trong cùng hộp thoại. Nếu nhiều khoảng trùng nhau, xem thêm `.conflict-extra-notice`.
 - Student mở form trước khi phòng bị chiếm rồi gửi sau khi Admin duyệt. Kiểm tra `[data-error="start"]` hiện khung giờ xung đột, giữ nguyên thông tin form và cho phép chọn giờ khác.
 - Tạo phòng tại S07. Ngay khi `#roomSaveToast` xuất hiện, chọn phòng rồi bấm `#toggleSelectedRoom` và `#confirmRoomAction`. Kiểm tra tạm ngưng và khôi phục liên tiếp mà không tải lại trang.
+
+## 11. Đồng bộ hai vai trò và tạm ngưng
+
+1. Mở riêng hàng đợi Admin và My Requests Student. Gửi ba yêu cầu gần nhau ở một phiên khác. Chờ `#countPending` và `#count-pending` cập nhật, kiểm tra từng UUID qua `.view-detail[data-request-id]`. Dùng timeout 25 giây cho cập nhật nền.
+2. Duyệt một yêu cầu, từ chối một yêu cầu và để Student hủy yêu cầu còn lại. Kiểm tra `#requestTableBody` ở cả hai vai trò và `.schedule-slot.is-booked` tại lịch Student. Giữ nguyên bộ lọc, trang hiện tại và nội dung form đang mở.
+3. Nhập, sửa và xóa `#formDescription`. Đối chiếu `.room-description`. Khi tạm ngưng, Student vẫn xem được lịch đã duyệt nhưng không chọn được khung mới. S06 hiện `#intakeWarning`.
+4. S08 dùng `[data-tab="usage"]`, `[data-view]`, `#prevDate` và `#nextDate`. Dịch đồng hồ fixture từ 08h đến 10h sau khi tạm ngưng. Đối chiếu `.calendar-event.suspended` và `.calendar-event.booked`. Sau khôi phục, lịch sử giữ nguyên khoảng ngưng nhận đơn đã qua.
+5. Xác nhận đăng xuất bằng `[data-logout-confirm]` trên từng trang. Kiểm tra `#loginForm` ở đúng thư mục frontend, cả khi chạy tại đường dẫn con.

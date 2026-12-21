@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Room4U | Quản lý phòng</title>
   <link rel="stylesheet" href="../../css/admin-room-management.css">
+  <link rel="stylesheet" href="../../css/admin-shell.css">
 </head>
 <body data-page="room-management">
   <div class="admin-app">
@@ -32,7 +33,7 @@
           <a class="admin-nav-link active" href="room-management.html"><img src="../../assets/images/icons/building.png" alt=""><span>Quản lý phòng</span></a>
           <a class="admin-nav-link" href="availability-maintenance.html"><img src="../../assets/images/icons/maintenance.png" alt=""><span>Khả dụng & bảo trì</span></a>
         </nav>
-        <button class="admin-logout" type="button" id="logoutButton">
+        <button class="admin-logout" type="button" id="logoutButton" data-logout>
           <img src="../../assets/images/icons/logout.png" alt="">
           <span>Đăng xuất</span>
         </button>
@@ -158,6 +159,10 @@
         </label>
       </div>
 
+      <label class="form-field">
+        <span>Mô tả phòng (tùy chọn)</span>
+        <textarea id="formDescription" maxlength="250" rows="2" placeholder="Tối đa 250 ký tự"></textarea>
+      </label>
       <fieldset class="amenity-field">
         <legend>Thiết bị</legend>
         <label>

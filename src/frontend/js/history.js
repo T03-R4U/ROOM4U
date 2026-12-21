@@ -1,3 +1,4 @@
+import { watchUpdates } from "./refresh.js";
 import { allPages } from "./booking-utils.js";
 
 import { getMyRequests } from "./api.js";
@@ -87,11 +88,11 @@ import { getMyRequests } from "./api.js";
     };
   }
 
-  async function loadHistory() {
+  async function loadHistory(background = false) {
     if (loading) return;
     loading = true;
 
-    body.innerHTML = `
+    if (!background) body.innerHTML = `
       <tr>
         <td colspan="6" style="text-align:center">
           Đang tải lịch sử...
@@ -105,9 +106,9 @@ import { getMyRequests } from "./api.js";
         .map(mapRequest)
         .filter(Boolean);
 
-      page = 1;
       render();
     } catch (error) {
+      if (background) throw error;
       console.error("Load student history error:", error);
 
       body.innerHTML = `
@@ -238,11 +239,6 @@ import { getMyRequests } from "./api.js";
       render();
     });
 
-  window.addEventListener("pageshow", event => {
-    if (event.persisted) {
-      loadHistory();
-    }
-  });
-
+  watchUpdates(() => loadHistory(true));
   loadHistory();
 })();

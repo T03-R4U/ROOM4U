@@ -1,3 +1,4 @@
+import { watchUpdates } from "./refresh.js";
 import { allPages } from "./booking-utils.js";
 import { getAdminRequests } from "./api.js";
 
@@ -170,27 +171,31 @@ import { getAdminRequests } from "./api.js";
     updateCounts();
   }
 
-  async function refreshRequests() {
-    if (isLoading) return;
-
-    isLoading = true;
-    loadError = null;
-    render();
-
-    try {
-      const items = await allPages(getAdminRequests, { status: "all" });
-      requests = items.map(normalizeRequest);
-    } catch (error) {
-      loadError = error.message || "Không thể tải danh sách yêu cầu.";
-      requests = [];
-      console.error("Lỗi tải danh sách yêu cầu Admin:", error);
-    } finally {
-      isLoading = false;
+  let fetching = false;
+  async function refreshRequests(background = false) {
+    if (fetching) return;
+    fetching = true;
+    if (!background) {
+      isLoading = true;
       render();
     }
+    try {
+      const items = await allPages(getAdminRequests, { status: "all" });
+      const next = items.map(normalizeRequest);
+      if (background && !loadError && JSON.stringify(next) === JSON.stringify(requests)) return;
+      requests = next;
+      loadError = null;
+    } catch (error) {
+      if (background) throw error;
+      loadError = error.message || "Không thể tải danh sách yêu cầu.";
+    } finally {
+      isLoading = false;
+      fetching = false;
+    }
+    render();
   }
 
-  window.addEventListener("pageshow", refreshRequests);
+  watchUpdates(() => refreshRequests(true));
 
   function openDetails(requestId) {
     const request = requests.find(item => item.id === requestId);

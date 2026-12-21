@@ -279,3 +279,16 @@ button{
 .room-detail-panel .amenity-empty { margin: 0; color: #8192a6; font-size: 9px; }
 .room-detail-panel .description-section { margin-top: 13px; }
 .room-detail-panel .room-description { min-height: 46px; padding: 10px 11px; border-color: #dfe9f3; background: #fbfdff; font-size: 9px; line-height: 1.6; }
+
+#formDescription {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid #cddbeb;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+}
+#roomFormDialog { max-height: calc(100dvh - 28px); overflow-y: auto; }
+.room-description { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,3 +1,5 @@
+import { mapRoom } from "./room-mapper.js";
+import { watchUpdates, editing } from "./refresh.js";
 import { floorLabel, canCancel, minutesOnDay, conflictWindow, conflictLabel } from "./booking-utils.js";
 import {
   getRequestDetail,
@@ -128,12 +130,7 @@ import {
   const photo = $("#roomPhoto");
 
   if (photo) {
-    const roomCode = room.code || request.roomCode || "";
-
-    photo.src = roomCode
-      ? `../../assets/images/rooms/room-${roomCode.toLowerCase()}.jpg`
-      : "../../assets/images/rooms/room-banner.png";
-
+    photo.src = mapRoom(room).image;
     photo.onerror = () => {
       photo.onerror = null;
       photo.src = "../../assets/images/rooms/room-banner.png";
@@ -224,8 +221,11 @@ import {
     }
   }
 
-  async function refreshRequest() {
+  let refreshVersion = 0;
+  async function refreshRequest(background = false) {
+    const version = ++refreshVersion;
     const updated = await getRequestDetail(request.id);
+    if (version !== refreshVersion || (background && (editing() || document.querySelector("#processPanel button:disabled")))) return;
     history = updated.history || [];
     request = normalizeRequest(updated);
     renderStatus();
@@ -275,7 +275,9 @@ import {
   renderStatus();
   renderTimeline();
 
+    let scheduleVersion = 0;
     async function renderRoomSchedule() {
+      const version = ++scheduleVersion;
       const track = $("#scheduleTrack");
       const labels = $("#bookingLabel");
 
@@ -285,12 +287,14 @@ import {
       const DAY_END = 20 * 60;
       const TOTAL_MINUTES = DAY_END - DAY_START;
 
-      track.replaceChildren();
-      labels.replaceChildren();
 
       try {
         const response = await getRoomSchedule(request.roomId, request.date);
 
+        if (version !== scheduleVersion) return;
+        track.replaceChildren();
+        labels.replaceChildren();
+        $("#intakeWarning").hidden = response.state !== "suspended";
         if (!response || !Array.isArray(response.intervals)) {
           throw new Error("Dữ liệu lịch phòng không hợp lệ.");
         }
@@ -377,6 +381,7 @@ import {
         });
 
       } catch (error) {
+        if (version !== scheduleVersion) return;
         console.error("Không thể tải lịch phòng:", error);
         labels.textContent = "Không thể tải lịch phòng từ hệ thống.";
       }
@@ -391,6 +396,7 @@ import {
 
   renderProcessPanel();
   renderRoomSchedule();
+  watchUpdates(() => refreshRequest(true));
 
   // Approval confirmation and result flow.
   const approvalDialog = $("#approvalDialog");

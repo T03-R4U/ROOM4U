@@ -1,3 +1,4 @@
+import { watchUpdates } from "./refresh.js";
 import { floorLabel, validGroupSize } from "./booking-utils.js";
 
 // Room4U - S02: Room Search & Calendar
@@ -22,7 +23,7 @@ import { createCalendar } from "./components/calendar.js";
 
   const pad = value => String(value).padStart(2, "0");
   const toISODate = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  const today = new Date();
+  const today = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }) + "T00:00:00");
   today.setHours(0, 0, 0, 0);
   const maxDate = new Date(today);
   maxDate.setDate(maxDate.getDate() + 7);
@@ -148,8 +149,7 @@ import { createCalendar } from "./components/calendar.js";
       action.type = "button";
       action.className = "room-calendar-button";
       action.dataset.roomId = room.id;
-      action.disabled = room.status === "suspended";
-      action.textContent = action.disabled ? "Tạm ngưng" : "Xem lịch phòng";
+      action.textContent = room.status === "suspended" ? "Chỉ xem lịch" : "Xem lịch phòng";
 
       body.append(heading, meta, action);
       card.append(imageWrap, body);
@@ -281,16 +281,16 @@ import { createCalendar } from "./components/calendar.js";
     }
   });
 
-  async function loadRooms(date = selectedDate) {
+  async function loadRooms(date = selectedDate, background = false) {
     const currentLoadId = ++latestLoadId;
 
     selectedDate = date; 
 
-    if (resultCount) {
+    if (!background && resultCount) {
       resultCount.textContent = "Đang tải phòng...";
     }
 
-    if (emptyMessage) {
+    if (!background && emptyMessage) {
       emptyMessage.hidden = true;
     }
 
@@ -304,6 +304,7 @@ import { createCalendar } from "./components/calendar.js";
       // Bỏ qua kết quả của lần tải cũ
       if (currentLoadId !== latestLoadId) return;
 
+      if (background && JSON.stringify(data) === JSON.stringify(rooms)) return;
       rooms = data;
 
       renderRoomData();
@@ -312,6 +313,7 @@ import { createCalendar } from "./components/calendar.js";
     } catch (error) {
       if (currentLoadId !== latestLoadId) return;
 
+      if (background) throw error;
       console.error("Không thể tải danh sách phòng:", error);
 
       if (resultCount) {
@@ -332,9 +334,6 @@ import { createCalendar } from "./components/calendar.js";
     }
   }
 
-  // Tải lại dữ liệu khi quay lại tab Student.
-  window.addEventListener("pageshow", () => loadRooms(selectedDate));
-  window.addEventListener("focus", () => loadRooms(selectedDate));
-
+  watchUpdates(() => loadRooms(selectedDate, true), 15000);
   loadRooms(selectedDate);
 })();

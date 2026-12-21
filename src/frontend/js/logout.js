@@ -71,7 +71,7 @@ import { signOutCurrentUser } from "./auth.js";
         sessionStorage.removeItem("room4u_role");
 
         // 3. Chuyển về trang Login sau khi hoàn tất
-        window.location.replace("/index.html");
+        window.location.replace(new URL("../index.html", import.meta.url).href);
 
       } catch (error) {
         console.error("Logout failed:", error);

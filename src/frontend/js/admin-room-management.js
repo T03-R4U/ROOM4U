@@ -1,3 +1,4 @@
+import { watchUpdates, editing } from "./refresh.js";
 import { mapRoom } from "./room-mapper.js";
 import { floorLabel } from "./booking-utils.js";
 import { amenityLabels } from "./mock-data.js";
@@ -49,7 +50,7 @@ import {
       amenities: (room.equipmentCodes || [])
         .map(code => equipmentMap[code])
         .filter(Boolean),
-      description: room.description || "Chưa có mô tả.",
+      description: room.description ?? "",
       image: mapRoom(room).image,
       imageAlt: `Không gian ${room.name || room.code}`
     };
@@ -59,7 +60,7 @@ import {
   let actionRoomId = null;
   let actionNextStatus = null;
 
-  async function loadRooms() {
+  async function loadRooms(background = false) {
     const requestId = ++roomLoadRequestId;
 
     try {
@@ -88,6 +89,10 @@ import {
         throw new Error("Dữ liệu danh sách phòng không hợp lệ.");
       }
 
+      if (background && editing()) return true;
+      if (background && response.total === totalRoomCount &&
+          JSON.stringify(response.summary) === JSON.stringify(roomSummary) &&
+          JSON.stringify(response.items.map(normalizeRoom)) === JSON.stringify(rooms)) return true;
       totalRoomCount = response.total;
       roomSummary = response.summary || null;
 
@@ -117,6 +122,7 @@ import {
       return true;
     } catch (error) {
       if (requestId !== roomLoadRequestId) return true;
+      if (background) throw error;
       console.error("Không thể tải danh sách phòng:", error);
 
       tbody.innerHTML = `
@@ -369,7 +375,7 @@ import {
       </section>
       <section class="detail-section description-section">
         <h3>Mô tả</h3>
-        <p class="room-description">${escapeHTML(room.description)}</p>
+        <p class="room-description">${escapeHTML(room.description || "Chưa có mô tả.")}</p>
       </section>
       <div class="room-guidance"><strong>${room.status === "suspended" ? "Khôi phục hoạt động (Resume)" : room.status === "maintenance" ? "Trạng thái bảo trì" : "Khả dụng của phòng"}</strong>${guidance}</div>
         
@@ -405,6 +411,7 @@ import {
     $("#formRoomCode").disabled = Boolean(room);
     $("#formRoomName").value = room?.name || "";
     $("#formFloor").value = room ? room.floor : "Tầng 1";
+    $("#formDescription").value = room?.description ?? "";
     $("#formCapacity").value = room?.capacity || 6; 
     document.querySelectorAll(".amenity-field input").forEach(input => {
       input.checked = Boolean(room?.amenities?.includes(input.value));
@@ -434,6 +441,7 @@ import {
       code,
       name,
       floor: $("#formFloor").value || null,
+      description: $("#formDescription").value.trim() || null,
       capacity,
       equipmentCodes
     };
@@ -486,7 +494,7 @@ import {
     $("#roomActionTitle").textContent = resume ? "Khôi phục phòng?" : "Tạm ngưng phòng?";
     $("#roomActionMessage").textContent = resume
       ? `Bạn có chắc chắn muốn khôi phục ${room.name}? Phòng sẽ được hiển thị để sinh viên có thể đặt.`
-      : `Bạn có chắc chắn muốn tạm ngưng ${room.name}? Phòng sẽ không còn khả dụng cho yêu cầu đặt mới.`;
+      : `Bạn có chắc chắn muốn tạm ngưng ${room.name}? Phòng ngừng nhận yêu cầu mới và không thể duyệt yêu cầu đang chờ. Lịch đã duyệt và bảo trì vẫn được giữ.`;
     $("#confirmRoomAction").textContent = resume ? "Xác nhận khôi phục" : "Xác nhận tạm ngưng";
     $("#roomActionDialog").showModal();
   }
@@ -495,9 +503,14 @@ import {
     const room = rooms.find(item => item.id === actionRoomId);
 
     if (room && actionNextStatus) {
+      const confirm = $("#confirmRoomAction");
+      if (confirm.disabled) return;
+      confirm.disabled = true;
       try {
         if (actionNextStatus === "suspended") {
-          await suspendRoom(room.backendId);
+          const { retained } = await suspendRoom(room.backendId);
+          if (retained) showRoomToast("Đã tạm ngưng. Giữ nguyên " + retained.pending +
+            " yêu cầu chờ và " + retained.approved + " lịch đã duyệt chưa kết thúc.");
         } else {
           await resumeRoom(room.backendId);
         }
@@ -511,7 +524,13 @@ import {
       } catch (error) {
         console.error("Không thể cập nhật trạng thái phòng:", error);
         alert(error.message || "Không thể cập nhật trạng thái phòng. Vui lòng thử lại.");
+        if (error.code === "STALE_STATE") {
+          $("#roomActionDialog").close();
+          await loadRooms();
+        }
         return;
+      } finally {
+        confirm.disabled = false;
       }
     }
 
@@ -576,4 +595,5 @@ import {
   });  
 
   loadRooms();
+  watchUpdates(() => loadRooms(true), 15000);
 })();

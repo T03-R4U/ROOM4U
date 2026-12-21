@@ -1,15 +1,29 @@
 // Screen filters and counters apply to the full result set.
 export async function allPages(fetchPage, filters = {}) {
-  const items = [];
-  for (let page = 1; ; page++) {
-    const result = await fetchPage({ ...filters, page, pageSize: 100 });
-    if (!Array.isArray(result?.items) || !Number.isInteger(result.total)) {
-      throw new Error("Dữ liệu phân trang không hợp lệ.");
+  // A concurrent insert can shift offset pages. Retry once instead of publishing duplicates.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const items = [];
+    const ids = new Set();
+    let total;
+    let received = 0;
+    for (let page = 1; ; page++) {
+      const result = await fetchPage({ ...filters, page, pageSize: 100 });
+      if (!Array.isArray(result?.items) || !Number.isInteger(result.total) || result.total < 0) {
+        throw new Error("Dữ liệu phân trang không hợp lệ.");
+      }
+      total ??= result.total;
+      if (total !== result.total) break;
+      received += result.items.length;
+      for (const item of result.items) {
+        if (item.id != null && ids.has(item.id)) continue;
+        if (item.id != null) ids.add(item.id);
+        items.push(item);
+      }
+      if (items.length === total) return items;
+      if (!result.items.length || items.length > total || received >= total) break;
     }
-    items.push(...result.items);
-    if (items.length >= result.total) return items;
-    if (!result.items.length) throw new Error("Danh sách đã thay đổi. Vui lòng tải lại.");
   }
+  throw new Error("Danh sách đã thay đổi. Vui lòng tải lại.");
 }
 
 export function canCancel(status, startAt, role, now = Date.now()) {
