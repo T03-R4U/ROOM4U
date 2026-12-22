@@ -302,11 +302,22 @@ END $$;
 
 -- ---------------------------------------------------------------------------
 -- Snapshot và hash (PA4 §3.5.4). Hàm chạy với TimeZone = UTC để JSON ổn định.
+CREATE FUNCTION fixture.suspensions_snapshot() RETURNS jsonb LANGUAGE plpgsql STABLE SET TimeZone = 'UTC' AS $$
+BEGIN
+  -- Schema giả định PA3 không có bảng được thêm bởi migration 003.
+  IF to_regclass('public.room_suspensions') IS NULL THEN
+    RETURN '[]'::jsonb;
+  END IF;
+  RETURN coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY s.room_id, s.start_at, s.end_at)
+                   FROM public.room_suspensions s), '[]'::jsonb);
+END $$;
+
 CREATE FUNCTION fixture.snapshot() RETURNS jsonb LANGUAGE sql STABLE SET TimeZone = 'UTC' AS $$
   SELECT jsonb_build_object(
     'booking_requests',  coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.id) FROM public.booking_requests t), '[]'),
     'booking_events',    coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.id) FROM public.booking_events t), '[]'),
     'room_occupancy',    coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.id) FROM public.room_occupancy t), '[]'),
+    'room_suspensions',  fixture.suspensions_snapshot(),
     'maintenance_blocks',coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.id) FROM public.maintenance_blocks t), '[]'),
     'rooms',             coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.id) FROM public.rooms t), '[]'),
     'room_equipment',    coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.room_id, t.equipment_code) FROM public.room_equipment t), '[]'),
@@ -330,13 +341,14 @@ CREATE FUNCTION fixture.f0_hash() RETURNS text LANGUAGE sql STABLE SET TimeZone 
         'booking_requests', (SELECT count(*) FROM public.booking_requests),
         'booking_events', (SELECT count(*) FROM public.booking_events),
         'room_occupancy', (SELECT count(*) FROM public.room_occupancy),
+        'room_suspensions', jsonb_array_length(fixture.suspensions_snapshot()),
         'maintenance_blocks', (SELECT count(*) FROM public.maintenance_blocks)),
     'clock', (SELECT fixed_at FROM test_support.clock WHERE singleton),
     'fault_hooks', (SELECT count(*) FROM test_support.fault_hook)))
 $$;
 
 CREATE FUNCTION fixture.take_snapshot(p_name text) RETURNS text LANGUAGE plpgsql AS $$
-DECLARE s jsonb := fixture.snapshot(); h text := fixture.hash(fixture.snapshot());
+DECLARE s jsonb := fixture.snapshot(); h text := fixture.hash(s);
 BEGIN
   INSERT INTO fixture.snapshots (name, data, hash) VALUES (p_name, s, h)
   ON CONFLICT (name) DO UPDATE SET data = excluded.data, hash = excluded.hash, taken_at = now();
@@ -362,7 +374,7 @@ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------------------
--- F0 (PA4 §3.5.3): 4 tài khoản, phòng R02-R04, không có request/event/occupancy/bảo trì.
+-- F0 (PA4 §3.5.3): 4 tài khoản, phòng R02-R04, không có request/event/occupancy/bảo trì/tạm ngưng.
 -- Gọi một lần trên database template sau khi migrate và nạp accounts.local.csv.
 CREATE FUNCTION fixture.build_f0() RETURNS text LANGUAGE plpgsql AS $$
 DECLARE
@@ -414,6 +426,9 @@ CREATE FUNCTION fixture.reset_in_place() RETURNS text LANGUAGE plpgsql AS $$
 BEGIN
   TRUNCATE public.booking_events, public.room_occupancy, public.booking_requests, public.maintenance_blocks
     RESTART IDENTITY;
+  IF to_regclass('public.room_suspensions') IS NOT NULL THEN
+    TRUNCATE public.room_suspensions;
+  END IF;
   DELETE FROM public.room_equipment;
   DELETE FROM public.rooms r WHERE NOT EXISTS (SELECT 1 FROM fixture.f0_rooms f WHERE f.id = r.id);
   UPDATE public.rooms r SET code = f.code, name = f.name, floor = f.floor, capacity = f.capacity,

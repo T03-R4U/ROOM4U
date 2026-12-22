@@ -5,7 +5,7 @@ Bộ này dựng dữ liệu test DS-FUNC theo PA4 §3.5 để cả nhóm chạy
 ## Ba khái niệm
 
 - **Fixture**: bộ dữ liệu giả cố định mà mọi ca test bắt đầu từ đó. Trạng thái gốc gọi là **F0**:
-  4 tài khoản, 3 phòng R02/R03/R04, chưa có yêu cầu đặt phòng, lịch sử hay bảo trì nào.
+  4 tài khoản, 3 phòng R02/R03/R04 đang hoạt động, chưa có yêu cầu đặt phòng, lịch sử tạm ngưng hay bảo trì.
   Mỗi ca thêm đúng phần nó cần lên F0 (ví dụ TC-14 thêm một yêu cầu Pending P-A).
 - **Tài khoản test**: 4 tài khoản giả trên Firebase test project, S-A và S-B là sinh viên,
   A-A và A-B là quản trị. Xem `TAI-KHOAN-TEST.md`.
@@ -37,24 +37,25 @@ Các đường dẫn mặc định tính theo vị trí `tests/fixture/` trong r
 - Node 22 (backend đã yêu cầu) và `psql` (PostgreSQL client 13 trở lên). Fixture không cài thêm gói npm nào; backend cần `npm ci`.
 - PostgreSQL có extension `btree_gist`, với role `room4u_migrator` (LOGIN, CREATEDB) và `room4u_app` (LOGIN, chỉ dùng lúc backend chạy),
   giống `.env.example` của backend.
-- Backend nhánh `feat/backend-phuc` (#77, đã đối chiếu ở `c1b9c98`): migration 001 + 002, đồng hồ test và fault hook.
+- Backend trên `main` sau khi merge #77, gồm migration 001–003, đồng hồ test và fault hook.
 - 4 tài khoản trên Firebase test project và file `accounts.local.csv`. Chưa có thì vẫn build được,
   nhưng đăng nhập thật sẽ bị 401.
 
 ## Cài đặt lần đầu
 
-Lấy backend #77 vào một thư mục riêng (git worktree) để không phải đổi nhánh fixture:
+Nếu nhánh fixture chưa có backend, lấy backend từ `main` vào một worktree riêng:
 
 ```bash
 # từ gốc repo, đang ở nhánh test/69-pa4-fixture
-git fetch origin feat/backend-phuc
-git worktree add ../room4u-backend origin/feat/backend-phuc
+git fetch origin main
+git worktree add --detach ../room4u-backend origin/main
 pushd ../room4u-backend/src/backend
 npm ci                                 # Windows PowerShell: npm.cmd ci
 popd                                   # quay lại gốc repo fixture
 ```
 
-Rồi dựng fixture bằng migration thật, chạy từ gốc repo fixture (không phải từ worktree backend):
+Nếu backend và fixture đã nằm cùng checkout, chạy `npm ci` trong `src/backend` rồi dùng
+`BACKEND_DIR=../../src/backend`. Quay về gốc repo fixture để dựng database bằng migration thật:
 
 ```bash
 cd tests/fixture
@@ -77,6 +78,11 @@ node scripts/fixture.mjs build --assumed-schema
 Backend trỏ `DATABASE_URL` vào `room4u_func` (xem mục *Chạy backend trên DS-FUNC*).
 Sau migration, `build` và `build-inplace` chạy `scripts/grant-runtime.sql` của backend để `room4u_app` có đủ quyền;
 `reset` giữ nguyên các quyền này.
+
+Migration 003 thêm bảng `public.room_suspensions`. Fixture dọn lịch sử tạm ngưng trong cả hai chế độ reset, kiểm số dòng
+trong hash F0 và ghi các dòng vào snapshot PRE/POST. Với `--assumed-schema`, snapshot của bảng này là mảng rỗng.
+Nếu DS-FUNC đã dựng bằng fixture cũ, chạy lại `build` để cập nhật các hàm SQL và hash F0. Nếu chỉ được cấp quyền
+dựng tại chỗ, dùng một database test trống và chạy `build-inplace` theo hướng dẫn bên dưới.
 
 **Chỉ dùng cho database test riêng (PA4 §3.5.4, E3).** `FUNC_DB` và `F0_TEMPLATE_DB` phải tên là `room4u_func` hoặc
 `room4u_test`, có thể thêm hậu tố `_<chữ-số>` (cùng quy tắc với `ROOM4U_PROFILE=test` của backend #77), và không chứa
@@ -103,7 +109,7 @@ node scripts/fixture.mjs reset                   # về F0, in hash để đối
 
 Mỗi lần `seed` in dòng `F0 OK <hash>` của bước reset, rồi tạo thư mục `runs/<FUNC_DB>/<mã-run>_<ca>_<biến-thể>/`
 gồm `manifest.json` (mã run, alias -> id thật, giờ quy đổi, đồng hồ, F0 hash) và `snapshot-PRE.json`.
-Khi ghi kết quả, dẫn tới manifest này. Id luôn sinh mới mỗi lần, nên test phải đọc id từ manifest, không ghi cứng.
+Khi ghi kết quả, dẫn tới manifest này. Đọc ID của lượt chạy từ manifest.
 
 - Mã run gồm thời điểm tới mili giây và 6 ký tự ngẫu nhiên, nên hai lần seed trong cùng một giây không trùng thư mục
   (TC-16 chạy 100 lượt).
@@ -236,18 +242,16 @@ Chi tiết từng ca: `node scripts/fixture.mjs list` hoặc `sql/20_cases.sql`.
 ## Đã xác nhận và còn chờ
 
 Đã xác nhận:
-- Backend #77 (`c1b9c98`) đã có migration 001 + 002, đồng hồ test và fault hook; fixture không cần thêm migration hay hook nào.
-- Phúc chạy CLI ở `51cc1f4` trên PostgreSQL 18.6 với migration 001 + 002: schema và trạng thái phòng `active/suspended` khớp,
-  TC-15 A4b đặt đúng 07:59:59 ICT, bật/tắt fault hook được, reset tại chỗ trả đúng hash F0.
-- Phúc review `fd92718`: CRLF/UTF-8 trên Windows, cấp quyền runtime trước khi khóa F0, lịch sử Admin hủy Pending → Approved → Cancelled.
-- Bản sửa sau `fd92718` (guard tên DB, owner, `--init-existing-db`, thư mục run, dòng `F0 OK` khi seed) mới kiểm bằng psql giả,
-  chưa chạy trên PostgreSQL thật.
+- Backend #77 đã merge vào `main` với migration 001–003, đồng hồ test và fault hook. Trạng thái phòng dùng
+  `active` và `suspended`. Fixture tự quản lý việc dọn lịch sử tạm ngưng.
+- Đã chạy trên PostgreSQL 18.6 với migration 001–003: TC-15 A4b đặt đúng 07:59:59 ICT, TC-11 seed được và cả hai
+  chế độ reset về cùng hash F0. Backend khởi động bằng `room4u_app` sau một lần reset từ template.
+- Đã kiểm tra dữ liệu tạm ngưng mở và đã kết thúc: snapshot/diff ghi đúng lần seed, `check` phát hiện khi lịch sử còn
+  sót, reset đưa R02 về `active` và lịch sử về 0 dòng. Reset ở cả hai chế độ cũng chạy được với `--assumed-schema`.
+- Đã kiểm tra `build-inplace` trên database test trống, cùng các chốt chặn với database chưa có dấu và database release.
 
 Còn chờ:
-- Chạy lại trên một PostgreSQL test tách biệt với migration 001 + 002: build → seed TC-15 A4b → seed TC-11 → reset ở cả hai
-  mode, hash F0 khớp; backend khởi động bằng `room4u_app` sau một lần template reset; DB không có dấu và DB release trống bị
-  chặn trước khi thay đổi; snap/compare ghi đúng thư mục.
 - **Người giữ Firebase test project**: tạo 4 tài khoản (`TAI-KHOAN-TEST.md`). Chưa có thì đăng nhập thật bị 401.
-- Staging dùng chung (nếu có) chưa dựng; khi dựng thì dùng DB test riêng theo quy tắc tên ở trên, không dùng DB release.
+- Khi chạy PA4 trên staging, cấu hình một database DS-FUNC riêng theo quy tắc tên ở trên.
 - **Ngân**: dùng mã thiết bị ADR-005 và dữ liệu API thay cho `mock-data.js` khi chạy TC-04.
 - Chưa làm: 496 tài khoản tải DS-PERF (TC-32) và script Playwright (#73).
