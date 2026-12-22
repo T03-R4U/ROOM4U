@@ -250,8 +250,32 @@ Chi tiết từng ca: `node scripts/fixture.mjs list` hoặc `sql/20_cases.sql`.
   sót, reset đưa R02 về `active` và lịch sử về 0 dòng. Reset ở cả hai chế độ cũng chạy được với `--assumed-schema`.
 - Đã kiểm tra `build-inplace` trên database test trống, cùng các chốt chặn với database chưa có dấu và database release.
 
-Còn chờ:
-- **Người giữ Firebase test project**: tạo 4 tài khoản (`TAI-KHOAN-TEST.md`). Chưa có thì đăng nhập thật bị 401.
-- Khi chạy PA4 trên staging, cấu hình một database DS-FUNC riêng theo quy tắc tên ở trên.
+## Minh chứng thực tế bổ sung cho TC-35 & TC-37 (issue #85 follow up)
+
+### 1. TC-35
+- **Bản bàn giao (Commit SHA / Release Tag):** `9eee35b` — tag **`v1.0.0-pa5`**
+  - **Backend (Render `room4u-staging-api`):** `https://room4u-staging-api.onrender.com` (Deploy ID: `srv-dchbhk2vcj2c73aiqbd0`, trạng thái `Live`)
+  - **Frontend (Vercel `room4u-staging`):** `https://room4u-staging.vercel.app` (Deploy ID: `jyMtDvJUJ`, trạng thái `Production / Current`)
+- **Kiểm tra HTTPS & CORS:**
+  - FE: `curl.exe -I https://room4u-staging.vercel.app` → **`HTTP/1.1 200 OK`**, bật `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`.
+  - BE: `curl.exe -i https://room4u-staging-api.onrender.com/api/v1/me` → **`HTTP/1.1 401 Unauthorized`** (`UNAUTHENTICATED`), `access-control-allow-origin: https://room4u-staging.vercel.app` (đã khắc phục lỗi HTTP 502 `R-04`).
+- **Kiểm tra rò rỉ thông tin nhạy cảm & thu hồi mật khẩu cũ (`R-05`):**
+  - Đã chạy `git grep` kiểm tra mật khẩu cũ và hostname Neon → **không trả về kết quả nào (repo sạch)**.
+  - Mật khẩu `room4u_app` cũ đã được đổi trên Neon (`ALTER ROLE room4u_app WITH PASSWORD ...`) và cập nhật lại `DATABASE_URL` trong Environment Variables trên Render.
+- **Ảnh minh chứng đính kèm:** ảnh terminal `curl` (FE/BE HTTPS) & `git grep` *(đã che mờ từ khóa regex tìm kiếm nếu cần)*.
+
+### 2. TC-37 — Diễn tập backup/restore trước demo & đối chiếu dữ liệu (`Pass`)
+- **Mốc sao lưu & khôi phục:** Ngày **22/12/2026**, tạo branch khôi phục **`demo`** từ branch gốc **`production` (Default)** của database `neondb` (`room4u-staging`) trên Neon Console.
+- **Thời gian khôi phục:** Vài giây (đạt yêu cầu **≤ 30 phút**).
+- **Đối chiếu số lượng bản ghi sau khôi phục (khớp 100%):**
+
+| Bảng (`public`) | Branch gốc (`production`) | Branch khôi phục (`demo`) | Kết quả |
+| :--- | :---: | :---: | :---: |
+| `users` | `6` | `6` | Khớp |
+| `rooms` | `1` | `1` | Khớp |
+| `room_equipment` | `5` | `5` | Khớp |
+| `booking_requests` | `3` | `3` | Khớp |
+| `booking_events` | `8` | `8` | Khớp |
+| `room_occupancy` | `0` | `0` | Khớp |
 - **Ngân**: dùng mã thiết bị ADR-005 và dữ liệu API thay cho `mock-data.js` khi chạy TC-04.
 - Chưa làm: 496 tài khoản tải DS-PERF (TC-32) và script Playwright (#73).
