@@ -1007,7 +1007,8 @@ function setupEvents() {
           link.textContent = "Xem yêu cầu đã duyệt";
           line.append(link);
         } else {
-          line.append("Lịch bảo trì");
+          const blockCode = conflict.maintenanceBlockId ? ` (mã ${conflict.maintenanceBlockId})` : "";
+          line.append(`Lịch bảo trì${blockCode}. Vui lòng chọn khoảng thời gian khác.`);
         }
         feedback.append(line);
       }

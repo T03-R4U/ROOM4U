@@ -14,7 +14,7 @@ button{cursor:pointer}
 .admin-avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#e4f1ff;color:#2867a8;font-size:11px;font-weight:800}
 .admin-profile strong,.admin-profile small{display:block}
 .admin-profile strong{font-size:11px}
-.admin-profile small{margin-top:2px;color:#7d8da0;font-size:9px}
+.admin-profile small{margin-top:2px;color:#536780;font-size:9px}
 .profile-chevron{width:12px;height:12px;object-fit:contain}
 .admin-layout{min-height:calc(100vh - 68px);display:grid;grid-template-columns:224px minmax(0,1fr)}
 .admin-sidebar{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:25px 13px 22px;background:rgba(255,255,255,.9);border-right:1px solid #dfeaf4;background-image:url("../assets/images/student-sidebar-bg.png");background-size:cover;background-position:center}
@@ -37,10 +37,10 @@ button{cursor:pointer}
 .summary-chip{min-height:31px;display:flex;align-items:center;gap:7px;padding:4px 9px;border:1px solid transparent;border-radius:20px;font-size:10px;font-weight:700;transition:border-color .15s,transform .15s}
 .summary-chip img{width:16px;height:16px;object-fit:contain}
 .summary-chip b{min-width:19px;height:19px;display:grid;place-items:center;border-radius:50%;font-size:10px}
-.summary-chip.pending{color:#a66a00;background:#fff2cb}.summary-chip.pending b{background:#ffe39b}
-.summary-chip.approved{color:#167747;background:#e3f8e9}.summary-chip.approved b{background:#c8f0d3}
-.summary-chip.rejected{color:#bd3e48;background:#ffeaec}.summary-chip.rejected b{background:#ffd2d7}
-.summary-chip.cancelled{color:#64748b;background:#edf0f4}.summary-chip.cancelled b{background:#dce2e9}
+.summary-chip.pending{color:#805000;background:#fff2cb}.summary-chip.pending b{background:#ffe39b}
+.summary-chip.approved{color:#12663c;background:#e3f8e9}.summary-chip.approved b{background:#c8f0d3}
+.summary-chip.rejected{color:#9c303a;background:#ffeaec}.summary-chip.rejected b{background:#ffd2d7}
+.summary-chip.cancelled{color:#4b5c73;background:#edf0f4}.summary-chip.cancelled b{background:#dce2e9}
 .summary-chip.selected{border-color:currentColor;box-shadow:0 2px 7px rgba(40,75,110,.08)}
 .summary-chip:hover{transform:translateY(-1px)}
 .admin-table-card{padding:9px 10px 8px;border:1px solid #e0eaf4;border-radius:12px;background:rgba(255,255,255,.96);box-shadow:0 5px 17px rgba(46,91,137,.06)}

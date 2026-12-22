@@ -150,7 +150,7 @@
 .cancel-confirm-dialog form { padding: 23px; text-align: center; }
 .cancel-dialog-icon { display: grid; width: 42px; height: 42px; margin: 0 auto 10px; place-items: center; border-radius: 50%; color: #b87924; background: #fff2dc; font-size: 23px; font-weight: 800; }
 .cancel-confirm-dialog h2 { margin: 0 0 7px; color: #263f5c; font-size: 17px; }
-.cancel-confirm-dialog p { margin: 0; color: #77879a; font-size: 11px; line-height: 1.5; }
+.cancel-confirm-dialog p { margin: 0; color: #536780; font-size: 11px; line-height: 1.5; }
 .cancel-dialog-actions { display: flex; gap: 8px; margin-top: 18px; }
 .cancel-dialog-actions button { flex: 1; min-height: 36px; border-radius: 7px; font-size: 11px; font-weight: 700; }
 .cancel-dialog-back { border: 1px solid #d9e3ed; color: #63758a; background: #fff; }

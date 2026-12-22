@@ -48,6 +48,9 @@ body :is(.admin-logout, .s08-logout, .admin-nav-link, .s08-nav-link) span {
   font-size: 13px !important;
   font-weight: 600;
 }
+body :is(.admin-nav-link, .s08-nav-link).active {
+  color: #075eaf;
+}
 body :is(.admin-logout, .s08-logout, .admin-nav-link, .s08-nav-link) img {
   width: 19px !important;
   height: 19px !important;
