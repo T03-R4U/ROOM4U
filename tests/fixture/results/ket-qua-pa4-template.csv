@@ -58,7 +58,7 @@
 ,,,,,TC-34,base,Verify students find and request a room in the timed acceptance task,High,Manual,"S-A, người đánh giá",real,,,,Not run,,,,,,
 ,,,,,TC-35,base,Verify release uses HTTPS and protected credentials stay out of source and logs,High,Manual,-,real,,,,Not run (ngoài DS-FUNC),,,,,,
 ,,,,,TC-36,base,Verify Must-have workflows in supported browsers and viewport sizes,High,Mixed,"S-A, A-A",T0,,,,Not run,,,,,,
-,,,,,TC-37,base,Verify restoration from the pre-demo backup within 30 minutes,High,Mixed,-,real,,,,Not run (ngoài DS-FUNC),,,,,,
+,,,,,TC-37,base,Verify restoration from the pre-demo backup within 30 minutes,High,Manual,-,real,,,,Not run (ngoài DS-FUNC),,,,,,
 ,,,,,TC-38,base,Verify Vietnamese labels and local date-time on booking and admin screens,High,Mixed,"A-A, S-A",T0,,,,Not run,,,,,,
 ,,,,,TC-39,base,Verify invalid inputs preserve safe fields and identify corrections,High,Mixed,"S-A, A-A",T0,,,,Not run,,,,,,
 ,,,,,TC-40,base,Verify approval races with owner cancellation and room suspension,Critical,Yes,"A-A, A-B, S-A",D 13:00:00,,,,Not run,,,,,,
