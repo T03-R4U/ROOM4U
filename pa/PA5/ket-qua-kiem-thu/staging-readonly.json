@@ -1,0 +1,24 @@
+[
+  {
+    "utc": "2026-12-22T03:00:49.4148414Z",
+    "url": "https://room4u-staging.vercel.app/",
+    "http": "200",
+    "exit": 0,
+    "headers": [
+      "HTTP/1.1 200 OK",
+      "Server: Vercel",
+      "X-Vercel-Id: hkg1::bchn5-1797908449012-d763cbf664f0"
+    ]
+  },
+  {
+    "utc": "2026-12-22T03:00:50.3373663Z",
+    "url": "https://room4u-staging-api.onrender.com/api/v1/me",
+    "http": "502",
+    "exit": 0,
+    "headers": [
+      "HTTP/1.1 502 Bad Gateway",
+      "Server: cloudflare",
+      "CF-RAY: a6dbe0e22a4d6aba-HKG"
+    ]
+  }
+]

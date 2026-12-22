@@ -1,0 +1,16 @@
+✔ Admin cancels Approved and Student cancels Pending or Approved only before start (1.2756ms)
+✔ lists keep filters and include records beyond 20 and 100 (0.8687ms)
+✔ cross-midnight occupancy is relative to the selected Vietnam date (0.1021ms)
+✔ TC-04 accepts blank or a whole group size from 1 to 50 (0.1327ms)
+✔ conflicts show Vietnam time and kind without private booking or maintenance details (1.2768ms)
+✔ a new request between pages triggers a fresh read without losing the pending row (0.2159ms)
+✔ all role pages wire the shared logout flow and resolve login under a subdirectory (6.4267ms)
+✔ local CSS assets resolve from the stylesheet folder (7.6987ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.3939

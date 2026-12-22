@@ -1,0 +1,34 @@
+{
+  "checked_at": "2026-12-22T10:17:08+07:00",
+  "mode": "read-only authenticated staging check through the browser",
+  "frontend": {
+    "url": "https://room4u-staging.vercel.app/",
+    "sha_recorded_by_vercel": "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+    "deployment": "https://vercel.com/r4-u1/room4u-staging/jyMtDvJUjmZZDWrav9TLTVr666Ex"
+  },
+  "backend": {
+    "url": "https://room4u-staging-api.onrender.com",
+    "deployed_sha": null
+  },
+  "student": {
+    "profile_status": 200,
+    "role": "Student",
+    "rooms_status": 200,
+    "date": "2026-12-23",
+    "total_rooms": 1,
+    "codes": [
+      "R01"
+    ]
+  },
+  "admin": {
+    "profile_status": 200,
+    "role": "Administrator",
+    "rooms_status": 200,
+    "total_rooms": 1,
+    "codes": [
+      "R01"
+    ]
+  },
+  "booking_created": false,
+  "release_tag_verified": false
+}

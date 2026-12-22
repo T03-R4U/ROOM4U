@@ -1,0 +1,33 @@
+{
+  "utc": "2026-12-22T03:25:30.493Z",
+  "frontend": "https://room4u-staging.vercel.app",
+  "backend": "https://room4u-staging-api.onrender.com",
+  "checks": [
+    {
+      "label": "TC-01/03 Student",
+      "status": "Pass",
+      "actual": {
+        "landing": "/pages/student/room-search.html",
+        "logout": true,
+        "back": true,
+        "refresh": true,
+        "direct": true,
+        "httpAfterLogout": 401,
+        "video": "demo-staging-student.webm"
+      }
+    },
+    {
+      "label": "TC-01/03 Admin",
+      "status": "Fail",
+      "actual": "back and reload: locator.waitFor: Timeout 30000ms exceeded."
+    },
+    {
+      "label": "TC-01 incorrect password",
+      "status": "Pass",
+      "actual": {
+        "loginFeedback": true,
+        "http": 401
+      }
+    }
+  ]
+}

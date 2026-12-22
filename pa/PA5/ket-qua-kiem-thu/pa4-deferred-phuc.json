@@ -1,0 +1,10 @@
+{
+  "scope": "PA5 deadline decision reported by Phuc",
+  "recorded_at": "2026-12-22T11:13:39+07:00",
+  "deferred": {
+    "TC-32": "Không thực hiện trước hạn nộp. Chưa có lượt đo P95 đúng cấu hình tham chiếu, bộ dữ liệu và tải PA2.",
+    "TC-34": "Không thực hiện trước hạn nộp. Chưa tổ chức được lượt acceptance có bấm giờ với bốn người đánh giá độc lập.",
+    "TC-36": "Không thực hiện trước hạn nộp. Chưa chạy đủ ma trận Chrome/Edge ở cả hai kích thước màn hình cho mọi luồng Must-have.",
+    "TC-37": "Không thực hiện trước hạn nộp. Chưa có lượt khôi phục backup trước demo trên bản bàn giao. Kết quả restore F0 local chỉ là minh chứng kỹ thuật bổ sung."
+  }
+}

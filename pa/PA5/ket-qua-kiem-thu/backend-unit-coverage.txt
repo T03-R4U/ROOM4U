@@ -1,0 +1,26 @@
+
+> room4u-backend@0.1.0 coverage
+> npm run build && c8 -i dist/booking/rules.js --reporter=text --reporter=json-summary node --test test/rules.test.mjs
+
+
+> room4u-backend@0.1.0 build
+> tsc -p tsconfig.json
+
+✔ BR-04 uses a strict lower bound and inclusive seven-day bound at decision time (1.381ms)
+✔ booking grid, library hours, durations and group size (0.1988ms)
+✔ Student and Administrator transition matrix, including a late rejection (0.2021ms)
+✔ local day is a real Vietnamese calendar date (1.5156ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.2419
+----------|---------|----------|---------|---------|-------------------
+File      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+----------|---------|----------|---------|---------|-------------------
+All files |     100 |      100 |     100 |     100 |
+ rules.js |     100 |      100 |     100 |     100 |
+----------|---------|----------|---------|---------|-------------------
