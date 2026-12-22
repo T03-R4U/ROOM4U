@@ -79,11 +79,36 @@ Migration được chạy thủ công từ máy quản trị hoặc CI bằng ro
    ```bash
    npm start
    ```
+## 5. Quy trình triển khai lại một Commit SHA cụ thể & Đối chiếu Staging
+
+### 5.1. Triển khai lại một Commit SHA cụ thể
+
+Cả Backend và Frontend hiện triển khai trực tiếp từ repository chính **`T03-R4U/ROOM4U`** (không dùng repo mirror).
+
+#### Backend (`src/backend` trên Render — `room4u-staging-api`)
+1. Mở **Render Dashboard** → chọn service **`room4u-staging-api`**.
+2. Vào mục **Deploys** (hoặc **Events**) ở menu bên trái.
+3. Tìm bản deploy tương ứng với Commit SHA cần khôi phục (ví dụ `9eee35b`) → bấm **Rollback to this deploy** (hoặc **Manual Deploy → Deploy a specific commit** và dán mã SHA đầy đủ/7 ký tự).
+4. Đợi trạng thái chuyển sang **`Live`**, sau đó kiểm tra lại endpoint `GET https://room4u-staging-api.onrender.com/api/v1/me` (phải trả về `HTTP 401 UNAUTHENTICATED`).
+
+#### Frontend (`src/frontend` trên Vercel — `room4u-staging`)
+1. Mở **Vercel Dashboard** → chọn project **`room4u-staging`**.
+2. Vào tab **Deployments** ở thanh menu trên cùng.
+3. Tìm bản deploy có đúng Commit SHA cần dùng (trên nhánh **`main`** hoặc nhánh PR tương ứng).
+4. Bấm biểu tượng **`...`** bên phải bản deploy → chọn **Redeploy** (nếu cần build lại) hoặc **Promote to Production** (để trỏ domain `https://room4u-staging.vercel.app` về đúng bản đó).
+5. Kiểm tra `https://room4u-staging.vercel.app` trả về `HTTP 200 OK`.
+
+> **Lưu ý về Database:** Nếu Commit SHA cần deploy có thay đổi schema mới, thực hiện lại đúng thứ tự ở Mục 4 (`build → migrate bằng owner → scripts/grant-runtime.sql → khởi động API`).
 
 ---
 
-## 5. Commit SHA đang chạy trên Staging
+### 5.2. Commit SHA & Link Deployment đang chạy trên Staging (đối chiếu kiểm thử)
 
-Để đối chiếu khi kiểm thử:
-- **Backend (Render `room4u-staging-api`):** `9eee35b`
-- **Frontend (Vercel `room4u-staging`):** `9eee35b`
+| Thành phần | Dịch vụ / Project | Branch / Nguồn | Commit SHA đang chạy | URL Staging / Endpoint | Link Deployment minh chứng |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Backend API** | Render (`room4u-staging-api`, ID: `srv-dchbhk2vcj2c73aiqbd0`) | `main` (`src/backend`) | `9eee35b` | `https://room4u-staging-api.onrender.com` | `https://dashboard.render.com/web/srv-dchbhk2vcj2c73aiqbd0/deploys` |
+| **Frontend UI** | Vercel (`room4u-staging`, Deploy ID: `jyMtDvJUJ`) | `main` (`src/frontend`) | `9eee35b` | `https://room4u-staging.vercel.app` | `https://vercel.com/r4-u1/room4u-staging/jyMtDvJUjmZZDWrav9TLTVr666Ex` |
+
+* **Release Tag tương ứng:** `v1.0.0-pa5` (trỏ tới commit `9eee35b`).
+* **Trạng thái kiểm tra nhanh:** Frontend trả `HTTP 200 OK` (HSTS enabled); Backend `/api/v1/me` trả `HTTP 401 UNAUTHENTICATED` (CORS đúng origin `https://room4u-staging.vercel.app`).
+```[cite: 22, 24]
