@@ -1,0 +1,5 @@
+alias,firebase_uid
+S-A,<UID của student-a@example.test trên Firebase test project>
+S-B,<UID của student-b@example.test>
+A-A,<UID của admin-a@example.test>
+A-B,<UID của admin-b@example.test>
