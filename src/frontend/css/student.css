@@ -55,7 +55,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(8, 104, 215, 0.2);
+  outline: 2px solid #0868d7;
   outline-offset: 2px;
 }
 
@@ -137,7 +137,7 @@ select:focus-visible {
   height: 36px;
   flex: 0 0 36px;
   place-items: center;
-  color: #52749d;
+  color: #41638c;
   background: #e7f1fc;
   border-radius: 50%;
   font-size: 12px;
@@ -349,7 +349,7 @@ select:focus-visible {
 }
 
 .search-input-wrap:focus-within {
-  border-color: #76afe9;
+  border-color: #0868d7;
   box-shadow: 0 0 0 3px rgba(8, 104, 215, 0.08);
 }
 
@@ -674,7 +674,7 @@ select:focus-visible {
   gap: 5px;
   margin: 0 0 9px;
   padding: 0;
-  color: #667991;
+  color: #536780;
   list-style: none;
 }
 
@@ -1191,7 +1191,7 @@ select:focus-visible {
 }
 
 .room-meta li span {
-  color: #667991;
+  color: inherit;
 }
 
 .banner-copy h1 {
@@ -1228,7 +1228,7 @@ select:focus-visible {
 .calendar-nav-button:focus-visible,
 .room-calendar-button:focus-visible,
 .primary-search-button:focus-visible {
-  outline: 3px solid rgba(8, 104, 215, .22);
+  outline: 2px solid #0868d7;
   outline-offset: 2px;
 }
 .calendar-heading h2 { min-width: 0; }
@@ -1323,11 +1323,11 @@ select:focus-visible {
 .availability-room-meta li { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .availability-room-meta li > img { width: 17px; height: 17px; object-fit: contain; opacity: .82; }
 .availability-room-meta li span { display: grid; gap: 2px; min-width: 0; }
-.availability-room-meta small { color: #8795a8; font-size: 10px; }
+.availability-room-meta small { color: #536780; font-size: 10px; }
 .availability-room-meta strong { color: #40536d; font-size: 11px; font-weight: 650; }
 .availability-room-description { border-top: 1px solid #edf1f6; margin-top: 14px; padding-top: 12px; }
 .availability-room-description h3 { margin: 0 0 6px; color: #334967; font-size: 12px; }
-.availability-room-description p { margin: 0; color: #77869a; font-size: 10px; line-height: 1.65; }
+.availability-room-description p { margin: 0; color: #536780; font-size: 10px; line-height: 1.65; }
 .availability-schedule-card { padding: 15px 16px 14px; }
 .schedule-toolbar {
   display: flex; align-items: end; justify-content: space-between; gap: 12px;
@@ -1339,6 +1339,7 @@ select:focus-visible {
   height: 34px; display: flex; align-items: center; gap: 7px;
   padding: 0 9px; border: 1px solid #dfe7f0; border-radius: 6px; background: #fff;
 }
+.schedule-date-input-wrap:focus-within { border-color: #0868d7; }
 .schedule-date-input-wrap img { width: 15px; height: 15px; opacity: .7; }
 .schedule-date-input-wrap input { width: 122px; min-width: 0; border: 0; outline: 0; color: #41536c; background: transparent; font: inherit; font-size: 10px; }
 .schedule-day-navigation { display: flex; align-items: center; gap: 7px; }
@@ -1356,10 +1357,10 @@ select:focus-visible {
 .schedule-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 4px; }
 .schedule-title-row h2 { margin: 0; color: #304765; font-size: 13px; font-weight: 800; }
 .schedule-demo-label { padding: 4px 7px; border-radius: 20px; color: #8a6a2c; background: #fff8e9; font-size: 9px; font-weight: 650; white-space: nowrap; }
-.schedule-instruction { margin: 0 0 10px; color: #8996a8; font-size: 10px; }
+.schedule-instruction { margin: 0 0 10px; color: #536780; font-size: 10px; }
 .schedule-timeline { display: grid; gap: 5px; }
 .schedule-row { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; align-items: stretch; min-height: 31px; }
-.schedule-time { padding-top: 8px; color: #78879a; font-size: 9px; font-variant-numeric: tabular-nums; }
+.schedule-time { padding-top: 8px; color: #536780; font-size: 9px; font-variant-numeric: tabular-nums; }
 .schedule-slot {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   min-width: 0; padding: 6px 10px; border: 1px solid transparent; border-radius: 6px;
@@ -1367,14 +1368,14 @@ select:focus-visible {
 }
 .schedule-slot-copy { display: grid; gap: 2px; min-width: 0; }
 .schedule-slot strong { font-size: 10px; font-weight: 750; }
-.schedule-slot small { font-size: 9px; opacity: .88; }
+.schedule-slot small { font-size: 9px; }
 .schedule-slot.is-free { color: #2d5e88; background: #dceeff; border-color: #c8e3fb; cursor: pointer; }
 .schedule-slot.is-free:hover { background: #c8e4ff; border-color: #8fc5f5; }
-.schedule-slot.is-booked { color: #a64f55; background: #fbe0e1; border-color: #f4cfd1; cursor: not-allowed; }
-.schedule-slot.is-maintenance { color: #687383; background: repeating-linear-gradient(135deg,#edf0f4,#edf0f4 6px,#e3e8ee 6px,#e3e8ee 12px); border-color: #dce2e9; cursor: not-allowed; }
+.schedule-slot.is-booked { color: #873f48; background: #fbe0e1; border-color: #f4cfd1; cursor: not-allowed; }
+.schedule-slot.is-maintenance { color: #48586c; background: repeating-linear-gradient(135deg,#edf0f4,#edf0f4 6px,#e3e8ee 6px,#e3e8ee 12px); border-color: #dce2e9; cursor: not-allowed; }
 .schedule-slot.is-selected { outline: 2px solid #0868d7; outline-offset: 1px; box-shadow: 0 0 0 3px rgba(8,104,215,.09); }
 .schedule-slot:disabled { opacity: 1; }
-.schedule-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; margin: 13px 0 0 50px; color: #77869a; font-size: 9px; }
+.schedule-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; margin: 13px 0 0 50px; color: #536780; font-size: 9px; }
 .schedule-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .legend-dot { width: 8px; height: 8px; display: inline-block; border-radius: 2px; }
 .legend-dot.is-free { background: #8fc7f7; }
@@ -1386,7 +1387,7 @@ select:focus-visible {
   border-radius: 8px; background: #f5faff;
 }
 .schedule-selection > div { display: grid; gap: 3px; }
-.schedule-selection small { color: #7c8da2; font-size: 9px; }
+.schedule-selection small { color: #536780; font-size: 9px; }
 .schedule-selection strong { color: #24486e; font-size: 12px; }
 .schedule-booking-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
@@ -1644,7 +1645,7 @@ select:focus-visible {
 #s03BookingDialog .s03-field input:focus,
 #s03BookingDialog .s03-field select:focus,
 #s03BookingDialog .s03-field textarea:focus {
-  border-color: #65a8e8;
+  border-color: #0868d7;
   box-shadow: 0 0 0 3px rgba(24, 119, 210, .12);
 }
 #s03BookingDialog .s03-field textarea {

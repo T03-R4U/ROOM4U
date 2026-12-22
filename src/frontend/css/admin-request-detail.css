@@ -88,7 +88,7 @@
 .approval-dialog-head{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:11px}
 .approval-dialog-icon{width:20px;height:20px;display:grid;place-items:center;flex:0 0 auto;border-radius:50%;background:#e3f1ff;color:#0870d8;font-size:14px;font-weight:800}
 .approval-dialog-head h2{margin:0;color:#193d69;font-size:13px;font-weight:800}
-.approval-dialog-close{position:absolute;right:-4px;top:-5px;width:25px;height:25px;border:0;border-radius:6px;background:transparent;color:#7c8da2;font-size:22px;line-height:1}
+.approval-dialog-close{position:absolute;right:-4px;top:-5px;width:25px;height:25px;border:0;border-radius:6px;background:transparent;color:#536780;font-size:22px;line-height:1}
 .approval-dialog-close:hover{background:#f1f5fa;color:#405c7b}
 .approval-dialog-question{margin:0 0 10px;color:#536982;font-size:9px;line-height:1.55}
 .approval-dialog-question strong{color:#284d77}

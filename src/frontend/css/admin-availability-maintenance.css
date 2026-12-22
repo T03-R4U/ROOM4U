@@ -243,7 +243,7 @@ button { cursor: pointer; }
 .stat-card.available .stat-card__icon { background: #d9f4df; }
 .stat-card.in-use { color: #1268d6; background: #f0f6ff; }
 .stat-card.in-use .stat-card__icon { background: #dceaff; }
-.stat-card.maintenance { color: #e77d19; background: #fff6ee; }
+.stat-card.maintenance { color: #a24f0d; background: #fff6ee; }
 .stat-card.maintenance .stat-card__icon { background: #ffead8; }
 .stat-card.suspended { color: #777d91; background: #f4f5f9; }
 .stat-card.suspended .stat-card__icon { background: #e7e9f0; }
@@ -604,7 +604,7 @@ button { cursor: pointer; }
 .maintenance-icon-btn.danger { color:#d94b4b; border-color:#f0dddd; }
 .maintenance-icon-btn.danger:hover { background:#fff2f2; }
 .maintenance-icon-btn:disabled { opacity:.38; cursor:not-allowed; }
-.maintenance-empty { padding:28px 12px; color:#8997ae; text-align:center; font-size:10px; }
+.maintenance-empty { padding:28px 12px; color:#536780; text-align:center; font-size:10px; }
 .maintenance-pagination {
   min-height:40px; display:flex; align-items:center; justify-content:space-between;
   gap:10px; padding-top:8px; color:#52688f; font-size:9px;
