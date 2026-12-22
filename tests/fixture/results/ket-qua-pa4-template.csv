@@ -56,7 +56,7 @@
 ,,,,,TC-32,base,Verify room search and own-request read P95 under the PA2 workload,High,Yes,50 tài khoản tải,real,,,,Not run (ngoài DS-FUNC),,,,,,
 ,,,,,TC-33,base,Verify key journeys are keyboard operable and meet contrast criteria,High,Manual,"S-A, A-A",T0,,,,Not run,,,,,,
 ,,,,,TC-34,base,Verify students find and request a room in the timed acceptance task,High,Manual,"S-A, người đánh giá",real,,,,Not run,,,,,,
-,,,,,TC-35,base,Verify release uses HTTPS and protected credentials stay out of source and logs,High,Manual,Owner-,real,,,,Not run (ngoài DS-FUNC),,,,,,
+,,,,,TC-35,base,Verify release uses HTTPS and protected credentials stay out of source and logs,High,Manual,Owner,real,,,,Not run (ngoài DS-FUNC),,,,,,
 ,,,,,TC-36,base,Verify Must-have workflows in supported browsers and viewport sizes,High,Mixed,"S-A, A-A",T0,,,,Not run,,,,,,
 ,,,,,TC-37,base,Verify restoration from the pre-demo backup within 30 minutes,High,Manual,Owner,real,,,,Not run (ngoài DS-FUNC),,,,,,
 ,,,,,TC-38,base,Verify Vietnamese labels and local date-time on booking and admin screens,High,Mixed,"A-A, S-A",T0,,,,Not run,,,,,,
