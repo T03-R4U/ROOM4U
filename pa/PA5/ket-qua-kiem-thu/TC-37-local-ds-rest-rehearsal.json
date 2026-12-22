@@ -1,0 +1,69 @@
+{
+    "id":  "TC-37",
+    "status":  "Pass in local synthetic rehearsal",
+    "scope":  "Disposable loopback PostgreSQL. Synthetic seven-table DS-REST data. This does not verify the pre-demo backup on the staging reference environment.",
+    "sourceCommit":  "1b61894536b6b4d0fc55f2d75e7aa94d006b013e",
+    "backupPointUtc":  "2026-12-22T08:35:30.5156670Z",
+    "restoreStartedUtc":  "2026-12-22T08:35:31.4104052Z",
+    "restoreAndVerificationMilliseconds":  1075,
+    "backupSha256":  "83B541D45C38C19D80A9EB3C1914507428003A4512BB678C0BC34690B09C4110",
+    "preDemoStagingBackupVerified":  false,
+    "startedFromCleanTarget":  true,
+    "postBackupControlPresentAtSourceAndAbsentInRestore":  true,
+    "inventory":  {
+                      "users":  {
+                                    "sourceCount":  2,
+                                    "restoredCount":  2,
+                                    "keysMatch":  true,
+                                    "rowsMatch":  true,
+                                    "keyColumns":  "id"
+                                },
+                      "rooms":  {
+                                    "sourceCount":  1,
+                                    "restoredCount":  1,
+                                    "keysMatch":  true,
+                                    "rowsMatch":  true,
+                                    "keyColumns":  "id"
+                                },
+                      "room_equipment":  {
+                                             "sourceCount":  2,
+                                             "restoredCount":  2,
+                                             "keysMatch":  true,
+                                             "rowsMatch":  true,
+                                             "keyColumns":  "room_id,equipment_code"
+                                         },
+                      "booking_requests":  {
+                                               "sourceCount":  1,
+                                               "restoredCount":  1,
+                                               "keysMatch":  true,
+                                               "rowsMatch":  true,
+                                               "keyColumns":  "id"
+                                           },
+                      "booking_events":  {
+                                             "sourceCount":  2,
+                                             "restoredCount":  2,
+                                             "keysMatch":  true,
+                                             "rowsMatch":  true,
+                                             "keyColumns":  "id"
+                                         },
+                      "maintenance_blocks":  {
+                                                 "sourceCount":  1,
+                                                 "restoredCount":  1,
+                                                 "keysMatch":  true,
+                                                 "rowsMatch":  true,
+                                                 "keyColumns":  "id"
+                                             },
+                      "room_occupancy":  {
+                                             "sourceCount":  2,
+                                             "restoredCount":  2,
+                                             "keysMatch":  true,
+                                             "rowsMatch":  true,
+                                             "keyColumns":  "id"
+                                         }
+                  },
+    "readSmoke":  {
+                      "bookings":  1,
+                      "maintenance":  1,
+                      "scheduleRows":  2
+                  }
+}

@@ -1,0 +1,31 @@
+{
+  "case": "TC-35",
+  "checkedAt": "2026-12-22T08:32:01.686548+00:00",
+  "mainCommit": "1b61894536b6b4d0fc55f2d75e7aa94d006b013e",
+  "releaseCommit": "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+  "commitsReachableFromMain": 151,
+  "scope": "Unique text blobs reached from main and v1.0.0-pa5 plus both checked-out trees. Pattern scan for Neon password-bearing URLs, private keys, GitHub access tokens and full JWTs. No values retained.",
+  "textBlobsScanned": 359,
+  "binaryOrLargeObjectsSkipped": 0,
+  "findings": [
+    {
+      "path": "workflows/GitHub Actions & staging.md",
+      "kind": [
+        "historical Neon connection string with a credential-like password"
+      ],
+      "firstRecordedInCommit": "25104a4",
+      "foundInMainTree": false,
+      "foundInTaggedTree": false
+    }
+  ],
+  "stagingHttpsProbe": {
+    "checkedAtUtc": "2026-12-22T08:33:49.7177741Z",
+    "frontendStatus": 200,
+    "frontendHsts": "max-age=63072000; includeSubDomains; preload",
+    "backendUnauthenticatedStatus": 401,
+    "backendCors": "https://room4u-staging.vercel.app"
+  },
+  "renderLogsChecked": false,
+  "renderDeployedConfigurationChecked": false,
+  "verdictNote": "Fail for the repository-history criterion. The historical finding matches the exposure previously raised in PR #81. PR #86 reports rotation and an updated Render secret. No current validity was tested. Sampled, redacted app logs and deployed configuration remain unverified."
+}

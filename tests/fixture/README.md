@@ -250,8 +250,35 @@ Chi tiết từng ca: `node scripts/fixture.mjs list` hoặc `sql/20_cases.sql`.
   sót, reset đưa R02 về `active` và lịch sử về 0 dòng. Reset ở cả hai chế độ cũng chạy được với `--assumed-schema`.
 - Đã kiểm tra `build-inplace` trên database test trống, cùng các chốt chặn với database chưa có dấu và database release.
 
-Còn chờ:
-- **Người giữ Firebase test project**: tạo 4 tài khoản (`TAI-KHOAN-TEST.md`). Chưa có thì đăng nhập thật bị 401.
-- Khi chạy PA4 trên staging, cấu hình một database DS-FUNC riêng theo quy tắc tên ở trên.
+## Minh chứng thực tế bổ sung cho TC-35 & TC-37 (issue #85 follow up)
+
+### 1. TC-35 — HTTPS đạt, toàn ca Fail ở tiêu chí lịch sử Git
+- **Bản bàn giao (Commit SHA / Release Tag):** `9eee35b` — tag **`v1.0.0-pa5`**
+  - **Backend (Render `room4u-staging-api`):** `https://room4u-staging-api.onrender.com` (Deploy ID: `srv-dchbhk2vcj2c73aiqbd0`, trạng thái `Live`)
+  - **Frontend (Vercel `room4u-staging`):** `https://room4u-staging.vercel.app` (Deploy ID: `jyMtDvJUJ`, trạng thái `Production / Current`)
+- **Kiểm tra HTTPS & CORS:**
+  - FE: `curl.exe -I https://room4u-staging.vercel.app` → **`HTTP/1.1 200 OK`**, bật `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`.
+  - BE: `curl.exe -i https://room4u-staging-api.onrender.com/api/v1/me` → **`HTTP/1.1 401 Unauthorized`** (`UNAUTHENTICATED`), `access-control-allow-origin: https://room4u-staging.vercel.app` (đã khắc phục lỗi HTTP 502 `R-04`).
+- **Kiểm tra rò rỉ thông tin nhạy cảm & thu hồi mật khẩu cũ (`R-05`):**
+  - Lượt rà cây mã hiện tại không tìm thấy mật khẩu cũ. Lượt [rà lịch sử Git](../../pa/PA5/ket-qua-kiem-thu/TC-35-git-history-scan.json) xác nhận credential cũ còn trong lịch sử. Nhóm giữ nguyên lịch sử sau khi mật khẩu đã được báo đổi.
+  - Mật khẩu `room4u_app` cũ đã được đổi trên Neon (`ALTER ROLE room4u_app WITH PASSWORD ...`) và cập nhật lại `DATABASE_URL` trong Environment Variables trên Render.
+- Đã lưu kết quả probe HTTPS. Báo cáo vẫn ghi phần kiểm tra mẫu log ứng dụng đã che và cấu hình Render là chưa xác minh.
+
+### 2. TC-37 — Khôi phục branch Neon và đối chiếu dữ liệu (Partial)
+- **Mốc sao lưu & khôi phục:** Ngày **22/12/2026**, tạo branch khôi phục **`demo`** từ branch gốc **`production` (Default)** của database `neondb` (`room4u-staging`) trên Neon Console.
+- **Thời gian tạo branch được báo cáo:** Vài giây. Chưa ghi thời gian từ lúc restore bản backup đã xác minh đến lúc hoàn thành đối chiếu dữ liệu.
+- **Đối chiếu số lượng bản ghi:** 6 bảng được báo cáo đều khớp. Lượt này chưa đối chiếu tập khóa và chưa kiểm đủ 7 bảng theo PA4.
+
+| Bảng (`public`) | Branch gốc (`production`) | Branch khôi phục (`demo`) | Kết quả |
+| :--- | :---: | :---: | :---: |
+| `users` | `6` | `6` | Khớp |
+| `rooms` | `1` | `1` | Khớp |
+| `room_equipment` | `5` | `5` | Khớp |
+| `booking_requests` | `3` | `3` | Khớp |
+| `booking_events` | `8` | `8` | Khớp |
+| `room_occupancy` | `0` | `0` | Khớp |
+
+[Lượt DS-REST local](../../pa/PA5/ket-qua-kiem-thu/TC-37-local-ds-rest-rehearsal.json) khớp khóa và dữ liệu cho cả 7 bảng trong 1.075 giây. Kết quả local không thay thế lượt kiểm bản backup trước demo trên staging.
+
 - **Ngân**: dùng mã thiết bị ADR-005 và dữ liệu API thay cho `mock-data.js` khi chạy TC-04.
 - Chưa làm: 496 tài khoản tải DS-PERF (TC-32) và script Playwright (#73).
