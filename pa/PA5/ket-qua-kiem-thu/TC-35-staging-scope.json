@@ -1,0 +1,14 @@
+﻿{
+    "utc":  "2026-12-22T04:57:29.2543571Z",
+    "scope":  "Live staging HTTPS and read-only path-level checks on application/fixture source at the main SHA",
+    "sha":  "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+    "frontend":  "http=200 tls=0",
+    "backend":  "http=401 tls=0",
+    "releaseCount":  0,
+    "tagCount":  0,
+    "candidateSourcePaths":  [
+                                 "origin/main:src/backend/.env.example",
+                                 "origin/main:tests/fixture/scripts/fixture.mjs"
+                             ],
+    "limitations":  "Pattern matching only. Review candidate paths privately; release environment, deployment logs and credential rotation were not inspected."
+}

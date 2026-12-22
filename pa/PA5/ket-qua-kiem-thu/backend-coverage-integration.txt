@@ -1,0 +1,62 @@
+
+> room4u-backend@0.1.0 coverage:integration
+> npm run build && c8 --all --src dist/booking -i "dist/booking/*.js" --reporter=text --reporter=json-summary node --env-file-if-exists=.env --test test/rules.test.mjs test/api.integration.mjs
+
+
+> room4u-backend@0.1.0 build
+> tsc -p tsconfig.json
+
+.env not found. Continuing without it.
+▶ PA5 booking and room API against disposable PostgreSQL
+  ✔ search, ownership, queue, idempotent submission, shared schedule and cancellation (506.7752ms)
+  ✔ approval boundary TC-15 A4b, suspension, stale state and late rejection (189.6744ms)
+  ✔ room detail matches the list and admin status=all preserves the queue contract (232.4814ms)
+  ✔ system maintenance listing filters retained history before paging (171.628ms)
+  ✔ S08 availability classifies each room at one instant and excludes pending and removed periods (307.7041ms)
+  ✔ maintenance conflict priority, admin status summary and retained removal (171.1124ms)
+  ✔ booking conflicts disclose details only to the approving admin and respect adjacent slots (125.3262ms)
+  ✔ competing approvals, maintenance, suspension, cancellation and capacity updates (5841.6514ms)
+  ✔ same submission key across rooms commits one request and can be replayed after start (78.1875ms)
+  ✔ CORS preflight only matches the configured origin (14.5172ms)
+  ✔ AC-16 retains Pending, Approved and maintenance and records actual suspension periods (314.4873ms)
+Request 23602e5d-2972-4bf1-9ea3-3f51f29b9ce4: INTERNAL_ERROR
+  ✔ rollback after writes but before commit preserves status, history and occupancy (95.3131ms)
+Request d0a4b745-c953-4ca6-b59d-2a63436adf5e: DATABASE_SETUP_REQUIRED
+Request 7fa62ca7-c00b-4cb4-ab76-755a476b3d56: DATABASE_SETUP_REQUIRED
+  ✔ an upgraded database with missing runtime grants cannot partially change room state (138.4943ms)
+✔ PA5 booking and room API against disposable PostgreSQL (8388.6591ms)
+.env not found. Continuing without it.
+✔ BR-04 uses a strict lower bound and inclusive seven-day bound at decision time (1.4046ms)
+✔ booking grid, library hours, durations and group size (0.1801ms)
+✔ Student and Administrator transition matrix, including a late rejection (0.2222ms)
+✔ local day is a real Vietnamese calendar date (1.5244ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9106.868
+-------------------|---------|----------|---------|---------|----------------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------------|---------|----------|---------|---------|----------------------------
+All files          |   96.89 |    89.37 |   97.26 |   96.89 |
+ dist              |   91.07 |    57.14 |     100 |   91.07 |
+  app.js           |   91.07 |    57.14 |     100 |   91.07 | 26,30,34-36
+ dist/auth         |   84.37 |       75 |     100 |   84.37 |
+  authorize.js     |   79.16 |       75 |     100 |   79.16 | 14-16,18-19
+  users.js         |     100 |       75 |     100 |     100 | 6
+ dist/booking      |   99.37 |    93.63 |     100 |   99.37 |
+  bookings.js      |   97.33 |     90.9 |     100 |   97.33 | 45-46,146-147
+  rooms.js         |     100 |    91.76 |     100 |     100 | 98,124,179,204,228-233,239
+  routes.js        |     100 |    94.35 |     100 |     100 | 28,56,63,76,91,103,137
+  rules.js         |     100 |      100 |     100 |     100 |
+ dist/db           |   89.43 |    81.25 |    92.3 |   89.43 |
+  booking-store.js |   95.23 |    81.57 |     100 |   95.23 | 20-21,81-82
+  decision.js      |   70.96 |       75 |      80 |   70.96 | 23-31
+  pool.js          |     100 |      100 |     100 |     100 |
+ dist/http         |   97.59 |    82.92 |   93.75 |   97.59 |
+  api-error.js     |    93.1 |      100 |    87.5 |    93.1 | 28-29
+  input.js         |     100 |    77.41 |     100 |     100 | 9,14,19,33-40,52
+-------------------|---------|----------|---------|---------|----------------------------

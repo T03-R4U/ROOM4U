@@ -1,0 +1,35 @@
+{
+  "environment": "PA4 manual local on http://127.0.0.1:5058; Browser Student/Admin sessions use test identities",
+  "application_revision": "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+  "reported_by": "Trần Thiên Phúc",
+  "recorded_at": "2026-12-22T11:07:14+07:00",
+  "evidence_type": "User-reported observations in chat, combined with the existing API and browser run. Screenshots were not supplied for this manual session.",
+  "cases": [
+    {
+      "id": "TC-04",
+      "observed": "Phúc xác nhận đúng các bước TC-04 đã được hỏi lại: nhóm 4 loại R03; lọc thiết bị giữ R02, loại R05; lịch R02 10:00–11:00 trống 02/07, bận 03/07."
+    },
+    {
+      "id": "TC-05",
+      "observed": "R04: Có nhãn ngưng và chỉ xem lịch. R02: 9–10 đã được duyệt, 10–11 trống, 11–12 đang bảo trì."
+    },
+    {
+      "id": "TC-13",
+      "observed": "Đúng, reported in response to the listed TC-13 manual procedure."
+    },
+    {
+      "id": "TC-21",
+      "observed": "Đúng, reported in response to the listed TC-21 manual procedure."
+    },
+    {
+      "id": "TC-23",
+      "observed": "Đúng, reported in response to the listed TC-23 manual procedure."
+    },
+    {
+      "id": "TC-29",
+      "observed": "Approved có Hủy lịch; không có duyệt, từ chối, sửa, xóa. Rejected và Cancelled chỉ hiện dòng thông báo, không có nút thao tác. Phúc xác nhận menu Admin không có luồng tạo yêu cầu."
+    }
+  ],
+  "updated_at": "2026-12-22T11:09:29+07:00",
+  "correction": "Phúc clarified that the earlier message labelled TC-06 referred to TC-04. The separate automated verdict for TC-06 is unchanged."
+}

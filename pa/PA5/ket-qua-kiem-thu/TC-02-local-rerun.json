@@ -1,0 +1,82 @@
+{
+  "build": "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+  "origin": "http://127.0.0.1:61929",
+  "environment": "Local PostgreSQL / Express; synthetic identity verifier",
+  "timestamp": "2026-12-22T05:54:47.575Z",
+  "cases": [
+    {
+      "id": "TC-02",
+      "variant": "local-api",
+      "expected": "Protect reads and commands from missing, invalid, wrong-role and nonowner test identities.",
+      "status": "Pass",
+      "actual": {
+        "observations": [
+          {
+            "label": "missing",
+            "http": 401
+          },
+          {
+            "label": "invalid",
+            "http": 401
+          },
+          {
+            "actor": "S-A",
+            "method": "GET",
+            "route": "/requests/08cd7960-e293-4fab-8c91-51418d8f00af",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "POST",
+            "route": "/requests/08cd7960-e293-4fab-8c91-51418d8f00af/cancel",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "GET",
+            "route": "/admin/requests",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "GET",
+            "route": "/admin/rooms",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "POST",
+            "route": "/admin/requests/08cd7960-e293-4fab-8c91-51418d8f00af/approve",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "PATCH",
+            "route": "/admin/rooms/2c19897d-6da8-42d1-ad24-12ef11a9e3ea",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "POST",
+            "route": "/admin/rooms/2c19897d-6da8-42d1-ad24-12ef11a9e3ea/suspend",
+            "http": 403
+          },
+          {
+            "actor": "A-A",
+            "method": "POST",
+            "route": "/requests",
+            "http": 403
+          }
+        ],
+        "controls": [
+          200,
+          200
+        ],
+        "pre": "3a24ee6c8bc88780531411a1d207590a0be3a528894094066f39947801c33290",
+        "post": "3a24ee6c8bc88780531411a1d207590a0be3a528894094066f39947801c33290",
+        "scope": "Synthetic identity verifier; real token expiry/browser expiry was not exercised."
+      }
+    }
+  ],
+  "seeded": []
+}

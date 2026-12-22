@@ -1,0 +1,160 @@
+{
+  "build": "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+  "origin": "http://127.0.0.1:56642",
+  "environment": "Local PostgreSQL / Express; synthetic identity verifier",
+  "timestamp": "2026-12-22T04:59:08.029Z",
+  "cases": [
+    {
+      "id": "TC-33",
+      "variant": "axe-and-keyboard",
+      "expected": "Measure contrast and keyboard activation across the PA4 application screens.",
+      "status": "Pass",
+      "actual": {
+        "keyboardActivation": [
+          "password toggle",
+          "search",
+          "booking dialog",
+          "owner cancellation dialog",
+          "approval dialog"
+        ],
+        "scope": "Keyboard activation samples and automated WCAG checks; typing through end-to-end sign-in and measuring all focus indicators were not performed.",
+        "outcomes": [
+          {
+            "screen": "S01",
+            "issues": [
+              {
+                "rule": "color-contrast",
+                "nodes": [
+                  "aside > p"
+                ]
+              }
+            ],
+            "needsReview": [
+              "color-contrast"
+            ]
+          },
+          {
+            "screen": "S02",
+            "issues": [
+              {
+                "rule": "color-contrast",
+                "nodes": [
+                  ".profile-avatar",
+                  "article[data-capacity=\"6\"] > .room-card-body > ul > li:nth-child(1) > span",
+                  "article[data-capacity=\"6\"] > .room-card-body > ul > li:nth-child(2) > span",
+                  "article[data-capacity=\"6\"] > .room-card-body > ul > li:nth-child(3) > span",
+                  "article[data-capacity=\"3\"] > .room-card-body > ul > li:nth-child(1) > span",
+                  "article[data-capacity=\"3\"] > .room-card-body > ul > li:nth-child(2) > span",
+                  "article[data-capacity=\"3\"] > .room-card-body > ul > li:nth-child(3) > span",
+                  "article[data-capacity=\"4\"] > .room-card-body > ul > li:nth-child(1) > span",
+                  "article[data-capacity=\"4\"] > .room-card-body > ul > li:nth-child(2) > span",
+                  "article[data-capacity=\"4\"] > .room-card-body > ul > li:nth-child(3) > span"
+                ]
+              }
+            ],
+            "needsReview": [
+              "color-contrast"
+            ]
+          },
+          {
+            "screen": "S03",
+            "issues": [
+              {
+                "rule": "color-contrast",
+                "nodes": [
+                  ".profile-avatar",
+                  "li:nth-child(1) > span > small",
+                  "li:nth-child(2) > span > small",
+                  "li:nth-child(3) > span > small",
+                  "#availabilityDescription",
+                  ".schedule-instruction",
+                  ".schedule-time",
+                  ".schedule-slot-copy > small",
+                  ".schedule-legend > span:nth-child(1)",
+                  ".schedule-legend > span:nth-child(2)",
+                  "span:nth-child(3)",
+                  "#scheduleSelection > div > small"
+                ]
+              }
+            ],
+            "needsReview": [
+              "color-contrast"
+            ]
+          },
+          {
+            "screen": "S04",
+            "issues": [
+              {
+                "rule": "color-contrast",
+                "nodes": [
+                  "form > p"
+                ]
+              }
+            ],
+            "needsReview": []
+          },
+          {
+            "screen": "S05",
+            "issues": [
+              {
+                "rule": "color-contrast",
+                "nodes": [
+                  "small",
+                  ".active > span",
+                  ".pending > span",
+                  ".cancelled > span"
+                ]
+              }
+            ],
+            "needsReview": [
+              "color-contrast"
+            ]
+          },
+          {
+            "screen": "S06",
+            "issues": [],
+            "needsReview": [
+              "color-contrast"
+            ]
+          },
+          {
+            "screen": "S07",
+            "issues": [
+              {
+                "rule": "color-contrast",
+                "nodes": [
+                  "span:nth-child(2) > small",
+                  ".admin-nav-link[href$=\"room-management.html\"] > span",
+                  ".is-selected > td:nth-child(6) > .status-pill.active",
+                  "tr[data-room-row=\"R03\"] > td:nth-child(6) > .status-pill.active",
+                  "tr[data-room-row=\"R04\"] > td:nth-child(6) > .status-pill.active",
+                  "span:nth-child(4) > b"
+                ]
+              }
+            ],
+            "needsReview": [
+              "color-contrast"
+            ]
+          },
+          {
+            "screen": "S08",
+            "issues": [
+              {
+                "rule": "color-contrast",
+                "nodes": [
+                  "a[href=\"availability-maintenance.html\"] > span",
+                  ".maintenance-empty"
+                ]
+              }
+            ],
+            "needsReview": [
+              "color-contrast"
+            ]
+          }
+        ],
+        "screenshot": "TC-33-keyboard-approval.png"
+      }
+    }
+  ],
+  "seeded": []
+}

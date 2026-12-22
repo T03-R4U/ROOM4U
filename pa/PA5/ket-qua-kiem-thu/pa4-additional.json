@@ -1,0 +1,411 @@
+{
+  "build": "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+  "origin": "http://127.0.0.1:56212",
+  "environment": "Local PostgreSQL / Express; synthetic identity verifier",
+  "timestamp": "2026-12-22T04:57:29.670Z",
+  "cases": [
+    {
+      "id": "TC-02",
+      "variant": "local-api",
+      "expected": "Protect reads and commands from missing, invalid, wrong-role and nonowner test identities.",
+      "status": "Pass",
+      "actual": {
+        "observations": [
+          {
+            "label": "missing",
+            "http": 401
+          },
+          {
+            "label": "invalid",
+            "http": 401
+          },
+          {
+            "actor": "S-A",
+            "method": "GET",
+            "route": "/requests/874242a5-7f66-4089-90fd-e94b95aa803d",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "POST",
+            "route": "/requests/874242a5-7f66-4089-90fd-e94b95aa803d/cancel",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "GET",
+            "route": "/admin/requests",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "GET",
+            "route": "/admin/rooms",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "POST",
+            "route": "/admin/requests/874242a5-7f66-4089-90fd-e94b95aa803d/approve",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "PATCH",
+            "route": "/admin/rooms/2494db5e-0bbd-46dc-bd27-fdcafea218bb",
+            "http": 403
+          },
+          {
+            "actor": "S-A",
+            "method": "POST",
+            "route": "/admin/rooms/2494db5e-0bbd-46dc-bd27-fdcafea218bb/suspend",
+            "http": 403
+          },
+          {
+            "actor": "A-A",
+            "method": "POST",
+            "route": "/requests",
+            "http": 403
+          }
+        ],
+        "controls": [
+          200,
+          200
+        ],
+        "pre": "49592ab0ecc33d62928aab3835e0b0e833fc79accee2bf8c29f79af934f73ee3",
+        "post": "49592ab0ecc33d62928aab3835e0b0e833fc79accee2bf8c29f79af934f73ee3",
+        "scope": "Synthetic identity verifier; real token expiry/browser expiry was not exercised."
+      }
+    },
+    {
+      "id": "TC-11",
+      "variant": "base",
+      "expected": "Student sees only own lifecycle records, reasons and ordered events.",
+      "status": "Pass",
+      "actual": {
+        "ownCount": 4,
+        "otherExcluded": true,
+        "reviewed": [
+          {
+            "status": "Pending",
+            "eventCount": 1
+          },
+          {
+            "status": "Approved",
+            "eventCount": 2
+          },
+          {
+            "status": "Rejected",
+            "eventCount": 2
+          },
+          {
+            "status": "Cancelled",
+            "eventCount": 3
+          }
+        ],
+        "screenshots": [
+          "TC-11-rejected.png",
+          "TC-11-cancelled.png"
+        ]
+      }
+    },
+    {
+      "id": "TC-19",
+      "variant": "base",
+      "expected": "Admin cancellation checks dismissal, reason limits and start boundary; retains the other booking.",
+      "status": "Pass",
+      "actual": {
+        "dismissedWithoutChange": true,
+        "onlyReleased": "14:00–15:00",
+        "trials": [
+          {
+            "time": "13:59:59",
+            "reasonLength": 3,
+            "http": 422
+          },
+          {
+            "time": "13:59:59",
+            "reasonLength": 1,
+            "http": 200
+          },
+          {
+            "time": "13:59:59",
+            "reasonLength": 250,
+            "http": 200
+          },
+          {
+            "time": "13:59:59",
+            "reasonLength": 251,
+            "http": 422
+          },
+          {
+            "time": "14:00:00",
+            "reasonLength": 16,
+            "http": 409
+          },
+          {
+            "time": "14:00:01",
+            "reasonLength": 16,
+            "http": 409
+          }
+        ],
+        "screenshot": "TC-19-admin-cancel.png"
+      }
+    },
+    {
+      "id": "TC-26",
+      "variant": "M1",
+      "expected": "Only successful removal releases the target; history and neighbouring commitments remain.",
+      "status": "Pass",
+      "actual": {
+        "variant": "M1",
+        "attempts": [],
+        "retainedIntervals": 2,
+        "screenshot": "TC-26-M1.png"
+      }
+    },
+    {
+      "id": "TC-26",
+      "variant": "M2",
+      "expected": "Only successful removal releases the target; history and neighbouring commitments remain.",
+      "status": "Pass",
+      "actual": {
+        "variant": "M2",
+        "attempts": [],
+        "retainedIntervals": 3,
+        "screenshot": "TC-26-M2.png"
+      }
+    },
+    {
+      "id": "TC-26",
+      "variant": "M3",
+      "expected": "Only successful removal releases the target; history and neighbouring commitments remain.",
+      "status": "Pass",
+      "actual": {
+        "variant": "M3",
+        "attempts": [
+          {
+            "time": "09:59:59",
+            "http": 409
+          }
+        ],
+        "retainedIntervals": 2,
+        "screenshot": "TC-26-M3.png"
+      }
+    },
+    {
+      "id": "TC-26",
+      "variant": "M4",
+      "expected": "Only successful removal releases the target; history and neighbouring commitments remain.",
+      "status": "Pass",
+      "actual": {
+        "variant": "M4",
+        "attempts": [
+          {
+            "time": "10:00:00",
+            "http": 409
+          },
+          {
+            "time": "10:00:01",
+            "http": 409
+          }
+        ],
+        "retainedIntervals": 3,
+        "screenshot": "TC-26-M4.png"
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "C3",
+      "expected": "Resolve the exact reported conflict without a partial booking or maintenance change.",
+      "status": "Pass",
+      "actual": {
+        "variant": "C3",
+        "http": 409,
+        "conflict": "approved_booking",
+        "actions": [
+          "explicit cancellation then maintenance success"
+        ],
+        "feedbackText": "Khoảng bảo trì trùng lịch hiện tại.\n10:00:00 2/7/2030 – 11:00:00 2/7/2030 Xem yêu cầu đã duyệt",
+        "presentedMaintenanceId": null,
+        "screenshot": "TC-25-C3.png"
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "C4",
+      "expected": "Resolve the exact reported conflict without a partial booking or maintenance change.",
+      "status": "Pass",
+      "actual": {
+        "variant": "C4",
+        "http": 409,
+        "conflict": "maintenance_block",
+        "actions": [],
+        "feedbackText": "Khoảng bảo trì trùng lịch hiện tại.\n12:00:00 2/7/2030 – 13:00:00 2/7/2030 Lịch bảo trì",
+        "presentedMaintenanceId": false,
+        "screenshot": "TC-25-C4.png"
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "C5",
+      "expected": "Resolve the exact reported conflict without a partial booking or maintenance change.",
+      "status": "Pass",
+      "actual": {
+        "variant": "C5",
+        "http": 409,
+        "conflict": "approved_booking",
+        "actions": [],
+        "feedbackText": "Khoảng bảo trì trùng lịch hiện tại.\n10:00:00 2/7/2030 – 11:00:00 2/7/2030 Xem yêu cầu đã duyệt",
+        "presentedMaintenanceId": null,
+        "screenshot": "TC-25-C5.png"
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "started",
+      "expected": "Resolve the exact reported conflict without a partial booking or maintenance change.",
+      "status": "Pass",
+      "actual": {
+        "variant": "started",
+        "http": 409,
+        "conflict": "approved_booking",
+        "actions": [
+          "started booking cannot be cancelled"
+        ],
+        "feedbackText": "Khoảng bảo trì trùng lịch hiện tại.\n10:00:00 2/7/2030 – 11:00:00 2/7/2030 Xem yêu cầu đã duyệt",
+        "presentedMaintenanceId": null,
+        "screenshot": "TC-25-started.png"
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "AC17",
+      "expected": "Resolve the exact reported conflict without a partial booking or maintenance change.",
+      "status": "Pass",
+      "actual": {
+        "variant": "AC17",
+        "http": 409,
+        "conflict": "approved_booking",
+        "actions": [
+          "explicit cancellation then maintenance success",
+          "new submission and approval remain blocked"
+        ],
+        "feedbackText": "Khoảng bảo trì trùng lịch hiện tại.\n10:00:00 2/7/2030 – 11:00:00 2/7/2030 Xem yêu cầu đã duyệt",
+        "presentedMaintenanceId": null,
+        "screenshot": "TC-25-AC17.png"
+      }
+    },
+    {
+      "id": "TC-27",
+      "variant": "capacity",
+      "expected": "Stale Student and Admin views cannot bypass committed room changes.",
+      "status": "Pass",
+      "actual": {
+        "variant": "capacity",
+        "staleSubmission": 422,
+        "staleApproval": 409,
+        "screenshot": "TC-27-capacity.png"
+      }
+    },
+    {
+      "id": "TC-27",
+      "variant": "maintenance",
+      "expected": "Stale Student and Admin views cannot bypass committed room changes.",
+      "status": "Pass",
+      "actual": {
+        "variant": "maintenance",
+        "staleSubmission": 409,
+        "staleApproval": 409,
+        "screenshot": "TC-27-maintenance.png"
+      }
+    },
+    {
+      "id": "TC-33",
+      "variant": "axe-and-keyboard",
+      "expected": "Measure contrast and keyboard activation across the PA4 application screens.",
+      "status": "Fail",
+      "actual": "Expected values to be strictly equal:\n\n'password' !== 'text'\n\nScreenshot: TC-33-axe-and-keyboard-failure.png",
+      "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'password' !== 'text'\n\n    at file:///D:/ROOM4U/pa/PA5/ket-qua-kiem-thu/run-pa4-additional.mjs:386:14\n    at async file:///D:/ROOM4U/pa/PA5/ket-qua-kiem-thu/run-pa4-additional.mjs:40:16\n    at async run (file:///D:/ROOM4U/pa/PA5/ket-qua-kiem-thu/run-pa4-local.mjs:93:21)\n    at async browserCase (file:///D:/ROOM4U/pa/PA5/ket-qua-kiem-thu/run-pa4-additional.mjs:38:5)\n    at async runAdditional (file:///D:/ROOM4U/pa/PA5/ket-qua-kiem-thu/run-pa4-additional.mjs:364:5)\n    at async file:///D:/ROOM4U/pa/PA5/ket-qua-kiem-thu/run-pa4-local.mjs:372:5"
+    },
+    {
+      "id": "TC-38",
+      "variant": "base",
+      "expected": "Vietnamese labels and correct ICT conversion on core Student and Admin pages.",
+      "status": "Pass",
+      "actual": {
+        "sampledScreens": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08"
+        ],
+        "utc": "2030-07-02T17:00:00Z",
+        "ict": "2030-07-03 00:00",
+        "scope": "Sampled screen headings, detail date/time and one UTC midnight conversion.",
+        "screenshot": "TC-38-midnight.png"
+      }
+    },
+    {
+      "id": "TC-39",
+      "variant": "local-matrix",
+      "expected": "Corrective feedback preserves form values and DB state across negative input scenarios.",
+      "status": "Pass",
+      "actual": {
+        "results": [
+          {
+            "id": "TC-08",
+            "field": "end",
+            "feedback": "Thời gian kết thúc không được vượt quá 20:00."
+          },
+          {
+            "id": "TC-09",
+            "field": "participants",
+            "feedback": "Số người phải từ 1 đến 6."
+          },
+          {
+            "id": "TC-15",
+            "variant": "A2-api",
+            "http": 409,
+            "code": "STALE_STATE"
+          },
+          {
+            "id": "TC-15",
+            "variant": "A3",
+            "http": 409,
+            "code": "ROOM_SUSPENDED"
+          },
+          {
+            "id": "TC-15",
+            "variant": "A5",
+            "http": 409,
+            "code": "BOOKING_INELIGIBLE"
+          },
+          {
+            "id": "TC-15",
+            "variant": "A6",
+            "http": 409,
+            "code": "SCHEDULE_CONFLICT"
+          },
+          {
+            "id": "TC-15",
+            "variant": "A7",
+            "http": 409,
+            "code": "SCHEDULE_CONFLICT"
+          }
+        ],
+        "screenshots": [
+          "TC-39-end.png",
+          "TC-39-participants.png",
+          "TC-39-duplicate.png"
+        ],
+        "scope": "Representative field feedback, duplicate room code and approval rules; uses the separately recorded TC-07/08/09/18/19/20/24/29/42 results for additional controls."
+      }
+    }
+  ],
+  "seeded": []
+}

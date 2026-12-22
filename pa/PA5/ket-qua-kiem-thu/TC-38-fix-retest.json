@@ -1,0 +1,160 @@
+﻿{
+    "build":  "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+    "origin":  "http://127.0.0.1:58522",
+    "environment":  "Local PostgreSQL / Express; synthetic identity verifier",
+    "timestamp":  "2026-12-22T06:01:37.552Z",
+    "cases":  [
+                  {
+                      "id":  "TC-38",
+                      "variant":  "base",
+                      "expected":  "Vietnamese labels and correct ICT conversion on core Student and Admin pages.",
+                      "status":  "Pass",
+                      "actual":  {
+                                     "sampledScreens":  [
+                                                            "S01",
+                                                            "S02",
+                                                            "S03",
+                                                            "S04",
+                                                            "S05",
+                                                            "S06",
+                                                            "S07",
+                                                            "S08"
+                                                        ],
+                                     "inventory":  [
+                                                       {
+                                                           "screen":  "S01",
+                                                           "labels":  [
+                                                                          "Email",
+                                                                          "Mật khẩu",
+                                                                          "Đăng nhập\n⟶"
+                                                                      ]
+                                                       },
+                                                       {
+                                                           "screen":  "S02",
+                                                           "labels":  [
+                                                                          "Tìm phòng học nhóm",
+                                                                          "Ngày sử dụng",
+                                                                          "Số người",
+                                                                          "Tìm phòng",
+                                                                          "Lịch",
+                                                                          "2–4 người",
+                                                                          "5–8 người",
+                                                                          "9–12 người",
+                                                                          "Trên 12 người",
+                                                                          "Bảng trắng",
+                                                                          "Màn hình",
+                                                                          "Ổ cắm điện",
+                                                                          "Điều hòa",
+                                                                          "Wi-Fi",
+                                                                          "Danh sách phòng",
+                                                                          "Phòng học nhóm R02",
+                                                                          "Xem lịch phòng",
+                                                                          "Phòng học nhóm R03",
+                                                                          "Phòng học nhóm R04"
+                                                                      ]
+                                                       },
+                                                       {
+                                                           "screen":  "S03",
+                                                           "labels":  [
+                                                                          "Lịch trống phòng R02",
+                                                                          "Phòng học nhóm R02",
+                                                                          "Mô tả",
+                                                                          "Ngày sử dụng",
+                                                                          "Lịch sử dụng trong ngày",
+                                                                          "08:00 – 20:00\nTrống\nChọn"
+                                                                      ]
+                                                       },
+                                                       {
+                                                           "screen":  "S04",
+                                                           "labels":  [
+                                                                          "Chi tiết yêu cầu",
+                                                                          "Phòng học nhóm R02",
+                                                                          "Thời gian sử dụng",
+                                                                          "Số người đặt",
+                                                                          "Mục đích sử dụng",
+                                                                          "Môn học liên quan",
+                                                                          "Mô tả chi tiết",
+                                                                          "Thông tin người gửi",
+                                                                          "Hủy yêu cầu"
+                                                                      ]
+                                                       },
+                                                       {
+                                                           "screen":  "S05",
+                                                           "labels":  [
+                                                                          "Quản lý yêu cầu đặt phòng",
+                                                                          "Chờ duyệt\n1",
+                                                                          "Đã duyệt\n0",
+                                                                          "Đã từ chối\n0",
+                                                                          "Đã hủy\n0",
+                                                                          "Tất cả ngày\nHôm nay\nNgày sắp tới",
+                                                                          "Mã yêu cầu",
+                                                                          "Phòng",
+                                                                          "Thời gian sử dụng",
+                                                                          "Số người",
+                                                                          "Thời gian gửi",
+                                                                          "Thao tác",
+                                                                          "Xem chi tiết"
+                                                                      ]
+                                                       },
+                                                       {
+                                                           "screen":  "S06",
+                                                           "labels":  [
+                                                                          "Chi tiết yêu cầu",
+                                                                          "Thông tin yêu cầu",
+                                                                          "Thông tin người yêu cầu",
+                                                                          "Lịch sử xử lý",
+                                                                          "Thông tin phòng",
+                                                                          "Phòng học nhóm R02",
+                                                                          "Lịch phòng trong ngày\n02/07/2030",
+                                                                          "Xử lý yêu cầu",
+                                                                          "✓\nDuyệt yêu cầu",
+                                                                          "×\nTừ chối"
+                                                                      ]
+                                                       },
+                                                       {
+                                                           "screen":  "S07",
+                                                           "labels":  [
+                                                                          "Quản lý phòng",
+                                                                          "Tất cả tầng\nTầng 1\nTầng 2\nTầng 3",
+                                                                          "Tất cả trạng thái\nĐang hoạt động\nĐang bảo trì\nTạm ngưng",
+                                                                          "＋ Thêm phòng",
+                                                                          "Mã phòng",
+                                                                          "Tên phòng",
+                                                                          "Tầng",
+                                                                          "Sức chứa",
+                                                                          "Thiết bị",
+                                                                          "Trạng thái",
+                                                                          "Thao tác",
+                                                                          "Chi tiết",
+                                                                          "Chi tiết phòng R02",
+                                                                          "×",
+                                                                          "Mô tả",
+                                                                          "Chỉnh sửa",
+                                                                          "Tạm ngưng"
+                                                                      ]
+                                                       },
+                                                       {
+                                                           "screen":  "S08",
+                                                           "labels":  [
+                                                                          "Khả dụng \u0026 bảo trì",
+                                                                          "Lịch sử sử dụng phòng",
+                                                                          "Lịch bảo trì",
+                                                                          "Danh sách lịch bảo trì",
+                                                                          "＋ Tạo lịch bảo trì",
+                                                                          "▤\nTất cả phòng",
+                                                                          "Tất cả trạng thái\nSắp diễn ra\nĐang bảo trì\nĐã kết thúc\nĐã gỡ"
+                                                                      ]
+                                                       }
+                                                   ],
+                                     "utc":  "2030-07-02T17:00:00Z",
+                                     "ict":  "2030-07-03 00:00",
+                                     "scope":  "Rendered visible Vietnamese labels, headings, controls and status text inventoried on S01–S08; detail date/time and midnight conversion verified.",
+                                     "screenshot":  "TC-38-midnight.png"
+                                 }
+                  }
+              ],
+    "seeded":  [
+
+               ],
+    "testedSource":  "origin/main with local TC-38 HTML patch"
+}

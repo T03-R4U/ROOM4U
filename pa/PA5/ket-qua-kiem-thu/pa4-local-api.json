@@ -1,0 +1,3084 @@
+{
+  "build": "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+  "origin": "http://127.0.0.1:59214",
+  "environment": "Local PostgreSQL / Express; synthetic identity verifier",
+  "timestamp": "2026-12-22T03:36:31.953Z",
+  "cases": [
+    {
+      "id": "TC-07",
+      "variant": "base",
+      "expected": "Replay of the same key returns its original request and emits one creation event per owner.",
+      "status": "Pass",
+      "actual": [
+        {
+          "mode": "lost-response",
+          "http": [
+            201,
+            200
+          ]
+        },
+        {
+          "mode": "after-start",
+          "http": [
+            201,
+            200
+          ]
+        },
+        {
+          "mode": "changed-size",
+          "http": [
+            201,
+            409
+          ]
+        },
+        {
+          "mode": "concurrent",
+          "http": [
+            201,
+            200
+          ]
+        },
+        {
+          "mode": "second-owner",
+          "http": [
+            201,
+            201
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TC-08",
+      "variant": "api",
+      "expected": "All opening, closing, half-hour grid and lead-time PA4 boundaries match expected responses.",
+      "status": "Pass",
+      "actual": [
+        {
+          "start": "2030-07-02T08:00:00+07:00",
+          "durationMinutes": 30,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "start": "2030-07-02T19:00:00+07:00",
+          "durationMinutes": 60,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "start": "2030-07-02T07:30:00+07:00",
+          "durationMinutes": 30,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "start": "2030-07-02T19:30:00+07:00",
+          "durationMinutes": 60,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "start": "2030-07-02T23:30:00+07:00",
+          "durationMinutes": 60,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "start": "2030-07-02T14:00:00+07:00",
+          "durationMinutes": 30,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "start": "2030-07-02T14:30:00+07:00",
+          "durationMinutes": 30,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "start": "2030-07-02T14:15:00+07:00",
+          "durationMinutes": 30,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "start": "2030-07-02T14:00:01+07:00",
+          "durationMinutes": 30,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "clock": "2030-07-02T13:59:59+07:00",
+          "durationMinutes": 30,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "clock": "2030-07-02T14:00:00+07:00",
+          "durationMinutes": 30,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "clock": "2030-07-02T14:00:01+07:00",
+          "durationMinutes": 30,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "clock": "2030-07-01T08:00:00+07:00",
+          "start": "2030-07-08T08:00:00+07:00",
+          "durationMinutes": 30,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "clock": "2030-07-01T08:00:01+07:00",
+          "start": "2030-07-08T08:00:00+07:00",
+          "durationMinutes": 30,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "clock": "2030-07-01T07:59:59+07:00",
+          "start": "2030-07-08T08:00:00+07:00",
+          "durationMinutes": 30,
+          "expected": 422,
+          "http": 422
+        }
+      ]
+    },
+    {
+      "id": "TC-09",
+      "variant": "api",
+      "expected": "Only supported durations and group sizes within capacity are accepted.",
+      "status": "Pass",
+      "actual": [
+        {
+          "durationMinutes": 29,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": 30,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "durationMinutes": 31,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": 45,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": 59,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": 60,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "durationMinutes": 61,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": 89,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": 90,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "durationMinutes": 91,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": 119,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": 120,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "durationMinutes": 121,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": null,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "durationMinutes": "abc",
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "groupSize": 0,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "groupSize": 1,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "groupSize": 2,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "groupSize": 4,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "groupSize": 5,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "groupSize": 6,
+          "expected": 201,
+          "http": 201
+        },
+        {
+          "groupSize": 7,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "groupSize": 1.5,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "groupSize": null,
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "groupSize": "abc",
+          "expected": 422,
+          "http": 422
+        },
+        {
+          "expected": 422,
+          "http": 422
+        }
+      ]
+    },
+    {
+      "id": "TC-15",
+      "variant": "A2-api",
+      "expected": "Approving an Approved request returns 409 and leaves the snapshot unchanged.",
+      "status": "Pass",
+      "actual": {
+        "pre": "c130101158b8c0f58afeb5fc97de0f51b7fd103b1f3099364e220583b1d86d20",
+        "post": "c130101158b8c0f58afeb5fc97de0f51b7fd103b1f3099364e220583b1d86d20",
+        "http": 409
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A4b",
+      "expected": "A booking a second outside the seven-day limit remains Pending after 409.",
+      "status": "Pass",
+      "actual": {
+        "pre": "8cccc42931c0102c0bd9db23027e25d06f5a54cfcbb48db6c95d89d9fa21d5ab",
+        "post": "8cccc42931c0102c0bd9db23027e25d06f5a54cfcbb48db6c95d89d9fa21d5ab",
+        "http": 409,
+        "code": "BOOKING_INELIGIBLE",
+        "clock": {
+          "utc": "2030-07-01T00:59:59Z",
+          "spec": "T0-1s",
+          "local": "2030-07-01 07:59:59",
+          "otherClocksForThisCase": []
+        }
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A3",
+      "expected": "An ineligible approval returns HTTP 409 and leaves the fixture snapshot unchanged.",
+      "status": "Pass",
+      "actual": {
+        "pre": "09ab37e59981a8012e3880d1993c14b0362a5867fef3dd39c80df7856336f842",
+        "post": "09ab37e59981a8012e3880d1993c14b0362a5867fef3dd39c80df7856336f842",
+        "http": 409,
+        "code": "ROOM_SUSPENDED"
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A4",
+      "expected": "An ineligible approval returns HTTP 409 and leaves the fixture snapshot unchanged.",
+      "status": "Pass",
+      "actual": {
+        "pre": "9e627da1862552d6d4c997b3bbb7228cc7a52b87b684e58d072077bb12dce78d",
+        "post": "9e627da1862552d6d4c997b3bbb7228cc7a52b87b684e58d072077bb12dce78d",
+        "http": 409,
+        "code": "STALE_STATE"
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A5",
+      "expected": "An ineligible approval returns HTTP 409 and leaves the fixture snapshot unchanged.",
+      "status": "Pass",
+      "actual": {
+        "pre": "9fa170aa79a81a1371d3d04feb9b01ad1cb8d13a8bc3fe62230d02d976783634",
+        "post": "9fa170aa79a81a1371d3d04feb9b01ad1cb8d13a8bc3fe62230d02d976783634",
+        "http": 409,
+        "code": "BOOKING_INELIGIBLE"
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A6",
+      "expected": "An ineligible approval returns HTTP 409 and leaves the fixture snapshot unchanged.",
+      "status": "Pass",
+      "actual": {
+        "pre": "1b400844bd2158e6c34ece30fff01269d7fa47f1459cb59e3e08b6f4d1c2e8b0",
+        "post": "1b400844bd2158e6c34ece30fff01269d7fa47f1459cb59e3e08b6f4d1c2e8b0",
+        "http": 409,
+        "code": "SCHEDULE_CONFLICT"
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A7",
+      "expected": "An ineligible approval returns HTTP 409 and leaves the fixture snapshot unchanged.",
+      "status": "Pass",
+      "actual": {
+        "pre": "b6f4564d0fa6f5935b7551e7925be42cd364ac8585b78bb3b6ff57c7f0edc747",
+        "post": "b6f4564d0fa6f5935b7551e7925be42cd364ac8585b78bb3b6ff57c7f0edc747",
+        "http": 409,
+        "code": "SCHEDULE_CONFLICT"
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A8",
+      "expected": "The pure eligibility policy rejects an otherwise valid booking lasting 45 minutes.",
+      "status": "Pass",
+      "actual": {
+        "rejectedDuration": 45,
+        "field": "durationMinutes",
+        "acceptedControl": 60
+      }
+    },
+    {
+      "id": "TC-04",
+      "variant": "api",
+      "expected": "Room search applies date, capacity and equipment, and rejects a fractional group size.",
+      "status": "Pass",
+      "actual": {
+        "dates": [
+          {
+            "date": "2030-07-02",
+            "codes": [
+              "R02"
+            ]
+          },
+          {
+            "date": "2030-07-03",
+            "codes": [
+              "R02"
+            ]
+          }
+        ],
+        "fractionalHttp": 422
+      }
+    },
+    {
+      "id": "TC-23",
+      "variant": "api",
+      "expected": "Suspend and resume toggle intake while retaining prior commitments.",
+      "status": "Pass",
+      "actual": {
+        "retainedIntervals": 2,
+        "approvedIntervals": 3,
+        "finalState": "active"
+      }
+    },
+    {
+      "id": "TC-21",
+      "variant": "api",
+      "expected": "Room edits preserve identity, linked sessions and the image; invalid edits leave the snapshot unchanged.",
+      "status": "Pass",
+      "actual": [
+        {
+          "fields": {
+            "capacity": 3
+          },
+          "http": 409
+        },
+        {
+          "fields": {
+            "capacity": 4
+          },
+          "http": 200
+        },
+        {
+          "fields": {
+            "capacity": 5
+          },
+          "http": 200
+        },
+        {
+          "fields": {
+            "code": " r03 "
+          },
+          "http": 409
+        },
+        {
+          "fields": {
+            "equipmentCodes": [
+              "INVALID_EQUIPMENT"
+            ]
+          },
+          "http": 422
+        },
+        {
+          "fields": {
+            "name": "Study Room East",
+            "equipmentCodes": [
+              "WHITEBOARD",
+              "WIFI"
+            ]
+          },
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "TC-29",
+      "variant": "approved",
+      "expected": "Prohibited roles and transitions preserve booking state and history.",
+      "status": "Pass",
+      "actual": {
+        "pre": "42d85f6b1a4ac5307d31e09585f18c4470c99a7aefd2c1b28709796bec64b8d0",
+        "post": "42d85f6b1a4ac5307d31e09585f18c4470c99a7aefd2c1b28709796bec64b8d0",
+        "adminSubmission": 403,
+        "transition": 409
+      }
+    },
+    {
+      "id": "TC-29",
+      "variant": "rejected",
+      "expected": "Prohibited roles and transitions preserve booking state and history.",
+      "status": "Pass",
+      "actual": {
+        "pre": "e6ba2c4b2d0db06dce6171ce302a4f863b1f11ac6066dacafe0773f3db1fc5aa",
+        "post": "e6ba2c4b2d0db06dce6171ce302a4f863b1f11ac6066dacafe0773f3db1fc5aa",
+        "adminSubmission": 403,
+        "transition": 409
+      }
+    },
+    {
+      "id": "TC-29",
+      "variant": "cancelled",
+      "expected": "Prohibited roles and transitions preserve booking state and history.",
+      "status": "Pass",
+      "actual": {
+        "pre": "e6891d1b5bd5b1cfd2a192cb795ff1cc3870d4dfb8d1c501cba510ea54d0c59e",
+        "post": "e6891d1b5bd5b1cfd2a192cb795ff1cc3870d4dfb8d1c501cba510ea54d0c59e",
+        "adminSubmission": 403,
+        "transition": 409
+      }
+    },
+    {
+      "id": "TC-12",
+      "variant": "pending",
+      "expected": "Owner cancellation is allowed before start for Pending/Approved only.",
+      "status": "Pass",
+      "actual": [
+        {
+          "actor": "S-A",
+          "time": "13:59:59",
+          "http": 200
+        },
+        {
+          "actor": "S-A",
+          "time": "14:00:00",
+          "http": 409
+        },
+        {
+          "actor": "S-A",
+          "time": "14:00:01",
+          "http": 409
+        }
+      ]
+    },
+    {
+      "id": "TC-12",
+      "variant": "approved",
+      "expected": "Owner cancellation is allowed before start for Pending/Approved only.",
+      "status": "Pass",
+      "actual": [
+        {
+          "actor": "S-A",
+          "time": "13:59:59",
+          "http": 200
+        },
+        {
+          "actor": "S-A",
+          "time": "14:00:00",
+          "http": 409
+        },
+        {
+          "actor": "S-A",
+          "time": "14:00:01",
+          "http": 409
+        },
+        {
+          "actor": "S-B",
+          "time": "13:59:59",
+          "http": 403
+        }
+      ]
+    },
+    {
+      "id": "TC-12",
+      "variant": "cancelled",
+      "expected": "Owner cancellation is allowed before start for Pending/Approved only.",
+      "status": "Pass",
+      "actual": [
+        {
+          "actor": "S-A",
+          "time": "13:59:59",
+          "http": 409
+        }
+      ]
+    },
+    {
+      "id": "TC-12",
+      "variant": "rejected",
+      "expected": "Owner cancellation is allowed before start for Pending/Approved only.",
+      "status": "Pass",
+      "actual": [
+        {
+          "actor": "S-A",
+          "time": "13:59:59",
+          "http": 409
+        }
+      ]
+    },
+    {
+      "id": "TC-18",
+      "variant": "pending",
+      "expected": "Rejection validates the trimmed reason and processes late Pending only.",
+      "status": "Pass",
+      "actual": [
+        {
+          "length": 3,
+          "time": "13:59:59",
+          "http": 422
+        },
+        {
+          "length": 1,
+          "time": "13:59:59",
+          "http": 200
+        },
+        {
+          "length": 249,
+          "time": "13:59:59",
+          "http": 200
+        },
+        {
+          "length": 250,
+          "time": "13:59:59",
+          "http": 200
+        },
+        {
+          "length": 251,
+          "time": "13:59:59",
+          "http": 422
+        },
+        {
+          "length": 1,
+          "time": "14:00:01",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "TC-18",
+      "variant": "approved",
+      "expected": "Rejection validates the trimmed reason and processes late Pending only.",
+      "status": "Pass",
+      "actual": [
+        {
+          "length": 1,
+          "time": "13:59:59",
+          "http": 409
+        }
+      ]
+    },
+    {
+      "id": "TC-42",
+      "variant": "base",
+      "expected": "Adjacent intervals and a different room can be approved; true overlap cannot.",
+      "status": "Pass",
+      "actual": [
+        {
+          "code": "R02",
+          "time": "08:30",
+          "durationMinutes": 30,
+          "http": 201,
+          "approved": true
+        },
+        {
+          "code": "R02",
+          "time": "10:00",
+          "durationMinutes": 30,
+          "http": 201,
+          "approved": true
+        },
+        {
+          "code": "R02",
+          "time": "09:30",
+          "durationMinutes": 60,
+          "http": 409,
+          "approved": false
+        },
+        {
+          "code": "R03",
+          "time": "09:30",
+          "durationMinutes": 60,
+          "http": 201,
+          "approved": true
+        }
+      ]
+    },
+    {
+      "id": "TC-31",
+      "variant": "base",
+      "expected": "Owner and Administrator retrieve ordered, immutable booking history after room edits.",
+      "status": "Pass",
+      "actual": {
+        "first": [
+          {
+            "actor_id": "53717dfb-e161-4522-9005-980e05098a26",
+            "occurred_at": "2030-07-01T01:00:00.000Z",
+            "previous_status": null,
+            "new_status": "Pending",
+            "reason": null
+          },
+          {
+            "actor_id": "8754abc7-9f07-4d8d-805b-c2f301f801d5",
+            "occurred_at": "2030-07-01T01:00:00.000Z",
+            "previous_status": "Pending",
+            "new_status": "Approved",
+            "reason": null
+          },
+          {
+            "actor_id": "53717dfb-e161-4522-9005-980e05098a26",
+            "occurred_at": "2030-07-01T01:00:00.000Z",
+            "previous_status": "Approved",
+            "new_status": "Cancelled",
+            "reason": null
+          }
+        ],
+        "second": [
+          {
+            "actor_id": "53717dfb-e161-4522-9005-980e05098a26",
+            "occurred_at": "2030-07-01T01:00:00.000Z",
+            "previous_status": null,
+            "new_status": "Pending",
+            "reason": null
+          },
+          {
+            "actor_id": "8754abc7-9f07-4d8d-805b-c2f301f801d5",
+            "occurred_at": "2030-07-01T01:00:00.000Z",
+            "previous_status": "Pending",
+            "new_status": "Rejected",
+            "reason": "PA4 regression"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-24",
+      "variant": "base",
+      "expected": "Maintenance validates cross-day intervals and trimmed reason limits.",
+      "status": "Pass",
+      "actual": [
+        {
+          "label": "cross-day",
+          "http": 201
+        },
+        {
+          "label": "equal",
+          "http": 422
+        },
+        {
+          "label": "reversed",
+          "http": 422
+        },
+        {
+          "label": "reason-0",
+          "http": 422
+        },
+        {
+          "label": "reason-1",
+          "http": 201
+        },
+        {
+          "label": "reason-249",
+          "http": 201
+        },
+        {
+          "label": "reason-250",
+          "http": 201
+        },
+        {
+          "label": "reason-251",
+          "http": 422
+        }
+      ]
+    },
+    {
+      "id": "TC-10",
+      "variant": "api",
+      "expected": "Stored purpose codes, optional note and note length match the API contract.",
+      "status": "Pass",
+      "actual": [
+        {
+          "purpose": "GROUP_STUDY",
+          "noteLength": null,
+          "http": 201
+        },
+        {
+          "purpose": "PROJECT_DISCUSSION",
+          "noteLength": null,
+          "http": 201
+        },
+        {
+          "purpose": "ASSIGNMENT_WORK",
+          "noteLength": null,
+          "http": 201
+        },
+        {
+          "purpose": "ACADEMIC_RESEARCH",
+          "noteLength": null,
+          "http": 201
+        },
+        {
+          "purpose": "OTHER",
+          "noteLength": null,
+          "http": 201
+        },
+        {
+          "purpose": "(missing)",
+          "noteLength": null,
+          "http": 422
+        },
+        {
+          "purpose": "UNLISTED",
+          "noteLength": null,
+          "http": 422
+        },
+        {
+          "purpose": "OTHER",
+          "noteLength": 0,
+          "http": 201
+        },
+        {
+          "purpose": "OTHER",
+          "noteLength": 1,
+          "http": 201
+        },
+        {
+          "purpose": "OTHER",
+          "noteLength": 249,
+          "http": 201
+        },
+        {
+          "purpose": "OTHER",
+          "noteLength": 250,
+          "http": 201
+        },
+        {
+          "purpose": "OTHER",
+          "noteLength": 251,
+          "http": 422
+        }
+      ]
+    },
+    {
+      "id": "TC-20",
+      "variant": "api",
+      "expected": "Room creation persists bounded fields and equipment, while invalid inputs leave no partial records.",
+      "status": "Pass",
+      "actual": [
+        {
+          "fields": {
+            "capacity": 0
+          },
+          "http": 422
+        },
+        {
+          "fields": {
+            "capacity": 1
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "capacity": 2
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "capacity": 49
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "capacity": 50
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "capacity": 51
+          },
+          "http": 422
+        },
+        {
+          "fields": {
+            "capacity": 1.5
+          },
+          "http": 422
+        },
+        {
+          "fields": {
+            "capacity": "abc"
+          },
+          "http": 422
+        },
+        {
+          "fields": {
+            "name": "  "
+          },
+          "http": 422
+        },
+        {
+          "fields": {
+            "name": " X "
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "name": " XX "
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "name": " XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX "
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "name": " XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX "
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "name": " XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX "
+          },
+          "http": 422
+        },
+        {
+          "fields": {
+            "code": " r02 "
+          },
+          "http": 409
+        },
+        {
+          "fields": {
+            "equipmentCodes": []
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "equipmentCodes": [
+              "WIFI",
+              "WHITEBOARD"
+            ]
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "equipmentCodes": [
+              "UNKNOWN"
+            ]
+          },
+          "http": 422
+        },
+        {
+          "fields": {
+            "photoRef": "fixture-r02.jpg",
+            "description": "Room test"
+          },
+          "http": 201
+        },
+        {
+          "fields": {
+            "photoRef": "unknown.jpg"
+          },
+          "http": 422
+        }
+      ]
+    },
+    {
+      "id": "TC-28",
+      "variant": "base",
+      "expected": "Room statuses and global counts honor maintenance boundaries; photo updates preserve or clear as requested.",
+      "status": "Pass",
+      "actual": [
+        {
+          "time": "09:59:59",
+          "summary": {
+            "total": 3,
+            "active": 2,
+            "suspended": 1,
+            "underMaintenance": 0
+          },
+          "filtered": 0
+        },
+        {
+          "time": "10:00:00",
+          "summary": {
+            "total": 3,
+            "active": 1,
+            "suspended": 1,
+            "underMaintenance": 1
+          },
+          "filtered": 1
+        },
+        {
+          "time": "11:00:00",
+          "summary": {
+            "total": 3,
+            "active": 2,
+            "suspended": 1,
+            "underMaintenance": 0
+          },
+          "filtered": 0
+        }
+      ]
+    },
+    {
+      "id": "TC-16",
+      "variant": "base",
+      "expected": "100 concurrent trials with exactly one approval, one occupancy and no loser event.",
+      "status": "Pass",
+      "actual": {
+        "valid": 100,
+        "trials": [
+          {
+            "trial": 1,
+            "pre": "a8d8db7b80cb1b3270421f9ef8bc47d6a78b62a803519120a54c487536a87ed6",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 2,
+            "pre": "5c12da73c9c957f4745df26b3dfdc8a44b139ffb946a886264ba7b6fbe23156e",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 3,
+            "pre": "adab212dfd17ea6ee820875dc6508c6cb057735f5cb30d9145d1afd550f4302e",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 4,
+            "pre": "9f12258103f1a6f0ba24f464d13b15e78c282037e842700253631b126d8010f7",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 5,
+            "pre": "74cf29f3d6594dcccdcbe91b3a0959fc2f64b77520dd019653da868e0ed5ee12",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 6,
+            "pre": "eb2029a2c9daa6d952ecd1b939c36656431ec3dfdbd0f07af3b9fc654095ccc1",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 7,
+            "pre": "e250c2991234c48c310170c1b6f632d54e48ac62640007cfd03eb817b96dabf9",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 8,
+            "pre": "af99d2ecd2d30a3d0791d597711b5c0f7b5776af71c08947f085574807d2cf76",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 9,
+            "pre": "a50f6850c4290da314a0f7a6355953c0a11bca90413cc6b0b99fd530d1c91129",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 10,
+            "pre": "39c4c2fe5365512e418d15625202e5013653dc8f7c1fdf60d2cb073ef8f33321",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 11,
+            "pre": "07d6eb928f9d662238ded275d92fdc4974d9fa3aa730fbd001c2ab3a902f7ad8",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 12,
+            "pre": "63bb19f0ba32b6710697d5cf32373a270dbb72ae0c2787e44ec54efc2b165d4e",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 13,
+            "pre": "8cd649e15b03f38349e73df151ab6c3ae4f07272910445e2e2bbb1cd049cf1d1",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 14,
+            "pre": "d49dca9aba1081b6aeff415f4541fdbefc3c6f6d004f0b17d522bb82961abbd8",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 15,
+            "pre": "00bbfba2a2d2d35a79652a842099c86f9902ccdb60a7db30a6a3bbb8568dd19a",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 16,
+            "pre": "b8e6f1a7ea19909ad7972bde9022677f874ea5511375f54393241f8019dcccd8",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 17,
+            "pre": "69db904457060a21d3a5165b09c4b2d70fbed4f973dd178ccf2c105ee93706f3",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 18,
+            "pre": "9588c94907472858c48008bfa4b89f45b50575daaeb7b5f36a00ecabee3d6e50",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 19,
+            "pre": "b4485e24dce6329d2523114db92fb25c1e33d9109171cab16969b725cceb7494",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 20,
+            "pre": "8b09e53833171dfae5db22bfa106928000564d815c5cd4c4996ff04d4a2b2837",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 21,
+            "pre": "27845340e4ce35f2f55402aca51fd26ddae79c4fdd246a0c0b23fc9bf79403f1",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 22,
+            "pre": "2b47866edc6ec37663c61b628149babd2cceaa9b2ca0df0cbfdd02e8aa0a770a",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 23,
+            "pre": "c3ad8f4b3b275adc05cd96fcfc9cbcfe0d12f8423d9fc606b826ece2844b84c6",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 24,
+            "pre": "6d7509f37d438967843dde1649896c4279f5f6d95196da11a87c93309a3bc9be",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 25,
+            "pre": "bb9b58ea5d0aa38f9c9d724f353b8fb8a7664babe96784fd074e89f515305511",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 26,
+            "pre": "4a6a796fec47c7574ddaffd61376a42cc4787e96f3e108115051de5d6296e2ae",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 27,
+            "pre": "64c9645ed85cb286176d504e6a2423a9980f61027b18bed4ed39d8a0a9fcb0cf",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 28,
+            "pre": "ceb73a33b08b4efe0ffc0916236d8cb7a14ff4dc196667fbbe6684482acab757",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 29,
+            "pre": "5ecd9466db1b6638f616e9480d0880b61d0d9019c3851a974e27838386e3746d",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 30,
+            "pre": "6f558df0f14e3d9a3deefff9a659f7f38255194bd8a179cba3e76ce32b5a5743",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 31,
+            "pre": "9e7a434b364e77360f5ecebff34b5454d56bd7563d42711086f13a1ced59fc06",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 32,
+            "pre": "e6333fa9dc8e436023504dadc4d5a572ab9af6adb10eb35ba180d20d0bc276ad",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 33,
+            "pre": "8c75cc02dfd708e2a55f8cba67dbc9e67c673479ca7bdb6a2f0c2e527294c709",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 34,
+            "pre": "a8dc9cde90c434f2af46859e920ea7cc86d7dd4430abc44d7f3b271f067675b9",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 35,
+            "pre": "cd1ac9039fb9c3ccc947348617e5220f16f9ba74b04ff3ab3dae9ee984727de8",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 36,
+            "pre": "80224197901f751ef5c65c55eb9d928037bc4fbef90a6a597876b744ddf9cc9e",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 37,
+            "pre": "469f8117895ee65ff4d4f8a398b46d3d6139a170a27da8a6505e575fcefd111f",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 38,
+            "pre": "c5437dd7d9a5f166b692a80b07fd5905dfe4bbb7636001aba85dbf1b55b82b69",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 39,
+            "pre": "35a4241d14def0f5b4e78268d518355ae65f8a7410a3a83346ad81b602f67b2b",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 40,
+            "pre": "753492e58467e043451a00795c9410759565b246943b481e15c34f284f63c79e",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 41,
+            "pre": "0688085fb245d05693b74aa1f9c37d125c7b5ca47d3ad646f6a0e7d3ed64f07b",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 42,
+            "pre": "0902ec7f7a35dd4a9b84866c5073990161a9901454658f7d9e6764a3109fe914",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 43,
+            "pre": "a294aa0d77e965eb4ac53118c35b0a51cda9c6a2c098555d33f6a1172c08bfd7",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 44,
+            "pre": "139f924cff65200e962068278b79506d1d008485e2d151bf19f19108458808a3",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 45,
+            "pre": "c0060c1107951ebb3401627c0c9552d58dfe8b328eb3a95fedf787b3c53bc888",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 46,
+            "pre": "6b9c1b4901ccfb8e42e796938d24d50cc194b2aa23da2d98ec03b3ccc1da6c50",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 47,
+            "pre": "15e313512572345681c9f2a5becb8776c8e299379f4c3e0f13a92fe7ce2649db",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 48,
+            "pre": "4322b5a0de2dbf023ede4f66683634843f5092c2a86d3ea55a60884273e0bf9b",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 49,
+            "pre": "aeeb9bc7b0b81d1361e09117ece782e7d95849427789bb093364ca2007c9e25f",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 50,
+            "pre": "23c2349b53b32dc3df9b72f29a5fd3cd7dc2d37395810df0da9b9971c4ef699b",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 51,
+            "pre": "3d824b976a399ff70189c04bd9a9d3708c91da334796b4c6a75ef594bda83f85",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 52,
+            "pre": "6575f0fe3e33f3e195dd5863566fcb81dd2e13ec2664731ae169f16c42414022",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 53,
+            "pre": "75dd333e3a3a0ae177b47e9c170b237e46572fff26166e70209aae8b7e05fe28",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 54,
+            "pre": "f53388207e3529b980019922b54f8050e6c3545a589d9cd42efe2f9303654345",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 55,
+            "pre": "bccafd155009fab3fc21de4ce594d8ed067ec2a6fac11302e948243a34c301b9",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 56,
+            "pre": "8be0c3ac188918fcf0ec9ef4cb05079d190826ae29423b417314c684b7654629",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 57,
+            "pre": "750438d14140d1cee83a7a5b47fe6dca2c1236c50a7f3df679bbddaff698d6f4",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 58,
+            "pre": "8905a578328237b352dd5c128672da5bffca10eb0a2b26d1de52668e5c0ab552",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 59,
+            "pre": "c090ac4b8c244a3fd74ebe677df6d3358de2fc6487c3a339d99c75a4cca36c8d",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 60,
+            "pre": "5cc537303467703b09e156ba096078f410d0a3133c4cffddb540dd2194e0537a",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 61,
+            "pre": "01587ca757e876ef4d96abe2ca398ef8cb779ac43b4f793bdf4d2bf13647556f",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 62,
+            "pre": "2d082f99f7b69aeab1bff1835e2b04000e717992482682aa27196460b315b992",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 63,
+            "pre": "1e370fdec805e33797ad6f011a4e163b705ca9b868b7abaaf982ccf81b4c45bd",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 64,
+            "pre": "7acdda18309779e619b4d705d12be1c906d4a9f482c2c11a97e0c72d5123770a",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 65,
+            "pre": "a248843e3d63389c6f251454723459602fa1754d26b45c8cadccc9615944199d",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 66,
+            "pre": "92bf9f1c6ea0b8c4baca73ba39c56d62d68065c21a6556b7bc957d8a74b733d6",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 67,
+            "pre": "63d92ef6082529f39a75715567b2b872d58f1db6ef17f5850ab979c7132a5290",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 68,
+            "pre": "4c0e50bd89e301cd6ad37ef197b31dfc461638268f3863f98ecf8dd2d0cc38de",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 69,
+            "pre": "bf8cff38d68ca61780a50a0268f2effadf99edca5e28cc7ea6034d01360c497b",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 70,
+            "pre": "1f073d04acfa145075dfc50818f6c23b5adce3ee2a2c3b513abd0ce8cebeb6f1",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 71,
+            "pre": "cbfb7dc56e40f09d6b25150b66b2868172894a2e0c2dfac19556ca2d47b7b742",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 72,
+            "pre": "1c04cca5ceb2809ac61e63cd441c1408c183c8ee28c4eecf0423b6eb882cb7ce",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 73,
+            "pre": "a805ba587ac9bfd64e0dd8828c0a2f2268231201042abb8d7cb8a37ec069264e",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 74,
+            "pre": "7513eb43b69b3a586ddfd68c0fc023c3ff71c151e15358b3eb08a6368039c10d",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 75,
+            "pre": "5894d7fb531c404ecde3e524bc793c0118892facf6792cc7c8b0da7c8fee0203",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 76,
+            "pre": "2809462569d7031104eef740c28473d1e2a81019921abb87644d1631ff4b4dfc",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 77,
+            "pre": "ad3bfbcc06019e6cfc60e0a59dc8bf8b39a24a73ab5a8d1e99bb33144cad9160",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 78,
+            "pre": "babbf2a1915778de874f250add866062f9b430903f05ce284d8c3c6073f9c2e8",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 79,
+            "pre": "f929ae5f467904ca298e835ddf9283c4d60442d557761a109b8696221ce1b7fb",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 80,
+            "pre": "77cdee5bbc6e898044ee14bef467c6c421049bae8a67c8357084442f888942c7",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 81,
+            "pre": "3de463069971bcc58cba6355d27ebfd8273220c7f894ce99e07c62ed3279beac",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 82,
+            "pre": "49fc42584241962e50b7d4ec48c31c91eb0b441d6fc2a4b95228c3be218d27e7",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 83,
+            "pre": "1ccdeea0497ec000061ef4d5d8b03164d09afe3f78b9ffd6d498114d9d26e8fe",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 84,
+            "pre": "5fe9c7065da0ce4720cbbc6cd623930b922f1bc2186b7efe8071bafeddad5a05",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 85,
+            "pre": "d9f9f678ca9cf573ebe1338a495c4be9bdd4177abf993319eecc982aa6e4bf6d",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 86,
+            "pre": "e15780287252dbf65035e8a859ed2d8c61dde3e548cb81ecb3b7c7366bc92cde",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 87,
+            "pre": "c1c658ba4fee0655467c0cd618d46f628aaaf8de1d9c8e61e1918d42737eb50c",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          },
+          {
+            "trial": 88,
+            "pre": "7d9999cfb17c1f0aa0794e75b00733d694b41d6c749959eb38f50631fe5c8274",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 89,
+            "pre": "2117f7f29c27e8f04ebda29686fd7fc89ddbdc50d3e53218dbebc66cdc488bb0",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 90,
+            "pre": "07834fc912e31eee37beb8b1aab4b1716399f9a410ddd717ad28b5d2d19ea220",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 91,
+            "pre": "e4f22487ef8f6fb5b723ce6e9228e7b69e6840ac7f7e03c5529bb21316de2aa9",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 92,
+            "pre": "2d816f05b384b34aeef5c9f9919ab3a9c884cf8537b05604efa5e8fd81f6a1fd",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 93,
+            "pre": "9f477b6c4faeb61b7d057ee47d4e00c580da9c82ee70e4164e80b8a3da2d4de5",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 94,
+            "pre": "d9aa8b070bdd4a35e17f997834ba4a0455ced1ac0847cfbce07df8e180f74788",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 95,
+            "pre": "76e5b6c3b4de7c69a123b31f6747eea455f0cf3635884e6304dffa1df73015cd",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 96,
+            "pre": "c79fd9ff8af54e3602feb3a20931f37d04a469d0fce2b922bff0f8798aaa754e",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 97,
+            "pre": "4952e4971ebecf6d06217ecea10df7d1c6354c928bd491b72e0f42bceb8e7538",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 98,
+            "pre": "ddb1101417111b83b03371d5d222e09e671245b37d3d12a5848db8f6cb656a47",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 99,
+            "pre": "93c813d38d943886805e7bf9a439fde02617121e8d9a09d88b04341ca3cc4e0a",
+            "winner": "P-A",
+            "http": [
+              200,
+              409
+            ]
+          },
+          {
+            "trial": 100,
+            "pre": "48883a33d65ba41e4acdab69ab2f0ce906c25820a0a699eeab1b9e189fbe72b0",
+            "winner": "P-B",
+            "http": [
+              409,
+              200
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-17",
+      "variant": "base",
+      "expected": "Concurrent operations and both serial orders end in a valid committed state without stray events.",
+      "status": "Pass",
+      "actual": [
+        {
+          "scenario": "maintenance",
+          "mode": "concurrent",
+          "pre": "8e9b36bb6a67ee29b4f1bf0cbca99dfd52fc906b0e39e23f4c573dc87efc119f",
+          "approval": 409,
+          "other": 201,
+          "room": {
+            "state": "active",
+            "capacity": 6,
+            "occupancy": 1,
+            "blocks": 1
+          },
+          "booking": {
+            "status": "Pending",
+            "events": 1
+          }
+        },
+        {
+          "scenario": "maintenance",
+          "mode": "first-first",
+          "pre": "02b802b17b45e2cb8bbab087e48782a17fd9ad1c56719e9bf25782e8ea9956dc",
+          "approval": 200,
+          "other": 409,
+          "room": {
+            "state": "active",
+            "capacity": 6,
+            "occupancy": 1,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Approved",
+            "events": 2
+          }
+        },
+        {
+          "scenario": "maintenance",
+          "mode": "second-first",
+          "pre": "8ee46663df414df717973253fda3c3718fb1803db48a5c7a7bc19c1f2d842e28",
+          "approval": 409,
+          "other": 201,
+          "room": {
+            "state": "active",
+            "capacity": 6,
+            "occupancy": 1,
+            "blocks": 1
+          },
+          "booking": {
+            "status": "Pending",
+            "events": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-22",
+      "variant": "base",
+      "expected": "Concurrent operations and both serial orders end in a valid committed state without stray events.",
+      "status": "Pass",
+      "actual": [
+        {
+          "scenario": "capacity",
+          "mode": "concurrent",
+          "pre": "14f54b00d0ce2e1736cf7fff113a2ac228dda5cd3c50f6b98c172eb3f9a7554b",
+          "approval": 409,
+          "other": 200,
+          "room": {
+            "state": "active",
+            "capacity": 3,
+            "occupancy": 0,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Pending",
+            "events": 1
+          }
+        },
+        {
+          "scenario": "capacity",
+          "mode": "first-first",
+          "pre": "ce401c8f6e76b1b2344ae73ce6df8d92d76c6f0ad7f04e1a8436729ad8588dc1",
+          "approval": 200,
+          "other": 409,
+          "room": {
+            "state": "active",
+            "capacity": 6,
+            "occupancy": 1,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Approved",
+            "events": 2
+          }
+        },
+        {
+          "scenario": "capacity",
+          "mode": "second-first",
+          "pre": "a9e0c219d306860993a52283ce280ea0930a55b4ab16b394b55deba959b619eb",
+          "approval": 409,
+          "other": 200,
+          "room": {
+            "state": "active",
+            "capacity": 3,
+            "occupancy": 0,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Pending",
+            "events": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-40",
+      "variant": "base",
+      "expected": "Concurrent operations and both serial orders end in a valid committed state without stray events.",
+      "status": "Pass",
+      "actual": [
+        {
+          "scenario": "cancel",
+          "mode": "concurrent",
+          "pre": "acdd213dcb319c6bc4403013a096e718cb13fb2809c5aecdbb4c980514684c74",
+          "approval": 200,
+          "other": 200,
+          "room": {
+            "state": "active",
+            "capacity": 6,
+            "occupancy": 0,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Cancelled",
+            "events": 3
+          }
+        },
+        {
+          "scenario": "cancel",
+          "mode": "first-first",
+          "pre": "36f012d4cb3efe09ef8d5d87523484a53c6ff29167eb12afcf5b8ab0e884c3cf",
+          "approval": 200,
+          "other": 200,
+          "room": {
+            "state": "active",
+            "capacity": 6,
+            "occupancy": 0,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Cancelled",
+            "events": 3
+          }
+        },
+        {
+          "scenario": "cancel",
+          "mode": "second-first",
+          "pre": "b23963c984e082eb50ea00e240b16441af0a14218005f3b57edf3f827c3cf2dc",
+          "approval": 409,
+          "other": 200,
+          "room": {
+            "state": "active",
+            "capacity": 6,
+            "occupancy": 0,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Cancelled",
+            "events": 2
+          }
+        },
+        {
+          "scenario": "suspend",
+          "mode": "concurrent",
+          "pre": "18e0d0393a49259dd164fa72193ece46bd0a9175e9a9c5c93a8b08623b77365b",
+          "approval": 409,
+          "other": 200,
+          "room": {
+            "state": "suspended",
+            "capacity": 6,
+            "occupancy": 0,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Pending",
+            "events": 1
+          }
+        },
+        {
+          "scenario": "suspend",
+          "mode": "first-first",
+          "pre": "d4ed6447d672df5ef736d783f05c234181e85b1ca3c0dbf72877b35dfa450b7b",
+          "approval": 200,
+          "other": 200,
+          "room": {
+            "state": "suspended",
+            "capacity": 6,
+            "occupancy": 1,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Approved",
+            "events": 2
+          }
+        },
+        {
+          "scenario": "suspend",
+          "mode": "second-first",
+          "pre": "276117784f6fa3b1abeac159079aef7961bc8a3691f904fbe9f1ae6fed9e4a27",
+          "approval": 409,
+          "other": 200,
+          "room": {
+            "state": "suspended",
+            "capacity": 6,
+            "occupancy": 0,
+            "blocks": 0
+          },
+          "booking": {
+            "status": "Pending",
+            "events": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-30",
+      "variant": "approve",
+      "expected": "Injected write failure returns 500, PRE = POST, retry succeeds after clearing hook.",
+      "status": "Pass",
+      "actual": {
+        "pre": "6fd2658aa1d448a14eef040e84d9505a0136824821de1f6eec0936e943077d73",
+        "post": "6fd2658aa1d448a14eef040e84d9505a0136824821de1f6eec0936e943077d73",
+        "response": 500,
+        "retry": 200,
+        "equal": true
+      }
+    },
+    {
+      "id": "TC-30",
+      "variant": "room_update",
+      "expected": "Injected write failure returns 500, PRE = POST, retry succeeds after clearing hook.",
+      "status": "Pass",
+      "actual": {
+        "pre": "0ef7f5d9563154b55229501e76a35b5c024877cec441b6064cc89ad810f78d39",
+        "post": "0ef7f5d9563154b55229501e76a35b5c024877cec441b6064cc89ad810f78d39",
+        "response": 500,
+        "retry": 200,
+        "equal": true
+      }
+    },
+    {
+      "id": "TC-10",
+      "variant": "browser",
+      "expected": "The S03 purpose list shows all five Vietnamese labels and Student detail shows the saved purpose.",
+      "status": "Pass",
+      "actual": {
+        "options": [
+          "Học nhóm",
+          "Thảo luận đồ án",
+          "Làm bài tập",
+          "Nghiên cứu học tập",
+          "Hoạt động học tập khác"
+        ],
+        "detail": "Học nhóm",
+        "screenshot": "TC-10-browser.png"
+      }
+    },
+    {
+      "id": "TC-20",
+      "variant": "browser",
+      "expected": "A room without a photo displays the default image.",
+      "status": "Pass",
+      "actual": {
+        "image": "../../assets/images/rooms/room-r01.jpg",
+        "screenshot": "TC-20-browser.png"
+      }
+    },
+    {
+      "id": "TC-04",
+      "variant": "browser",
+      "expected": "S02 identifies a fractional group size in the search form.",
+      "status": "Pass",
+      "actual": {
+        "feedback": "Số người phải là số nguyên từ 1 đến 50.",
+        "screenshot": "TC-04-browser.png"
+      }
+    },
+    {
+      "id": "TC-12",
+      "variant": "browser",
+      "expected": "Dismissing confirmation preserves the Approved booking and its occupied interval.",
+      "status": "Pass",
+      "actual": {
+        "pre": "a1628fe0ad28818b21b03f55bf20a55530dd290c2afe2e5c5b0b5d8a7f00eda3",
+        "post": "a1628fe0ad28818b21b03f55bf20a55530dd290c2afe2e5c5b0b5d8a7f00eda3",
+        "screenshot": "TC-12-browser.png"
+      }
+    },
+    {
+      "id": "TC-18",
+      "variant": "browser",
+      "expected": "The owner sees the stored rejection reason in S04.",
+      "status": "Pass",
+      "actual": {
+        "reason": "PA4 lý do từ chối",
+        "screenshot": "TC-18-browser.png"
+      }
+    },
+    {
+      "id": "TC-05",
+      "variant": "browser",
+      "expected": "Shared schedule identifies occupied times and omits another owner’s private data.",
+      "status": "Pass",
+      "actual": {
+        "intervals": 2,
+        "r04": "suspended",
+        "screenshot": "TC-05-browser.png"
+      }
+    },
+    {
+      "id": "TC-13",
+      "variant": "browser",
+      "expected": "Admin queue defaults to Pending and applies every requested state filter.",
+      "status": "Pass",
+      "actual": {
+        "filters": [
+          {
+            "state": "Pending",
+            "total": 2
+          },
+          {
+            "state": "Approved",
+            "total": 1
+          },
+          {
+            "state": "Rejected",
+            "total": 1
+          },
+          {
+            "state": "Cancelled",
+            "total": 1
+          }
+        ],
+        "studentHttp": 403,
+        "screenshot": "TC-13-browser.png"
+      }
+    },
+    {
+      "id": "TC-06",
+      "variant": "playwright",
+      "expected": "Two overlapping browser submissions become Pending without consuming occupancy.",
+      "status": "Pass",
+      "actual": {
+        "http": [
+          201,
+          201
+        ],
+        "occupancy": 0,
+        "screenshot": "TC-06-playwright.png"
+      }
+    },
+    {
+      "id": "TC-08",
+      "variant": "playwright",
+      "expected": "S03 identifies a 19:30 booking lasting 60 minutes and saves nothing.",
+      "status": "Pass",
+      "actual": {
+        "warning": "Thời gian kết thúc không được vượt quá 20:00.",
+        "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+        "post": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+        "screenshot": "TC-08-playwright.png"
+      }
+    },
+    {
+      "id": "TC-09",
+      "variant": "browser",
+      "expected": "S03 rejects a group of seven in capacity-six R02 and preserves the other inputs.",
+      "status": "Pass",
+      "actual": {
+        "warning": "Số người phải từ 1 đến 6.",
+        "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+        "post": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+        "screenshot": "TC-09-browser.png"
+      }
+    },
+    {
+      "id": "TC-14",
+      "variant": "playwright",
+      "expected": "Administrator approves Pending and creates one occupancy.",
+      "status": "Pass",
+      "actual": {
+        "http": 200,
+        "occupancy": 1,
+        "screenshot": "TC-14-playwright.png"
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A2-pw",
+      "expected": "Stale administrator approval returns 409 without adding history or occupancy.",
+      "status": "Pass",
+      "actual": {
+        "http": [
+          200,
+          409
+        ],
+        "pre": "f19fcaa7f728cd48cfd308e2d42fb181519cef900394fa86decd2f158a03e455",
+        "post": "f19fcaa7f728cd48cfd308e2d42fb181519cef900394fa86decd2f158a03e455",
+        "screenshot": "TC-15-A2-playwright.png"
+      }
+    }
+  ],
+  "seeded": [
+    {
+      "id": "SMOKE",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-01",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-02",
+      "variant": "base",
+      "pre": "31308c3e2ad5aee3c7cbf6b9859f1223ba4c4f31c2ce7351898cf8b2e4359e50",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-03",
+      "variant": "base",
+      "pre": "c3d1e8da1c01ab783a11887c282fce79b2d5dbaff013ea03c1605408a9cd22e4",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-04",
+      "variant": "base",
+      "pre": "f6c38992a4086f9613fc07bcae1f5a22b13bdec52e6cfdc2a103b6b5f78a1831",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-05",
+      "variant": "base",
+      "pre": "17ffc1c43f7c34041868e3beb0aff8388f20081bbbb98b297d5d133965e785b3",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-06",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-07",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": [
+          "D 14:00:01"
+        ]
+      }
+    },
+    {
+      "id": "TC-08",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": [
+          "D 13:59:59",
+          "D 14:00:00",
+          "D 14:00:01",
+          "T0-1s",
+          "T0+1s"
+        ]
+      }
+    },
+    {
+      "id": "TC-09",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-10",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-11",
+      "variant": "base",
+      "pre": "e6a28ab203605482846352ba00cec02d3114ca321fc1e1f64f72c6cc0b8f7c5a",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-12",
+      "variant": "approved",
+      "pre": "81097fcbed8d9075beef2a38546b117f080e571bb6ecf157d0827cc2fae27172",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T06:59:59Z",
+        "spec": "D 13:59:59",
+        "local": "2030-07-02 13:59:59",
+        "otherClocksForThisCase": [
+          "D 14:00:00",
+          "D 14:00:01"
+        ]
+      }
+    },
+    {
+      "id": "TC-12",
+      "variant": "cancelled",
+      "pre": "17c41c6d2a364b3e4e9646dc62abd5fd0619abe7d84d76fe2f4248d12010954a",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T06:59:59Z",
+        "spec": "D 13:59:59",
+        "local": "2030-07-02 13:59:59",
+        "otherClocksForThisCase": [
+          "D 14:00:00",
+          "D 14:00:01"
+        ]
+      }
+    },
+    {
+      "id": "TC-12",
+      "variant": "pending",
+      "pre": "70672df664392187dcacd1460b0e9fa4596329caca36f14b9fe8937e9977499f",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T06:59:59Z",
+        "spec": "D 13:59:59",
+        "local": "2030-07-02 13:59:59",
+        "otherClocksForThisCase": [
+          "D 14:00:00",
+          "D 14:00:01"
+        ]
+      }
+    },
+    {
+      "id": "TC-12",
+      "variant": "rejected",
+      "pre": "a8f7be9fb222542b521e0992720b25bd97b5a6183a7c170baa17cb97c2018b5d",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T06:59:59Z",
+        "spec": "D 13:59:59",
+        "local": "2030-07-02 13:59:59",
+        "otherClocksForThisCase": [
+          "D 14:00:00",
+          "D 14:00:01"
+        ]
+      }
+    },
+    {
+      "id": "TC-13",
+      "variant": "base",
+      "pre": "22a38abf7c4ff088926c88e06bf331898a30a56fff9a0a335c970156ce4821a3",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-14",
+      "variant": "base",
+      "pre": "c2dd2b0c46229d964b6ab05381ece7128ebaff32eca6694b41479d2dabfde92f",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A2-api",
+      "pre": "06fcc5238bbeac2786ae95c88b00d72313798b555b7cd74dcce371ff165afc2a",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A2-pw",
+      "pre": "c7eb9954a8e90962a337223c1783c27c15f2931141a2fda8017346f9a8982729",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A3",
+      "pre": "d3f2ec20e43c8c037bab0b2412a1e9e767ff82921fbe2f531277c6bfb70db7eb",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A4",
+      "pre": "34963085e10f652a6b79d937fa124fa171def293d0f70a16e462571f63861225",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T07:00:00Z",
+        "spec": "D 14:00:00",
+        "local": "2030-07-02 14:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A4b",
+      "pre": "16c18733dcfa07c1e9d265c2b7fc077fe273829e19da4a7d3229ea4abeea0831",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T00:59:59Z",
+        "spec": "T0-1s",
+        "local": "2030-07-01 07:59:59",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A5",
+      "pre": "46d22b3ac369710cc65d0232b994b4137918f8112860e2171d4780dd7fb4bef4",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A6",
+      "pre": "ca84e70c9782a6fdd0cbebc55a75709cd16af27ebc25dfee81f0e5de95fa5335",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-15",
+      "variant": "A7",
+      "pre": "ff0f6c2ec59605b235b4454ae4d3c20957a0e01def404f497b312ef784063029",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-16",
+      "variant": "base",
+      "pre": "d0cb46a2834517daec6486f6b04869a06d2f08e91af1264248a1231cd5197891",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-17",
+      "variant": "base",
+      "pre": "4933e4be8ed6a0fcc4690f6935a4d338c4322ecbf5665ed95d947b2c5aa1c864",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-18",
+      "variant": "approved",
+      "pre": "085b38bf12a62a5f9856a0efc9480f848222ffce26e2fb79f9fea3dedcfc6a92",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T06:59:59Z",
+        "spec": "D 13:59:59",
+        "local": "2030-07-02 13:59:59",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-18",
+      "variant": "pending",
+      "pre": "6b913ef80dc0ac9f2f64e1d9843615cf1bb1e0b72afeafafa9919f54450dddb4",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T06:59:59Z",
+        "spec": "D 13:59:59",
+        "local": "2030-07-02 13:59:59",
+        "otherClocksForThisCase": [
+          "D 14:00:01"
+        ]
+      }
+    },
+    {
+      "id": "TC-19",
+      "variant": "base",
+      "pre": "a9f4116375ac074392fb1393e820100b034f5c5cfa8712c3ef09d39dcd7e391a",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T06:59:59Z",
+        "spec": "D 13:59:59",
+        "local": "2030-07-02 13:59:59",
+        "otherClocksForThisCase": [
+          "D 14:00:00",
+          "D 14:00:01"
+        ]
+      }
+    },
+    {
+      "id": "TC-20",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-21",
+      "variant": "base",
+      "pre": "99a32b4c7077355492ed9c80a312ab3b91cec90974a4e340597666e54954b65e",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-22",
+      "variant": "base",
+      "pre": "354cb50dfa1aa9aa1241465205fede3b0cc2fa25ec52b5d5ce88c9df7219d012",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-23",
+      "variant": "base",
+      "pre": "55ce70667d96a53e0bc51218d5af269eaafba6ac402ed93a1b80535f7d7e0398",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-24",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "AC17",
+      "pre": "7dda270cdaccd312278db1174de77fe2914f71f0e70ae2086cbdf604fd558bf3",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "C3",
+      "pre": "e4f5fe0586c864dcd9b2c689f05745fcef82e51792689d36ac027e41902d91f5",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "C4",
+      "pre": "27d1b37678bed8ad9df3a4029ba3c2a0a9da1f3dc846f80909756acc22279547",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "C5",
+      "pre": "0378395825bcc5df5cf71fbbb267a428be7fa9cd6adad2016c2ba98309bf91fa",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-25",
+      "variant": "started",
+      "pre": "b714e30fe4987955677e78053353f7fc17296dd07b3cc0362224df7c3919b2fc",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T03:00:01Z",
+        "spec": "D 10:00:01",
+        "local": "2030-07-02 10:00:01",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-26",
+      "variant": "M1",
+      "pre": "04b64714d3bf7d193d176a0d2b81bf89377f3034b2365c0e34248eeb9b413f54",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T02:59:59Z",
+        "spec": "D 09:59:59",
+        "local": "2030-07-02 09:59:59",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-26",
+      "variant": "M2",
+      "pre": "81d38c45318c32734a8e3e950b2ba89143944c01e45c05119cc7850d48c57d9d",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T02:59:59Z",
+        "spec": "D 09:59:59",
+        "local": "2030-07-02 09:59:59",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-26",
+      "variant": "M3",
+      "pre": "4ad03b7f1869dce309d5f76588f77840f942a733b3ed4855134540361b1800bc",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T02:59:59Z",
+        "spec": "D 09:59:59",
+        "local": "2030-07-02 09:59:59",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-26",
+      "variant": "M4",
+      "pre": "68083612a10a9cfcf0626bf006f24ad5e7b8aea85239a0ab640a61868ad4937e",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T03:00:00Z",
+        "spec": "D 10:00:00",
+        "local": "2030-07-02 10:00:00",
+        "otherClocksForThisCase": [
+          "D 10:00:01"
+        ]
+      }
+    },
+    {
+      "id": "TC-27",
+      "variant": "capacity",
+      "pre": "51382ac275bed83bfe7b21c8e9845eeb494faade4a464f799c67bf36377ed71a",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-27",
+      "variant": "maintenance",
+      "pre": "48ae98d678ade0d85c858a0781507ae17ca5482a85064c6bc244f9d7c7b0711f",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-28",
+      "variant": "base",
+      "pre": "853b7cc0b592cc9cf72aa0779e54e0a850a3fa0ae1b14e25dcf0ac83b2c224f9",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T02:59:59Z",
+        "spec": "D 09:59:59",
+        "local": "2030-07-02 09:59:59",
+        "otherClocksForThisCase": [
+          "D 10:00:00",
+          "D 11:00:00"
+        ]
+      }
+    },
+    {
+      "id": "TC-29",
+      "variant": "approved",
+      "pre": "e0181fdbeabb4149c5aec74ced0fce780e09a5558534204172a17dd1318e2044",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-29",
+      "variant": "cancelled",
+      "pre": "8fd36173e0565b29bb33ebc4a17f88f42a4f9b7fdc7d90696613870cffb17acc",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-29",
+      "variant": "rejected",
+      "pre": "7fc67adab8cd58323ddc225c4e4d777e8e54b1a71fc99c9d4415885ebbbc201b",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-30",
+      "variant": "base",
+      "pre": "6165f99da29a61aacff985c0514264fcf69302d4ea00f5ad17dee99987fd7030",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-31",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-33",
+      "variant": "base",
+      "pre": "327e4414291bf17b295f6fccd93d7ae66d217eed073d2420df807684c2f420ff",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-34",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": null,
+        "spec": "real",
+        "local": null,
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-36",
+      "variant": "base",
+      "pre": "dace074935606113ee37d2ae5f5b17ebd16315f3acef0e750a16eeb2bba282a2",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-38",
+      "variant": "base",
+      "pre": "e079b897d4f377ebcc446f667a7671298c93ff273e40f0cb968989ee64412e4d",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": [
+          "2030-07-02T17:00:00Z"
+        ]
+      }
+    },
+    {
+      "id": "TC-39",
+      "variant": "base",
+      "pre": "504be17755fa4cf96a595046de90dc8cd6f9468b5ed31f9374a54069d2b2c665",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-40",
+      "variant": "base",
+      "pre": "d0fb5b42f65225f6447476407077023417ea6afcf5e68a27ec889ed9725921fe",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-02T06:00:00Z",
+        "spec": "D 13:00:00",
+        "local": "2030-07-02 13:00:00",
+        "otherClocksForThisCase": []
+      }
+    },
+    {
+      "id": "TC-42",
+      "variant": "base",
+      "pre": "b5395629b80e384f449626238da770b1e833be466b973d6e0f7e02557d5d178b",
+      "f0": "4d35316489dc7e00fadd4a9fddda1d840c8a9799be2f890f85620644b51cd251",
+      "clock": {
+        "utc": "2030-07-01T01:00:00Z",
+        "spec": "T0",
+        "local": "2030-07-01 08:00:00",
+        "otherClocksForThisCase": []
+      }
+    }
+  ]
+}

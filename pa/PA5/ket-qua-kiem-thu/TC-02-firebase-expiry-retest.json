@@ -1,0 +1,63 @@
+{
+  "case": "TC-02",
+  "startedAt": "2026-12-22T05:55:08.551Z",
+  "frontend": "https://room4u-staging.vercel.app",
+  "endpoint": "https://room4u-staging-api.onrender.com/api/v1/me",
+  "state": "Pass",
+  "steps": {
+    "baseline": {
+      "missing": {
+        "http": 401,
+        "role": null,
+        "code": "UNAUTHENTICATED",
+        "returnedProfile": false
+      },
+      "invalid": {
+        "http": 401,
+        "role": null,
+        "code": "UNAUTHENTICATED",
+        "returnedProfile": false
+      },
+      "studentQueue": {
+        "http": 403,
+        "role": null,
+        "code": "FORBIDDEN",
+        "returnedProfile": false
+      },
+      "adminQueue": {
+        "http": 200,
+        "role": null,
+        "code": null,
+        "returnedProfile": false
+      },
+      "studentProfile": {
+        "http": 200,
+        "role": "Student",
+        "code": null,
+        "returnedProfile": true
+      },
+      "adminProfile": {
+        "http": 200,
+        "role": "Administrator",
+        "code": null,
+        "returnedProfile": true
+      }
+    },
+    "expiredApi": {
+      "http": 401,
+      "role": null,
+      "code": "UNAUTHENTICATED",
+      "returnedProfile": false,
+      "observedAt": "2026-12-22T06:55:18.376Z"
+    },
+    "browser": {
+      "http": 401,
+      "redirect": "/index.html",
+      "loginForm": true,
+      "method": "Playwright supplied the same naturally expired Firebase test credential to /me in an isolated context to exercise the real 401 handler."
+    }
+  },
+  "tokenExpiresAt": "2026-12-22T06:55:10.000Z",
+  "nextProbeAfter": "2026-12-22T06:55:18.000Z",
+  "finishedAt": "2026-12-22T06:55:23.515Z"
+}

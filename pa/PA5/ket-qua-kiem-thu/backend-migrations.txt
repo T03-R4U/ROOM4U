@@ -1,0 +1,5 @@
+
+> room4u-backend@0.1.0 migrate
+> node --env-file-if-exists=.env dist/db/migrate.js
+
+Applied: 001_create_users.sql, 002_booking_and_room_schema.sql, 003_room_suspensions.sql

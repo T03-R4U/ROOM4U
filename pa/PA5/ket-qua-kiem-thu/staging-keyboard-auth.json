@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-22T04:58:11.499Z",
+  "scope": "Staging real-Firebase keyboard sign-in and Student policy on the Admin queue",
+  "results": [
+    {
+      "role": "Student",
+      "expected": "/pages/student/room-search.html",
+      "login": "Pass",
+      "studentAdminQueue": 403
+    },
+    {
+      "role": "Administrator",
+      "expected": "/pages/admin/request-management.html",
+      "login": "Pass"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "utc": "2026-12-22T03:20:13.452Z",
+  "frontend": "https://room4u-staging.vercel.app",
+  "backend": "https://room4u-staging-api.onrender.com",
+  "frontendSha": "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+  "backendSha": null,
+  "status": "Pass",
+  "steps": {
+    "firebase": "Student and Administrator /me: HTTP 200 with expected roles",
+    "slot": {
+      "room": "R01",
+      "start": "2026-12-23T07:00:00.000Z",
+      "end": "2026-12-23T08:00:00.000Z"
+    },
+    "submission": {
+      "http": 201,
+      "status": "Pending"
+    },
+    "approval": {
+      "http": 200,
+      "status": "Approved"
+    },
+    "occupancy": "Approved interval shown by shared schedule",
+    "screenshot": "staging-smoke-occupied.png",
+    "cleanup": {
+      "http": 200,
+      "status": "Cancelled"
+    }
+  }
+}

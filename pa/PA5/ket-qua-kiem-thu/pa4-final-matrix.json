@@ -1,0 +1,262 @@
+{
+  "build": "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+  "origin": "http://127.0.0.1:60978",
+  "environment": "Local PostgreSQL / Express; synthetic identity verifier",
+  "timestamp": "2026-12-22T05:04:39.578Z",
+  "cases": [
+    {
+      "id": "TC-38",
+      "variant": "base",
+      "expected": "Vietnamese labels and correct ICT conversion on core Student and Admin pages.",
+      "status": "Pass",
+      "actual": {
+        "sampledScreens": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08"
+        ],
+        "inventory": [
+          {
+            "screen": "S01",
+            "labels": [
+              "Email",
+              "Mật khẩu",
+              "Đăng nhập\n⟶"
+            ]
+          },
+          {
+            "screen": "S02",
+            "labels": [
+              "Tìm phòng học nhóm",
+              "Ngày sử dụng",
+              "Số người",
+              "Tìm phòng",
+              "Lịch",
+              "2–4 người",
+              "5–8 người",
+              "9–12 người",
+              "Trên 12 người",
+              "Bảng trắng",
+              "Màn hình",
+              "Ổ cắm điện",
+              "Điều hòa",
+              "Wi-Fi",
+              "Danh sách phòng",
+              "Phòng học nhóm R02",
+              "Xem lịch phòng",
+              "Phòng học nhóm R03",
+              "Phòng học nhóm R04"
+            ]
+          },
+          {
+            "screen": "S03",
+            "labels": [
+              "Lịch trống phòng R02",
+              "Phòng học nhóm R02",
+              "Mô tả",
+              "Ngày sử dụng",
+              "Lịch sử dụng trong ngày",
+              "08:00 – 20:00\nTrống\nChọn"
+            ]
+          },
+          {
+            "screen": "S04",
+            "labels": [
+              "Chi tiết yêu cầu",
+              "Phòng học nhóm R02",
+              "Thời gian sử dụng",
+              "Số người đặt",
+              "Mục đích sử dụng",
+              "Môn học liên quan",
+              "Mô tả chi tiết",
+              "Thông tin người gửi",
+              "Hủy yêu cầu"
+            ]
+          },
+          {
+            "screen": "S05",
+            "labels": [
+              "Quản lý yêu cầu đặt phòng",
+              "Chờ duyệt\n1",
+              "Đã duyệt\n0",
+              "Đã từ chối\n0",
+              "Đã hủy\n0",
+              "Tất cả ngày\nHôm nay\nNgày sắp tới",
+              "Mã yêu cầu",
+              "Phòng",
+              "Thời gian sử dụng",
+              "Số người",
+              "Thời gian gửi",
+              "Thao tác",
+              "Xem chi tiết"
+            ]
+          },
+          {
+            "screen": "S06",
+            "labels": [
+              "Chi tiết yêu cầu",
+              "Thông tin yêu cầu",
+              "Thông tin người yêu cầu",
+              "Lịch sử xử lý",
+              "Thông tin phòng",
+              "Phòng học nhóm R02",
+              "Lịch phòng trong ngày\n02/07/2030",
+              "Xử lý yêu cầu",
+              "✓\nDuyệt yêu cầu",
+              "×\nTừ chối"
+            ]
+          },
+          {
+            "screen": "S07",
+            "labels": [
+              "Quản lý phòng",
+              "Tất cả tầng\nTầng 1\nTầng 2\nTầng 3",
+              "Tất cả trạng thái\nĐang hoạt động\nĐang bảo trì\nTạm ngưng",
+              "＋ Thêm phòng",
+              "Mã phòng",
+              "Tên phòng",
+              "Tầng",
+              "Sức chứa",
+              "Thiết bị",
+              "Trạng thái",
+              "Thao tác",
+              "Chi tiết",
+              "Chi tiết phòng R02",
+              "×",
+              "Mô tả",
+              "Chỉnh sửa",
+              "Tạm ngưng"
+            ]
+          },
+          {
+            "screen": "S08",
+            "labels": [
+              "Khả dụng & bảo trì",
+              "Lịch sử sử dụng phòng",
+              "Lịch bảo trì",
+              "Danh sách lịch bảo trì",
+              "＋ Tạo block bảo trì",
+              "▤\nTất cả phòng",
+              "Tất cả trạng thái\nSắp diễn ra\nĐang bảo trì\nĐã kết thúc\nĐã gỡ"
+            ]
+          }
+        ],
+        "utc": "2030-07-02T17:00:00Z",
+        "ict": "2030-07-03 00:00",
+        "scope": "Rendered visible Vietnamese labels, headings, controls and status text inventoried on S01–S08; detail date/time and midnight conversion verified.",
+        "screenshot": "TC-38-midnight.png"
+      }
+    },
+    {
+      "id": "TC-39",
+      "variant": "local-matrix",
+      "expected": "Corrective feedback preserves form values and DB state across negative input scenarios.",
+      "status": "Pass",
+      "actual": {
+        "results": [
+          {
+            "id": "TC-08",
+            "field": "end",
+            "feedback": "Thời gian kết thúc không được vượt quá 20:00."
+          },
+          {
+            "id": "TC-09",
+            "field": "participants",
+            "feedback": "Số người phải từ 1 đến 6."
+          },
+          {
+            "id": "TC-15",
+            "variant": "A2-api",
+            "http": 409,
+            "code": "STALE_STATE"
+          },
+          {
+            "id": "TC-15",
+            "variant": "A3",
+            "http": 409,
+            "code": "ROOM_SUSPENDED"
+          },
+          {
+            "id": "TC-15",
+            "variant": "A5",
+            "http": 409,
+            "code": "BOOKING_INELIGIBLE"
+          },
+          {
+            "id": "TC-15",
+            "variant": "A6",
+            "http": 409,
+            "code": "SCHEDULE_CONFLICT"
+          },
+          {
+            "id": "TC-15",
+            "variant": "A7",
+            "http": 409,
+            "code": "SCHEDULE_CONFLICT"
+          },
+          {
+            "id": "TC-09",
+            "label": "duration not allowed",
+            "http": 422,
+            "code": "VALIDATION_ERROR"
+          },
+          {
+            "id": "TC-09",
+            "label": "room missing",
+            "http": 422,
+            "code": "VALIDATION_ERROR"
+          },
+          {
+            "id": "TC-09",
+            "label": "room unavailable id",
+            "http": 404,
+            "code": "NOT_FOUND"
+          },
+          {
+            "id": "TC-24",
+            "label": "inverted maintenance interval",
+            "http": 422,
+            "code": "VALIDATION_ERROR"
+          },
+          {
+            "id": "TC-24",
+            "label": "maintenance reason too long",
+            "http": 422,
+            "code": "VALIDATION_ERROR"
+          },
+          {
+            "id": "TC-21",
+            "label": "capacity below booking size",
+            "http": 409,
+            "code": "CAPACITY_CONFLICT"
+          },
+          {
+            "id": "TC-23",
+            "label": "booking during maintenance",
+            "http": 409,
+            "code": "SCHEDULE_CONFLICT"
+          },
+          {
+            "id": "TC-23",
+            "label": "booking while suspended",
+            "http": 409,
+            "code": "ROOM_SUSPENDED"
+          }
+        ],
+        "screenshots": [
+          "TC-39-end.png",
+          "TC-39-participants.png",
+          "TC-39-duplicate.png"
+        ],
+        "control": "Touching interval accepted as Pending without new occupancy.",
+        "scope": "Separate reset for listed negative input scenarios and a positive control; detailed rule matrices are in TC-07/08/09/18/19/20/24/29/42."
+      }
+    }
+  ],
+  "seeded": []
+}

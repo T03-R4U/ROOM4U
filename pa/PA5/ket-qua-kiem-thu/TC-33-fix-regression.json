@@ -1,0 +1,1274 @@
+{
+    "timestamp":  "2026-12-22T06:27:10.758Z",
+    "baseCommit":  "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+    "localBranch":  "feat/frontend-ngan",
+    "frontendDiffSha256":  "7947B2876D2AD3384826FCD2474CB03CD402F3F8A76BD24A3599039B0E115F51",
+    "environment":  "Local PostgreSQL, Express, Chromium and synthetic fixture identities. The staging deployment and official PA5 results were not updated.",
+    "regression":  {
+                       "fixtureChecks":  64,
+                       "cases":  [
+                                     {
+                                         "id":  "TC-07",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-08",
+                                         "variant":  "api",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-09",
+                                         "variant":  "api",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-15",
+                                         "variant":  "A2-api",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-15",
+                                         "variant":  "A4b",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-15",
+                                         "variant":  "A3",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-15",
+                                         "variant":  "A4",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-15",
+                                         "variant":  "A5",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-15",
+                                         "variant":  "A6",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-15",
+                                         "variant":  "A7",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-15",
+                                         "variant":  "A8",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-04",
+                                         "variant":  "api",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-23",
+                                         "variant":  "api",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-21",
+                                         "variant":  "api",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-29",
+                                         "variant":  "approved",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-29",
+                                         "variant":  "rejected",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-29",
+                                         "variant":  "cancelled",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-12",
+                                         "variant":  "pending",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-12",
+                                         "variant":  "approved",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-12",
+                                         "variant":  "cancelled",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-12",
+                                         "variant":  "rejected",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-18",
+                                         "variant":  "pending",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-18",
+                                         "variant":  "approved",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-42",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-31",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-24",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-10",
+                                         "variant":  "api",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-20",
+                                         "variant":  "api",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-28",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-16",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-17",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-22",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-40",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-30",
+                                         "variant":  "approve",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-30",
+                                         "variant":  "room_update",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-10",
+                                         "variant":  "browser",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-20",
+                                         "variant":  "browser",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-04",
+                                         "variant":  "browser",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-12",
+                                         "variant":  "browser",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-18",
+                                         "variant":  "browser",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-05",
+                                         "variant":  "browser",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-13",
+                                         "variant":  "browser",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-06",
+                                         "variant":  "playwright",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-08",
+                                         "variant":  "playwright",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-09",
+                                         "variant":  "browser",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-14",
+                                         "variant":  "playwright",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-15",
+                                         "variant":  "A2-pw",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-02",
+                                         "variant":  "local-api",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-11",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-19",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-26",
+                                         "variant":  "M1",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-26",
+                                         "variant":  "M2",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-26",
+                                         "variant":  "M3",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-26",
+                                         "variant":  "M4",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-25",
+                                         "variant":  "C3",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-25",
+                                         "variant":  "C4",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-25",
+                                         "variant":  "C5",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-25",
+                                         "variant":  "started",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-25",
+                                         "variant":  "AC17",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-27",
+                                         "variant":  "capacity",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-27",
+                                         "variant":  "maintenance",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-33",
+                                         "variant":  "axe-and-keyboard",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-38",
+                                         "variant":  "base",
+                                         "status":  "Pass"
+                                     },
+                                     {
+                                         "id":  "TC-39",
+                                         "variant":  "local-matrix",
+                                         "status":  "Pass"
+                                     }
+                                 ],
+                       "passedBefore":  33,
+                       "previouslyPassingIdsCovered":  31,
+                       "previouslyPassingIdsNotRerun":  [
+                                                            "TC-01",
+                                                            "TC-03"
+                                                        ],
+                       "frontendUnit":  {
+                                            "command":  "node --test src/frontend/test/booking.test.mjs",
+                                            "passed":  8,
+                                            "failed":  0
+                                        },
+                       "backendUnit":  {
+                                           "id":  "TC-41",
+                                           "command":  "npm.cmd run coverage",
+                                           "passed":  4,
+                                           "failed":  0,
+                                           "bookingRulesBranchCoveragePercent":  100
+                                       }
+                   },
+    "fixes":  {
+                  "TC-25":  {
+                                "variants":  [
+                                                 "C3",
+                                                 "C4",
+                                                 "C5",
+                                                 "started",
+                                                 "AC17"
+                                             ],
+                                "c4ShowsMaintenanceId":  true,
+                                "c4Feedback":  "Khoảng bảo trì trùng lịch hiện tại.\n12:00:00 2/7/2030 – 13:00:00 2/7/2030 Lịch bảo trì (mã 4aedde75-4fe3-486d-a184-f11471f5736c). Vui lòng chọn khoảng thời gian khác."
+                            },
+                  "TC-33":  {
+                                "rules":  [
+                                              "label",
+                                              "color-contrast",
+                                              "button-name"
+                                          ],
+                                "baselineViolationNodes":  36,
+                                "retestViolationNodes":  0,
+                                "keyboardFocus":  [
+                                                      {
+                                                          "selector":  "#togglePassword",
+                                                          "visible":  true,
+                                                          "outline":  "1px auto rgb(16, 16, 16)"
+                                                      },
+                                                      {
+                                                          "selector":  "#roomSearchForm button[type=submit]",
+                                                          "visible":  true,
+                                                          "outline":  "2px solid rgb(8, 104, 215)"
+                                                      },
+                                                      {
+                                                          "selector":  ".schedule-slot.is-free",
+                                                          "visible":  true,
+                                                          "outline":  "2px solid rgb(8, 104, 215)"
+                                                      },
+                                                      {
+                                                          "selector":  "#sendBookingRequest",
+                                                          "visible":  true,
+                                                          "outline":  "2px solid rgb(8, 104, 215)"
+                                                      },
+                                                      {
+                                                          "selector":  "#cancelRequestButton",
+                                                          "visible":  true,
+                                                          "outline":  "2px solid rgb(8, 104, 215)"
+                                                      },
+                                                      {
+                                                          "selector":  "#approveRequest",
+                                                          "visible":  true,
+                                                          "outline":  "1px auto rgb(16, 16, 16)"
+                                                      }
+                                                  ],
+                                "keyboardActivation":  [
+                                                           "password toggle",
+                                                           "search",
+                                                           "booking dialog",
+                                                           "owner cancellation dialog",
+                                                           "approval dialog"
+                                                       ],
+                                "scope":  "Keyboard activation samples and automated WCAG checks; typing through end-to-end sign-in and measuring all focus indicators were not performed.",
+                                "screens":  [
+                                                {
+                                                    "screen":  "S01",
+                                                    "violations":  [
+
+                                                                   ],
+                                                    "needsReview":  [
+                                                                        {
+                                                                            "selector":  "h1",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "h1 \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".intro-description",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "article:nth-child(1) \u003e .feature-copy \u003e h2",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "article:nth-child(1) \u003e .feature-copy \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "article:nth-child(2) \u003e .feature-copy \u003e h2",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "article:nth-child(2) \u003e .feature-copy \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "article:nth-child(3) \u003e .feature-copy \u003e h2",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "article:nth-child(3) \u003e .feature-copy \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".intro-footer",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".login-brand-name",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".login-brand-name \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "header \u003e h2",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "header \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "label[for=\"email\"]",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "label[for=\"password\"]",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".login-button \u003e span:nth-child(1)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".button-arrow",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".account-divider \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#timezoneText",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        }
+                                                                    ]
+                                                },
+                                                {
+                                                    "screen":  "S02",
+                                                    "violations":  [
+
+                                                                   ],
+                                                    "needsReview":  [
+                                                                        {
+                                                                            "selector":  ".header-timezone \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "strong[data-user-name=\"\"]",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "small",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "a[href$=\"my-requests.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "a[href$=\"history.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".sidebar-logout \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#page-title",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".banner-copy \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "label[for=\"usageDate\"]",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "label[for=\"peopleCount\"]",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".primary-search-button \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#calendar-title",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#calendarMonthLabel",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".calendar-weekdays \u003e span:nth-child(1)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".calendar-weekdays \u003e span:nth-child(2)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "span:nth-child(3)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "span:nth-child(4)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "span:nth-child(5)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "span:nth-child(6)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "span:nth-child(7)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "button[data-date=\"2030-07-02\"]",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "button[data-date=\"2030-07-03\"]",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "button[data-date=\"2030-07-04\"]",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "button[data-date=\"2030-07-05\"]",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "button[data-date=\"2030-07-06\"]",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "button[data-date=\"2030-07-07\"]",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "button[data-date=\"2030-07-08\"]",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "fieldset:nth-child(3) \u003e legend",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "fieldset:nth-child(3) \u003e .filter-option:nth-child(2) \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "fieldset:nth-child(3) \u003e .filter-option:nth-child(3) \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "fieldset:nth-child(3) \u003e .filter-option:nth-child(4) \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "fieldset:nth-child(3) \u003e .filter-option:nth-child(5) \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".amenities-filter \u003e legend",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".amenities-filter \u003e .filter-option:nth-child(2) \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".amenities-filter \u003e .filter-option:nth-child(3) \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".amenities-filter \u003e .filter-option:nth-child(4) \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".amenities-filter \u003e .filter-option:nth-child(5) \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".filter-option:nth-child(6) \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#room-list-title",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#roomResultCount",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        }
+                                                                    ]
+                                                },
+                                                {
+                                                    "screen":  "S03",
+                                                    "violations":  [
+
+                                                                   ],
+                                                    "needsReview":  [
+                                                                        {
+                                                                            "selector":  ".header-timezone \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "strong[data-user-name=\"\"]",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "small[data-user-role=\"\"]",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "a[href$=\"my-requests.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "a[href$=\"history.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".sidebar-logout \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".request-back-link",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "h1",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#availabilityRoomHeading",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".availability-page-heading \u003e div \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#sendBookingRequest \u003e span[aria-hidden=\"true\"]",
+                                                                            "reason":  [
+                                                                                           "nonBmp"
+                                                                                       ]
+                                                                        }
+                                                                    ]
+                                                },
+                                                {
+                                                    "screen":  "S04",
+                                                    "violations":  [
+
+                                                                   ],
+                                                    "needsReview":  [
+
+                                                                    ]
+                                                },
+                                                {
+                                                    "screen":  "S05",
+                                                    "violations":  [
+
+                                                                   ],
+                                                    "needsReview":  [
+                                                                        {
+                                                                            "selector":  "a[href$=\"room-management.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "a[href=\"availability-maintenance.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".admin-logout \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".eyebrow",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "h1",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".hero-copy \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr:nth-child(1) \u003e td:nth-child(1) \u003e .request-code",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr:nth-child(1) \u003e td:nth-child(3)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr:nth-child(1) \u003e td:nth-child(4) \u003e .person-count",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr:nth-child(1) \u003e td:nth-child(5) \u003e .sent-time",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr:nth-child(2) \u003e td:nth-child(1) \u003e .request-code",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr:nth-child(2) \u003e td:nth-child(3)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr:nth-child(2) \u003e td:nth-child(4) \u003e .person-count",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr:nth-child(2) \u003e td:nth-child(5) \u003e .sent-time",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#resultSummary",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        }
+                                                                    ]
+                                                },
+                                                {
+                                                    "screen":  "S06",
+                                                    "violations":  [
+
+                                                                   ],
+                                                    "needsReview":  [
+                                                                        {
+                                                                            "selector":  ".approval-dialog-icon",
+                                                                            "reason":  [
+                                                                                           "nonBmp"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".approval-dialog-question",
+                                                                            "reason":  [
+                                                                                           "elmPartiallyObscuring"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#approvalRequestCode",
+                                                                            "reason":  [
+                                                                                           "elmPartiallyObscuring"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#confirmApproval \u003e span[aria-hidden=\"true\"]",
+                                                                            "reason":  [
+                                                                                           "nonBmp"
+                                                                                       ]
+                                                                        }
+                                                                    ]
+                                                },
+                                                {
+                                                    "screen":  "S07",
+                                                    "violations":  [
+
+                                                                   ],
+                                                    "needsReview":  [
+                                                                        {
+                                                                            "selector":  "a[href$=\"request-management.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "a[href=\"availability-maintenance.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#logoutButton \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".hero-copy \u003e .eyebrow",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "h1",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".hero-copy \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".room-search \u003e span",
+                                                                            "reason":  [
+                                                                                           "nonBmp"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr[data-room-row=\"R03\"] \u003e td:nth-child(1) \u003e .room-code",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr[data-room-row=\"R03\"] \u003e td:nth-child(2)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr[data-room-row=\"R03\"] \u003e td:nth-child(3) \u003e .room-table-meta",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr[data-room-row=\"R03\"] \u003e td:nth-child(4) \u003e .room-table-meta",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr[data-room-row=\"R04\"] \u003e td:nth-child(1) \u003e .room-code",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr[data-room-row=\"R04\"] \u003e td:nth-child(2)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr[data-room-row=\"R04\"] \u003e td:nth-child(3) \u003e .room-table-meta",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "tr[data-room-row=\"R04\"] \u003e td:nth-child(4) \u003e .room-table-meta",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#roomResult",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".detail-panel-heading \u003e h2",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#detailRoomCode",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#closeRoomDetail",
+                                                                            "reason":  [
+                                                                                           "shortTextContent"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".room-detail-name",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".room-detail-meta \u003e span:nth-child(1)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".room-detail-meta \u003e span:nth-child(2)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "span:nth-child(2) \u003e b",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "span:nth-child(3)",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "span:nth-child(3) \u003e b",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".detail-section:nth-child(2) \u003e h3",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".description-section \u003e h3",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        }
+                                                                    ]
+                                                },
+                                                {
+                                                    "screen":  "S08",
+                                                    "violations":  [
+
+                                                                   ],
+                                                    "needsReview":  [
+                                                                        {
+                                                                            "selector":  ".s08-timezone \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".s08-admin-profile \u003e span:nth-child(2) \u003e strong",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "small",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "a[href$=\"request-management.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "a[href$=\"room-management.html\"] \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".s08-logout \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#pageTitle",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".availability-banner__content \u003e p",
+                                                                            "reason":  [
+                                                                                           "bgImage"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "button[aria-controls=\"usagePanel\"]",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".maintenance-panel__heading \u003e h2",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".maintenance-search \u003e span[aria-hidden=\"true\"]",
+                                                                            "reason":  [
+                                                                                           "nonBmp"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  ".maintenance-filter:nth-child(2) \u003e span[aria-hidden=\"true\"]",
+                                                                            "reason":  [
+                                                                                           "nonBmp"
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "selector":  "#maintenancePagination \u003e span",
+                                                                            "reason":  [
+                                                                                           "bgGradient"
+                                                                                       ]
+                                                                        }
+                                                                    ]
+                                                }
+                                            ]
+                            },
+                  "TC-38":  {
+                                "screens":  [
+                                                "S01",
+                                                "S02",
+                                                "S03",
+                                                "S04",
+                                                "S05",
+                                                "S06",
+                                                "S07",
+                                                "S08"
+                                            ],
+                                "s08CreateLabel":  "Tạo lịch bảo trì",
+                                "utc":  "2030-07-02T17:00:00Z",
+                                "ict":  "2030-07-03 00:00"
+                            }
+              }
+}

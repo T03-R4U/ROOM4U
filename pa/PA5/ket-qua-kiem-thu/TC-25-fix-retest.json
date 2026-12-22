@@ -1,0 +1,98 @@
+﻿{
+    "build":  "9eee35b57a3cc22a0305d8307a1138709a3b2cd4",
+    "origin":  "http://127.0.0.1:49856",
+    "environment":  "Local PostgreSQL / Express; synthetic identity verifier",
+    "timestamp":  "2026-12-22T06:09:53.536Z",
+    "cases":  [
+                  {
+                      "id":  "TC-25",
+                      "variant":  "C3",
+                      "expected":  "Resolve the exact reported conflict without a partial booking or maintenance change.",
+                      "status":  "Pass",
+                      "actual":  {
+                                     "variant":  "C3",
+                                     "http":  409,
+                                     "conflict":  "approved_booking",
+                                     "actions":  [
+                                                     "explicit cancellation then maintenance success"
+                                                 ],
+                                     "feedbackText":  "Khoảng bảo trì trùng lịch hiện tại.\n10:00:00 2/7/2030 – 11:00:00 2/7/2030 Xem yêu cầu đã duyệt",
+                                     "presentedMaintenanceId":  null,
+                                     "screenshot":  "TC-25-fix-C3.png"
+                                 }
+                  },
+                  {
+                      "id":  "TC-25",
+                      "variant":  "C4",
+                      "expected":  "Resolve the exact reported conflict without a partial booking or maintenance change.",
+                      "status":  "Pass",
+                      "actual":  {
+                                     "variant":  "C4",
+                                     "http":  409,
+                                     "conflict":  "maintenance_block",
+                                     "actions":  [
+
+                                                 ],
+                                     "feedbackText":  "Khoảng bảo trì trùng lịch hiện tại.\n12:00:00 2/7/2030 – 13:00:00 2/7/2030 Lịch bảo trì (mã c1741759-6f04-4dbe-b1b6-adee7421ee8c). Vui lòng chọn khoảng thời gian khác.",
+                                     "presentedMaintenanceId":  true,
+                                     "screenshot":  "TC-25-fix-C4.png"
+                                 }
+                  },
+                  {
+                      "id":  "TC-25",
+                      "variant":  "C5",
+                      "expected":  "Resolve the exact reported conflict without a partial booking or maintenance change.",
+                      "status":  "Pass",
+                      "actual":  {
+                                     "variant":  "C5",
+                                     "http":  409,
+                                     "conflict":  "approved_booking",
+                                     "actions":  [
+
+                                                 ],
+                                     "feedbackText":  "Khoảng bảo trì trùng lịch hiện tại.\n10:00:00 2/7/2030 – 11:00:00 2/7/2030 Xem yêu cầu đã duyệt",
+                                     "presentedMaintenanceId":  null,
+                                     "screenshot":  "TC-25-fix-C5.png"
+                                 }
+                  },
+                  {
+                      "id":  "TC-25",
+                      "variant":  "started",
+                      "expected":  "Resolve the exact reported conflict without a partial booking or maintenance change.",
+                      "status":  "Pass",
+                      "actual":  {
+                                     "variant":  "started",
+                                     "http":  409,
+                                     "conflict":  "approved_booking",
+                                     "actions":  [
+                                                     "started booking cannot be cancelled"
+                                                 ],
+                                     "feedbackText":  "Khoảng bảo trì trùng lịch hiện tại.\n10:00:00 2/7/2030 – 11:00:00 2/7/2030 Xem yêu cầu đã duyệt",
+                                     "presentedMaintenanceId":  null,
+                                     "screenshot":  "TC-25-fix-started.png"
+                                 }
+                  },
+                  {
+                      "id":  "TC-25",
+                      "variant":  "AC17",
+                      "expected":  "Resolve the exact reported conflict without a partial booking or maintenance change.",
+                      "status":  "Pass",
+                      "actual":  {
+                                     "variant":  "AC17",
+                                     "http":  409,
+                                     "conflict":  "approved_booking",
+                                     "actions":  [
+                                                     "explicit cancellation then maintenance success",
+                                                     "new submission and approval remain blocked"
+                                                 ],
+                                     "feedbackText":  "Khoảng bảo trì trùng lịch hiện tại.\n10:00:00 2/7/2030 – 11:00:00 2/7/2030 Xem yêu cầu đã duyệt",
+                                     "presentedMaintenanceId":  null,
+                                     "screenshot":  "TC-25-fix-AC17.png"
+                                 }
+                  }
+              ],
+    "seeded":  [
+
+               ],
+    "testedSource":  "origin/main with local TC-38 HTML patch and TC-25 S08 conflict feedback patch"
+}
